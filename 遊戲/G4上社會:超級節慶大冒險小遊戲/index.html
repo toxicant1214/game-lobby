@@ -1,0 +1,878 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<a class="bz-back" href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
+<script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
+<script class="bz-session">(function(){var U="https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/ping_code",K="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function kick(m){try{["bz_code","bz_name","yb_name"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("bz_msg",m)}catch(e){}location.replace("../index.html")}function ping(){var c=g("bz_code"),s=g("bz_sid");if(!c||!s||document.hidden)return;fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_code:c,p_sid:s})}).then(function(r){return r.ok?r.json():null}).then(function(r){if(!r)return;if(r.ok===false)kick("這組代碼已停用，請向老師確認。");else if(r.mine===false)kick("這組代碼已經在其他裝置登入，這台裝置先登出了。")}).catch(function(){})}setTimeout(ping,2000);setInterval(ping,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()})})();</script>
+<script src="../bz-stats.js"></script>
+<title>超級節慶大冒險 四上社會</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/* 版面：米色節慶紙底、朱紅主色、金黃點綴；像素風地圖＋七張關卡卡片 */
+:root{
+  --sky:#FBF1E1; --paper:#FFFFFF; --ink:#2B1F1A; --soft:#73604F;
+  --sea:#B8352A; --sea-d:#7E2219; --sea-l:#F6D9CF; --leaf:#2F8F57; --sun:#E9A923; --coral:#D24A3A;
+  --line:#EBDBC2; --air:#FFF9F0; --night:#2D2A4A;
+  --display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+html,body{background:var(--sky);color:var(--ink)}
+body{font-family:var(--body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+button{font-family:var(--display);font-size:18px;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;background:var(--sea);color:#fff;box-shadow:0 3px 0 var(--sea-d);transition:transform .08s;min-height:48px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sea-d)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.ghost{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+button.warn{background:var(--coral);box-shadow:0 3px 0 #9E3727}
+button:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:28px;color:var(--sea)}
+.chip{font-family:var(--display);background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:16px}
+.panel{background:var(--paper);border-radius:20px;padding:18px;border:2px solid var(--line)}
+.hero p{margin:4px 0 0;color:var(--soft)}
+.hero>*,.world>*,.stage>*,.gamehead>*{min-width:0}
+.namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.namerow input{flex:1 1 200px;width:100%;min-width:0;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);font-family:var(--body)}
+.players{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.players button{font-size:15px;padding:4px 12px;box-shadow:none;background:var(--sky);color:var(--ink);min-height:36px}
+.players button.on{background:var(--sun);color:var(--ink)}
+.verrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.verrow button{flex:1 1 120px;background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.verrow button.on{background:var(--sun);border-color:#C98C10;box-shadow:0 3px 0 #C98C10}
+.verrow.need{animation:sh .35s}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.badge{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:24px;background:var(--line);filter:grayscale(1);opacity:.5;border:2px solid transparent}
+.badge.on{background:#FFF0C2;filter:none;opacity:1;border-color:var(--sun)}
+.map{background:#CDE7C2;border:3px solid var(--ink);border-radius:16px;padding:6px;image-rendering:pixelated}
+.map svg{display:block;width:100%;height:auto}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:520px){.worlds{grid-template-columns:1fr}.namerow button{flex:1 1 100%}.logo h1{font-size:24px}.world{grid-template-columns:56px 1fr}.world .ico{width:56px;height:56px;font-size:30px}}
+.world{position:relative;text-align:left;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.world.boss{grid-column:1/-1;background:var(--night);color:#fff;border-color:#1B1930;box-shadow:0 4px 0 #1B1930}
+.world.boss .sub{color:#D9D4F2}
+.world .ico{width:72px;height:72px;border-radius:16px;display:grid;place-items:center;font-size:38px}
+.world h3{font-size:21px}
+.world .sub{font-family:var(--body);font-size:14px;color:var(--soft);line-height:1.4}
+.world .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.stars{color:var(--sun);letter-spacing:2px}
+.stars .off{color:var(--line)}
+.world.boss .stars .off{color:#4A4670}
+.world.locked{opacity:.55}
+.world .lock{font-family:var(--body);font-size:14px;color:var(--coral)}
+.world.boss .lock{color:#FFB4A8}
+.qblock{display:flex;gap:12px;align-items:center;background:#FFF0C2;border:3px solid #C98C10;border-radius:16px;padding:10px 14px;color:var(--ink);box-shadow:0 4px 0 #C98C10;text-align:left;width:100%}
+.qblock .qb{flex:0 0 46px;height:46px;background:var(--sun);border:3px solid #8A5A00;border-radius:6px;display:grid;place-items:center;font-size:26px;color:#fff;font-family:var(--display);text-shadow:0 2px 0 #8A5A00}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.gamehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gamehead h2{font-size:24px;flex:1 1 auto}
+.score{font-family:var(--display);font-size:20px;color:var(--sea);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);width:0;transition:width .3s}
+.stage{background:var(--paper);border-radius:20px;border:2px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px}
+.stage svg{width:100%;height:auto;max-height:300px;display:block}
+.tag{font-family:var(--display);color:var(--soft);font-size:15px}
+.q{font-family:var(--display);font-size:21px;line-height:1.5}
+.story{background:#FFF8E6;border-left:5px solid var(--sun);border-radius:10px;padding:10px 14px;font-size:17px}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--line);text-align:left;font-size:18px}
+.opts button.ok{background:var(--leaf);color:#fff;box-shadow:0 3px 0 #1E6B40;opacity:1}
+.opts button.bad{background:var(--coral);color:#fff;box-shadow:0 3px 0 #9E3727;opacity:.85}
+.opts.signs button{background:#8B5A2B;color:#FFF3DC;box-shadow:0 4px 0 #5A3516;border-radius:6px 22px 22px 6px;padding-left:22px}
+.opts.signs button.ok{background:var(--leaf)}
+.opts.signs button.bad{background:#6E6E6E;box-shadow:0 4px 0 #444}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf button{font-size:24px;min-height:64px}
+.tf .t{background:var(--leaf);box-shadow:0 3px 0 #1E6B40}
+.tf .f{background:var(--night);box-shadow:0 3px 0 #1B1930}
+.fb{border-radius:14px;padding:10px 14px;font-size:16px}
+.fb.ok{background:#E3F5EA;color:#1E6B40}
+.fb.bad{background:#FCE8E4;color:#9E3727}
+.fb.info{background:#FFF5DD;color:var(--ink)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-size:22px;padding:14px 26px}
+.result{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.result .bigstars{font-size:56px;color:var(--sun);letter-spacing:6px}
+.result .bigstars .off{color:var(--line)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:6px 12px;background:var(--sky);color:var(--ink);box-shadow:none;min-height:38px}
+.tabs button.on{background:var(--sea);color:#fff}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-family:var(--display);font-weight:400;color:var(--soft)}
+td.n{text-align:right;font-family:var(--display);font-size:19px}
+tr.me td{background:#FFF5DD}
+.card{border:3px dashed var(--sea);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--air)}
+.cert{border:6px double var(--sun);background:linear-gradient(#FFFDF6,#FFF3D6);border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:6px;width:100%}
+.cert h3{font-size:26px;color:var(--sea)}
+.bz-back{margin:-12px calc(-1 * max(16px,env(safe-area-inset-right,0px))) 12px calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .4s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.small{font-size:14px;color:var(--soft)}
+.foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
+/* 拖曳分類 */
+.tray{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;background:var(--air);border:2px dashed var(--line);border-radius:16px}
+.item{font-family:var(--display);font-size:17px;background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:12px;padding:8px 12px;touch-action:none;user-select:none;-webkit-user-select:none;min-height:48px;text-align:left}
+.item.sel{background:var(--sun)}
+.item.ghost-drag{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:rotate(-3deg)}
+.item.lift{opacity:.35}
+.bins{display:grid;gap:8px}
+.bin{background:var(--sea-l);border:3px solid var(--sea);border-radius:16px;padding:8px;min-height:84px;display:flex;flex-direction:column;gap:6px;color:var(--ink);box-shadow:none;text-align:left;font-size:16px}
+.bin .bh{font-family:var(--display);font-size:18px;color:var(--sea-d);display:flex;gap:6px;align-items:center}
+.bin .bs{font-size:13px;color:var(--soft);font-family:var(--body)}
+.bin .got{display:flex;flex-wrap:wrap;gap:4px}
+.bin .got span{font-size:13px;background:#fff;border-radius:8px;padding:2px 8px;border:1px solid var(--line);font-family:var(--body)}
+.bin.hot{background:#FFE9A8;border-color:#C98C10}
+.bin.pipe{background:#D5F0D0;border-color:#2F8F57;border-radius:16px 16px 6px 6px;border-top-width:10px}
+.bin.pipe .bh{color:#1E6B40}
+.bin.month{min-height:64px;padding:6px;align-items:stretch}
+.bin.month .bh{font-size:16px;justify-content:center}
+.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:520px){.cols4{grid-template-columns:repeat(3,minmax(0,1fr))}.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.item{font-size:16px}}
+/* 圖鑑 */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.dex div{border-radius:12px;border:2px solid var(--line);padding:8px 6px;text-align:center;font-size:13px;line-height:1.35;background:#EEE;color:#999;min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.dex div b{font-size:22px}
+.dex div.on{background:#FFF0C2;border-color:var(--sun);color:var(--ink)}
+.dex div.cur{border-color:var(--sea);border-style:dashed;color:var(--sea)}
+.seq{display:flex;flex-direction:column;gap:8px}
+.seq .done{background:#E3F5EA;border:2px solid #9FD3B2;border-radius:12px;padding:8px 12px;font-size:16px}
+.shards{display:flex;gap:6px;justify-content:center}
+.shards span{width:54px;height:54px;border-radius:8px;border:3px dashed #9A93C9;display:grid;place-items:center;font-size:24px;background:#EDEBF7}
+.shards span.on{border-style:solid;border-color:var(--sun);background:#FFF0C2}
+</style>
+
+<div class="wrap" id="app"></div>
+<footer class="foot">© 倍思學院 版權所有</footer>
+
+<script>
+(()=>{
+/* ---------- 工具 ---------- */
+const app=document.getElementById('app');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+let actx=null;
+function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='square';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+const reduceMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pause=ms=>sleep(reduceMo()?40:ms);
+
+/* ---------- 紀錄（存在這台裝置） ---------- */
+const KEY='festival_v1';
+const NW=7;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let DB=load();
+function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:Array(NW).fill(0),stars:Array(NW).fill(0),time:Array(NW).fill(0),plays:0,ver:'',hid:{}};const p=DB.players[n];if(!p.time)p.time=Array(NW).fill(0);if(!p.hid)p.hid={};return p}
+function better(s,t,os,ot){return s>os||(s===os&&s>0&&t>0&&(!ot||t<ot))}
+function fmt(sec){if(!sec)return '—';sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
+
+/* ====== Supabase（和其他遊戲同一個專案，資料存在 festival_scores 表） ====== */
+const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
+const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4"; /* anon / publishable key，可以公開 */
+const WKEY=['w1','w2','w3','w4','w5','w6','boss'];
+const REMOTE=/*CLOUD_ON*/true;
+function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
+function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
+async function pullMine(){if(!REMOTE||!DB.current)return;try{
+  const rows=await sb('/rest/v1/festival_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,w4,w5,w6,boss)&select=world,score,secs,stars')||[];
+  const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
+    if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
+async function pushScore(i,secs){const p=player();const id=pid(DB.current);
+  const rank=await sb('/rest/v1/rpc/submit_festival',{p_world:WKEY[i],p_id:id,p_name:DB.current,p_score:p.best[i],p_secs:p.time[i]||secs,p_stars:p.stars[i]});
+  const tot=p.best.reduce((a,b)=>a+b,0),ts=p.time.reduce((a,b,k)=>a+(p.best[k]>0?(b||0):0),0)||secs;
+  await sb('/rest/v1/rpc/submit_festival',{p_world:'total',p_id:id,p_name:DB.current,p_score:tot,p_secs:ts,p_stars:p.stars.reduce((a,b)=>a+b,0)});
+  return rank}
+async function cloudBoard(world){const rows=await sb('/rest/v1/festival_scores?world=eq.'+world+'&select=name,score,secs&order=score.desc,secs.asc&limit=30')||[];
+  return rows.map(r=>({n:r.name,v:r.score,t:r.secs}))}
+function starsFor(s,m){const r=s/m;return r>=.9?3:r>=.7?2:r>=.4?1:0}
+function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span></span>'}
+
+/* ---------- 版本 ---------- */
+/* v：'k' 只有康軒、'n' 只有南一、'b' 兩版都有。雙版本 'd' 全部都出。 */
+let VER='d';
+const VNAME={k:'康軒',n:'南一',d:'雙版本'};
+const fits=x=>VER==='d'||!x.v||x.v==='b'||x.v===VER;
+const F=a=>a.filter(fits);
+
+/* ====================== 題庫（康軒、南一 四上社會 第四單元） ====================== */
+
+/* 世界 1：岔路題 */
+const FORK=[
+ {v:'k',q:'農夫要選擇耕種的時機，應該依據什麼？',o:['季節變化','星期制度','網路資訊'],a:0,why:'傳統生活配合季節變化：農夫依季節插秧、除草施肥、收割。',ow:{1:'星期制是現代安排上班上學用的，作物可不會看星期幾長大。',2:'網路是現代科技；傳統農夫是看季節和氣候。'}},
+ {v:'k',q:'「日出而作，日入而息」是什麼意思？',o:['白天工作，晚上休息','每天都要早起看日出','晚上工作，白天睡覺'],a:0,why:'這是傳統一天的作息：天亮就工作，天黑就休息。'},
+ {v:'k',q:'布農族在木板上刻畫圖形符號，記下全年要做的事，這叫做什麼？',o:['木刻畫曆','農民曆','行事曆'],a:0,why:'布農族用「木刻畫曆」提醒族人規律生活。',ow:{1:'農民曆是漢人編寫的。'}},
+ {v:'k',q:'魯凱族用什麼方式，把「冬天是打獵季節」的知識傳下來？',o:['口耳相傳','寫成書本','刻在木板上'],a:0,why:'魯凱族用口耳相傳的方式傳遞知識。',ow:{2:'刻在木板上的是布農族的木刻畫曆。'}},
+ {v:'k',q:'魯凱族為什麼選在冬天打獵？',o:['天氣冷，獵物容易保存','冬天動物最多','冬天不用工作'],a:0,why:'天氣冷，打到的獵物比較不容易壞掉。'},
+ {v:'k',q:'漢人祖先觀察自然的變化，發明了哪一種曆法？',o:['農曆','星期制','陽曆'],a:0,why:'祖先觀察自然發明農曆，還編寫了農民曆來安排作息、工作和節慶。',ow:{1:'星期制、陽曆是現代人用來安排生活的。',2:'星期制、陽曆是現代人用來安排生活的。'}},
+ {v:'k',q:'農曆有幾個節氣？',o:['24 個','12 個','30 個'],a:0,why:'農曆有二十四節氣，其中春分、夏至、秋分、冬至最有代表性。',ow:{1:'12 是一年的月數，不是節氣數。'}},
+ {v:'k',q:'現代人大多用什麼來安排生活作息？',o:['陽曆（國曆）和星期制','農民曆','木刻畫曆'],a:0,why:'現代人改用陽曆和星期制，還分成工作日和休息日。'},
+ {v:'k',q:'週休二日實施後，生活有什麼改變？',o:['有更多時間安排休閒活動','每天都要上班','只能待在家裡'],a:0,why:'週休二日讓人們有更多時間安排休閒，生活更豐富。'},
+ {v:'k',q:'科技進步之後，現代人的生活有什麼不同？',o:['比較不受時間和地點限制，可以彈性安排','一定要天亮才能工作','只能依照季節工作'],a:0,why:'科技進步（像電燈、網路），讓生活型態可以彈性安排。'},
+ {v:'n',q:'行事曆上，冬至大約在哪幾天？',o:['12 月 21～23 日之間','4 月 4～6 日之間','8 月 8 日'],a:0,why:'南一課本：行事曆上 12 月 21～23 日之間是冬至。',ow:{1:'4 月 4～6 日之間是清明節。',2:'8 月 8 日是父親節。'}},
+ {v:'b',q:'下面哪一個節慶是看「農曆」來過的？',o:['中秋節','兒童節','教師節'],a:0,why:'中秋節是農曆 8 月 15 日。',ow:{1:'兒童節是國曆 4 月 4 日。',2:'教師節是國曆 9 月 28 日。'}},
+ {v:'b',q:'清明節是看哪一種曆來過的？',o:['國曆：4 月 4、5、6 日其中一天','農曆 4 月 5 日','農曆 1 月 15 日'],a:0,why:'清明節是傳統節慶，可是日期看國曆，在 4 月 4～6 日其中一天。',ow:{1:'小心！清明節不是農曆。',2:'農曆 1 月 15 日是元宵節。'}},
+ {v:'b',q:'漢人的傳統節慶，大多在什麼時候舉行？',o:['每階段農事之後的農閒時間','最忙的收割時間','每個星期日'],a:0,why:'傳統農業配合季節，忙完一段農事的農閒時間，就舉行節慶活動。'},
+ {v:'n',q:'探究身邊的節慶，第一步要做什麼？',o:['觀察周遭的節慶','直接寫出結論','先揭示觀點'],a:0,why:'南一的探究步驟：觀察周遭 → 提出疑問 → 蒐集資料 → 揭示觀點。'},
+ {v:'n',q:'思考節慶的由來和意義，可以幫助我們什麼？',o:['了解過去的社會背景和文化','記住更多放假的日子','知道哪天可以不用上學'],a:0,why:'了解節慶由來，可以體會先民的智慧，把文化傳承下去。'}
+];
+/* 世界 1：分類 */
+const SORT_TIME=[
+ {t:'日出而作，日入而息',b:'old'},{t:'配合季節插秧、收割',b:'old'},{t:'祖先看農民曆安排農事',b:'old'},{t:'魯凱族冬天去打獵',b:'old'},
+ {t:'布農族看木刻畫曆做事',b:'old'},{t:'雅美族依季節捕飛魚',b:'old'},
+ {t:'用陽曆和星期制排行程',b:'new'},{t:'週休二日全家去露營',b:'new'},{t:'用網路在家上班',b:'new'},{t:'分成工作日和休息日',b:'new'},{t:'晚上開電燈繼續讀書',b:'new'}
+];
+const BINS_TIME=[{id:'old',label:'傳統生活',sub:'配合自然、季節',ico:'🌾'},{id:'new',label:'現代生活',sub:'陽曆、星期制、科技',ico:'🏙️'}];
+const SORT_CAL=[
+ {t:'春節',b:'lunar',why:'春節是農曆 1 月 1 日。'},{t:'端午節',b:'lunar',why:'端午節是農曆 5 月 5 日。'},{t:'中元節',b:'lunar',why:'中元節是農曆 7 月 15 日。'},
+ {t:'中秋節',b:'lunar',why:'中秋節是農曆 8 月 15 日。'},{t:'除夕',b:'lunar',why:'除夕是農曆一年的最後一天。'},{t:'元宵節',b:'lunar',v:'k',why:'元宵節是農曆 1 月 15 日。'},
+ {t:'清明節',b:'solar',why:'清明節雖然是傳統節慶，日期卻看國曆（4 月 4～6 日）！'},{t:'兒童節',b:'solar',why:'兒童節是國曆 4 月 4 日。'},{t:'教師節',b:'solar',why:'教師節是國曆 9 月 28 日。'},
+ {t:'國慶日',b:'solar',why:'國慶日是國曆 10 月 10 日。'},{t:'元旦',b:'solar',why:'元旦是國曆 1 月 1 日。'},{t:'耶誕節',b:'solar',why:'耶誕節是國曆 12 月 25 日。'}
+];
+const BINS_CAL=[{id:'lunar',label:'看農曆',sub:'月亮的曆',ico:'🌙'},{id:'solar',label:'看國曆',sub:'太陽的曆（陽曆）',ico:'☀️'}];
+
+/* 世界 2：節慶與道具 */
+const FEST=[
+ {n:'除夕',d:'農曆 12 月的最後一天',m:'全家團圓吃年夜飯、長輩發紅包',ico:'🧧'},
+ {n:'春節',d:'農曆 1 月 1 日',m:'新的一年開始，到親友家拜年',ico:'🎆'},
+ {n:'元宵節',d:'農曆 1 月 15 日',m:'年節的最後一天，有燈會、猜燈謎',ico:'🏮',v:'k'},
+ {n:'清明節',d:'國曆 4 月 4、5、6 日其中一天',m:'掃墓祭祖，追念親人、懷念感恩',ico:'🌿'},
+ {n:'端午節',d:'農曆 5 月 5 日',m:'天氣變熱、蚊蟲多，戴香包、插艾草祈求健康',ico:'🐉'},
+ {n:'中元節',d:'農曆 7 月 15 日',m:'普渡亡靈、祭拜孤魂，有博愛的精神',ico:'🪷'},
+ {n:'中秋節',d:'農曆 8 月 15 日',m:'賞月、吃月餅，和家人團圓',ico:'🥮'}
+];
+const PROPS=[
+ {t:'年夜飯',f:'除夕',why:'除夕夜全家團圓吃年夜飯。'},{t:'紅包',f:'除夕',why:'除夕長輩發紅包（壓歲錢），祈求平安健康。'},
+ {t:'年糕',f:'除夕',v:'n',why:'年夜飯吃年糕，代表年年高升。'},{t:'長年菜',f:'除夕',v:'n',why:'年夜飯吃長年菜，代表長命百歲。'},{t:'守歲',f:'除夕',v:'n',why:'除夕守歲，象徵可以延長父母的壽命。'},
+ {t:'拜年',f:'春節',why:'春節到親友家拜年。'},{t:'回娘家',f:'春節',v:'n',why:'春節初二回娘家。'},{t:'迎財神',f:'春節',v:'n',why:'春節初四迎財神。'},{t:'到廟裡祈福',f:'春節',v:'k',why:'春節到廟裡祈福，祈求新的一年平安順利。'},
+ {t:'燈籠',f:'元宵節',v:'k',why:'元宵節各地舉辦燈會。'},{t:'猜燈謎',f:'元宵節',v:'k',why:'猜燈謎是元宵節的習俗。'},{t:'吃元宵',f:'元宵節',v:'k',why:'元宵節吃元宵。'},
+ {t:'掃墓',f:'清明節',why:'清明節掃墓祭祖，追念親人。'},{t:'準備供品祭祖',f:'清明節',why:'清明節和家人團聚，用供品祭拜祖先。'},
+ {t:'粽子',f:'端午節',why:'端午節吃粽子。'},{t:'龍舟',f:'端午節',why:'端午節划龍舟。'},{t:'艾草',f:'端午節',why:'端午節蚊蟲多，在門口插艾草祈求健康平安。'},{t:'香包',f:'端午節',why:'端午節配戴香包，驅蟲避邪。'},{t:'中午立蛋',f:'端午節',v:'n',why:'端午節中午立蛋，祈求一整年好運。'},
+ {t:'普渡',f:'中元節',why:'中元節普渡亡靈、祭拜孤魂。'},{t:'放水燈',f:'中元節',why:'中元節有放水燈的活動，例如基隆中元祭。'},{t:'搶孤',f:'中元節',v:'n',why:'宜蘭頭城、屏東恆春在中元節有搶孤活動。'},
+ {t:'月餅',f:'中秋節',why:'中秋節吃月餅，象徵團圓。'},{t:'柚子',f:'中秋節',why:'中秋節吃柚子，象徵保佑。'},{t:'賞月',f:'中秋節',why:'中秋節和家人一起賞月。'},{t:'博狀元餅',f:'中秋節',v:'n',why:'博狀元餅是金門特有的中秋活動。'}
+];
+
+/* 世界 3：原住民族祭典圖鑑。t：講義時間；mo：月分（用來避開重疊的錯誤選項） */
+const TRIBE=[
+ {id:'fish',n:'雅美族（達悟族）飛魚祭',ico:'🐟',v:'b',clue:'先迎接、招請飛魚，再訂出捕撈和食用飛魚的規範，和環境共生。',
+  t:{k:'國曆 2～9 月',n:'國曆 2、3 月～中秋節後'},mo:{k:[2,3,4,5,6,7,8,9],n:[2,3,4,5,6,7,8,9,10]}},
+ {id:'amis',n:'阿美族豐年祭',ico:'💃',v:'b',clue:'族人用傳統歌舞慶祝豐收，感謝神靈（上天）的恩賜。',t:{k:'國曆 7～9 月',n:'國曆 7、8 月'},mo:{k:[7,8,9],n:[7,8]}},
+ {id:'thao',n:'邵族播種祭',ico:'🌱',v:'k',clue:'春天舉行，讓小朋友第一個播種，祈求作物豐收、族人平安。',t:{k:'國曆 4 月'},mo:{k:[4]}},
+ {id:'truku',n:'太魯閣族感恩祭',ico:'🌽',v:'k',clue:'用豬肉、小米、玉米、地瓜祭拜祖靈，感謝祖先保佑五穀豐收。',t:{k:'國曆 10 月'},mo:{k:[10]}},
+ {id:'puyuma',n:'卑南族大獵祭',ico:'🏹',v:'k',clue:'長老帶男子接受狩獵考驗，回來後婦女小孩為他們戴上花環。',t:{k:'國曆 12 月'},mo:{k:[12]}},
+ {id:'bunun',n:'布農族嬰兒祭',ico:'👶',v:'n',clue:'為孩子戴上項鍊，祈求孩子平安長大。',t:{n:'國曆 7、8 月'},mo:{n:[7,8]}},
+ {id:'tsou',n:'鄒族戰祭',ico:'🛡️',v:'n',clue:'鄒族最重要的祭典，祈求戰神庇佑，鼓舞族人的士氣。',t:{n:'國曆 2 月'},mo:{n:[2]}}
+];
+const MONTH_OPTS=[{t:'國曆 12 月',m:[12]},{t:'國曆 4 月',m:[4]},{t:'國曆 10 月',m:[10]},{t:'國曆 2 月',m:[2]},{t:'國曆 7～9 月',m:[7,8,9]},{t:'國曆 11 月～隔年 1 月',m:[11,12,1]},{t:'國曆 5～6 月',m:[5,6]}];
+
+/* 世界 4：文化水管 */
+const PIPE_N=[
+ {t:'三義國際木雕藝術節',b:'ind',why:'三義木雕藝術節是由地方產業（木雕）發展來的。'},{t:'木雕手作市集',b:'ind',why:'木雕藝術節裡有木雕、手作藝品的市集，屬於地方產業。'},
+ {t:'臺中媽祖國際觀光文化節',b:'rel',why:'由宗教祭典發展而來，感謝媽祖保佑。'},{t:'大甲媽祖繞境',b:'rel',why:'大甲鎮瀾宮的媽祖繞境，是宗教祭典。'},
+ {t:'耶誕節',b:'west',why:'耶誕節是西方文化帶來的節慶。'},{t:'萬聖節',b:'west',why:'萬聖節是西方文化帶來的節慶。'},{t:'新北耶誕城',b:'west',why:'新北耶誕城是慶祝耶誕節，屬於西方文化。'},
+ {t:'新北市潑水節',b:'mig',why:'潑水節是新住民從故鄉（泰國等地）帶來的節慶。'},{t:'臺北水燈節',b:'mig',why:'臺北水燈節是新住民從故鄉帶來的節慶。'}
+];
+const PIPES_N=[{id:'ind',label:'地方產業',sub:'推廣家鄉觀光',ico:'🪵'},{id:'rel',label:'宗教祭典',sub:'感謝神明保佑',ico:'🙏'},{id:'west',label:'西方文化',sub:'從歐美傳來',ico:'🎄'},{id:'mig',label:'新住民文化',sub:'從新住民的故鄉帶來',ico:'💧'}];
+const PIPE_K=[
+ {t:'端午節',b:'han',why:'端午節是漢人的傳統節慶。'},{t:'中秋節',b:'han',why:'中秋節是漢人的傳統節慶。'},{t:'清明節',b:'han',why:'清明節是漢人的傳統節慶。'},
+ {t:'邵族播種祭',b:'ind2',why:'播種祭是邵族的傳統祭典。'},{t:'卑南族大獵祭',b:'ind2',why:'大獵祭是卑南族的傳統祭典。'},{t:'阿美族豐年祭',b:'ind2',why:'豐年祭是阿美族的傳統祭典。'},
+ {t:'潑水節',b:'other',why:'潑水節是泰國的傳統新年，和不同文化有關。'},{t:'耶誕節',b:'other',why:'耶誕節原是基督教、天主教的節日，和不同文化有關。'}
+];
+const PIPES_K=[{id:'han',label:'漢人傳統節慶',sub:'農閒時舉行',ico:'🏮'},{id:'ind2',label:'原住民族祭典',sub:'配合生活環境、季節',ico:'🪶'},{id:'other',label:'不同文化的節日',sub:'國際交流、新住民',ico:'🌏'}];
+const CMP=[
+ {v:'n',q:'萬聖節是和亡靈有關的節日，它很像臺灣的哪一個節慶？',o:['中元節','春節','端午節'],a:0,why:'萬聖節和中元節都和亡靈有關。',ow:{1:'春節是過新年，比較像耶誕節對歐美人的重要性。',2:'端午節是驅蟲避邪、吃粽子。'}},
+ {v:'n',q:'對歐美人來說，耶誕節的重要性就像臺灣的哪一個節慶？',o:['農曆春節（過年）','中元節','清明節'],a:0,why:'耶誕節家人團聚、互送禮物，重要性就像我們的過年。',ow:{1:'中元節比較像萬聖節，都和亡靈有關。'}},
+ {v:'n',q:'基隆中元祭和臺北水燈節都會放水燈。它們的意義哪裡不一樣？',o:['中元祭是普渡、祭拜孤魂；水燈節是把壞運送走、迎接好運','兩個的意義完全一樣','兩個都是在慶祝豐收'],a:0,why:'相同的道具（水燈），在不同文化裡有不同的意義。'},
+ {v:'n',q:'萬聖節那天，人們為什麼要打扮成各種造型？',o:['想嚇退亡靈、驅邪避災','因為要參加運動會','為了慶祝豐收'],a:0,why:'西方人相信變裝可以嚇走亡靈，得到平安。'},
+ {v:'n',q:'地方發展出三義木雕藝術節這樣的特色節慶，主要原因是什麼？',o:['推廣家鄉的觀光','紀念國家的重要事件','祭拜孤魂'],a:0,why:'地方特色節慶可以推廣家鄉觀光，也讓產業被看見。'},
+ {v:'k',q:'潑水節是哪一個國家的傳統新年？',o:['泰國','日本','美國'],a:0,why:'潑水節是泰國的傳統新年，互相潑水為對方祝福。'},
+ {v:'k',q:'潑水節為什麼要互相潑水？',o:['為對方祝福，洗去過去的不順利','因為天氣太熱想玩水','為了比賽誰最濕'],a:0,why:'潑水是祝福，洗掉不順利，祈求新的一年好運。'},
+ {v:'k',q:'耶誕節原本是誰在慶祝的節日？',o:['基督教、天主教信徒慶祝耶穌誕生','原住民族慶祝豐收','漢人祭拜祖先'],a:0,why:'耶誕節原是慶祝耶穌誕生，現在各地都會布置耶誕樹。'},
+ {v:'b',q:'家鄉為什麼會出現潑水節、耶誕節這些節日？',o:['受到國際交流和新住民加入的影響','因為政府規定一定要過','因為農曆改成國曆'],a:0,why:'國際交流和新住民讓家鄉的節慶更多元。'},
+ {v:'b',q:'遇到和自己不一樣的文化節日，應該怎麼做？',o:['欣賞它的特色並給予尊重','覺得奇怪就笑它','只過自己熟悉的節日，別人的不要管'],a:0,why:'尊重和欣賞不同文化，家鄉才會呈現多元又包容的面貌。'}
+];
+
+/* 世界 5：日曆城市。c：康軒分類（雙版本也用這個）；cn：南一分類 */
+const HOL=[
+ {t:'青年節',m:3,d:'3 月 29 日',c:'life',cn:'life',v:'k'},
+ {t:'兒童節',m:4,d:'4 月 4 日',c:'life',cn:'life'},
+ {t:'母親節',m:5,d:'5 月的第二個星期日',c:'life',cn:'life'},
+ {t:'父親節',m:8,d:'8 月 8 日',c:'life',cn:'life'},
+ {t:'祖父母節',m:8,d:'8 月的第四個星期日',c:'life',cn:'life',v:'n'},
+ {t:'勞動節',m:5,d:'5 月 1 日',c:'job',cn:'life',v:'k'},
+ {t:'警察節',m:6,d:'6 月 15 日',c:'job',cn:'life',v:'k'},
+ {t:'教師節',m:9,d:'9 月 28 日',c:'job',cn:'life'},
+ {t:'元旦（開國紀念日）',m:1,d:'1 月 1 日',c:'nation',cn:'nation'},
+ {t:'和平紀念日',m:2,d:'2 月 28 日',c:'nation',cn:'nation',v:'k'},
+ {t:'國慶日',m:10,d:'10 月 10 日',c:'nation',cn:'nation'},
+ {t:'行憲紀念日',m:12,d:'12 月 25 日',c:'nation',cn:'nation',v:'n'},
+ {t:'潑水節',m:4,d:'4 月中旬',c:'culture',cn:'culture'},
+ {t:'萬聖節',m:10,d:'10 月 31 日',c:'culture',cn:'culture',v:'n'},
+ {t:'臺北水燈節',m:11,d:'11 月',c:'culture',cn:'culture',v:'n'},
+ {t:'耶誕節',m:12,d:'12 月 25 日',c:'culture',cn:'culture'},
+ {t:'世界地球日',m:4,d:'4 月 22 日',c:'issue',cn:'issue'},
+ {t:'世界閱讀日',m:4,d:'4 月 23 日',c:'issue',cn:'issue',v:'k'},
+ {t:'國際人權日',m:12,d:'12 月 10 日',c:'issue',cn:'issue',v:'n'}
+];
+const CATS_K=[{id:'life',label:'人生不同階段',sub:'知道自己的重要和責任',ico:'👨‍👩‍👧'},{id:'job',label:'各行各業',sub:'感謝大家的付出',ico:'👮'},{id:'nation',label:'國家重要事件',sub:'了解國家的歷史',ico:'🇹🇼'},{id:'culture',label:'不同文化',sub:'國際交流、新住民',ico:'🌏'},{id:'issue',label:'重大議題',sub:'引起大家重視',ico:'🌍'}];
+const CATS_N=[{id:'life',label:'為不同身分、職業',sub:'表達感恩與關心',ico:'💐'},{id:'nation',label:'為國家訂定',sub:'為國家慶生、紀念',ico:'🇹🇼'},{id:'culture',label:'外來文化',sub:'西方、新住民',ico:'🌏'},{id:'issue',label:'為提倡觀念',sub:'促進社會進步',ico:'📣'}];
+const CAL_Q=[
+ {v:'b',q:'下面哪一個節日「不是」固定的日期，而是某個月的第幾個星期日？',o:['母親節','父親節','兒童節'],a:0,why:'母親節在 5 月的第二個星期日，每年日期不一樣。',ow:{1:'父親節固定在 8 月 8 日。',2:'兒童節固定在 4 月 4 日。'}},
+ {v:'n',q:'祖父母節是哪一天？',o:['8 月的第四個星期日','8 月 8 日','9 月 28 日'],a:0,why:'祖父母節在 8 月的第四個星期日，讓孩子培養敬老尊賢的觀念。',ow:{1:'8 月 8 日是父親節。',2:'9 月 28 日是教師節。'}},
+ {v:'n',q:'12 月 25 日這一天有兩個節日。下面哪一個說法正確？',o:['耶誕節慶祝耶穌誕生；行憲紀念日紀念憲法正式施行','兩個都是慶祝耶穌誕生','兩個都是紀念憲法施行'],a:0,why:'同一天可以有不同的節日，意義也不一樣。'},
+ {v:'k',q:'國慶日（10 月 10 日）當天常有什麼活動？',o:['遊行、三軍表演、煙火晚會','包粽子、划龍舟','掃墓祭祖'],a:0,why:'國慶日會舉辦許多慶祝活動，為國家慶生。'},
+ {v:'k',q:'和平紀念日（2 月 28 日）的意義是什麼？',o:['表達對二二八事件罹難者的追思','慶祝豐收','感謝老師'],a:0,why:'和平紀念日讓我們了解國家的歷史和重要事件。'},
+ {v:'n',q:'教師節為什麼訂在 9 月 28 日？',o:['那天是孔子的生日','那天是開學日','那天是中秋節'],a:0,why:'孔子在教育上有很大的貢獻，所以把他的生日定為教師節。'}
+];
+
+/* 世界 6：真假幽靈屋。tr=true 是正確的；錯誤的敘述要再選出正確修正（fix 第一個是對的） */
+const TF=[
+ {v:'b',s:'清明節固定在農曆 4 月 5 日。',tr:false,fix:['清明節在國曆 4 月 4、5、6 日其中一天。','清明節在農曆 1 月 15 日。','清明節在農曆 8 月 15 日。'],why:'清明節看國曆，不是農曆喔！'},
+ {v:'b',s:'飛魚祭規範捕撈和食用飛魚的時間，有助於資源永續。',tr:true,why:'適當捕撈、食用，自然資源才能生生不息。'},
+ {v:'b',s:'端午節要吃月餅、賞月。',tr:false,fix:['端午節要吃粽子、划龍舟。','端午節要吃元宵、猜燈謎。','端午節要掃墓祭祖。'],why:'吃月餅、賞月是中秋節。'},
+ {v:'b',s:'中元節會普渡，還有放水燈的活動。',tr:true,why:'中元節普渡亡靈、祭拜孤魂，有博愛的精神。'},
+ {v:'b',s:'教師節在國曆 5 月 1 日。',tr:false,fix:['教師節在國曆 9 月 28 日。','教師節在國曆 4 月 4 日。','教師節在國曆 10 月 10 日。'],why:'教師節是 9 月 28 日，孔子的生日。'},
+ {v:'b',s:'母親節固定在國曆 5 月 8 日。',tr:false,fix:['母親節在 5 月的第二個星期日。','母親節在 8 月 8 日。','母親節在 5 月 1 日。'],why:'母親節是 5 月第二個星期日；8 月 8 日是父親節。'},
+ {v:'b',s:'世界地球日在 4 月 22 日，提醒大家保護環境。',tr:true,why:'世界地球日強調保護環境，會舉辦淨灘等活動。'},
+ {v:'b',s:'耶誕節是從泰國傳來的新年。',tr:false,fix:['泰國的新年是潑水節；耶誕節是慶祝耶穌誕生。','耶誕節是原住民族的祭典。','耶誕節是漢人的傳統節慶。'],why:'別把潑水節和耶誕節搞混了。'},
+ {v:'b',s:'中秋節吃月餅，象徵和家人團圓。',tr:true,why:'中秋節月圓人團圓；吃柚子象徵保佑。'},
+ {v:'k',s:'布農族用口耳相傳的方式，記錄全年要做的事。',tr:false,fix:['布農族用木刻畫曆記錄；口耳相傳的是魯凱族。','布農族用農民曆記錄。','布農族用電腦行事曆記錄。'],why:'布農族在木板上刻畫圖形符號。'},
+ {v:'k',s:'現代人大多用陽曆和星期制來安排生活。',tr:true,why:'現代生活有工作日和休息日的區別。'},
+ {v:'k',s:'卑南族大獵祭是在祈求作物豐收。',tr:false,fix:['卑南族大獵祭是在傳承狩獵技巧。','卑南族大獵祭是在祝福嬰兒平安。','卑南族大獵祭是在慶祝新年。'],why:'祈求作物豐收的是邵族播種祭。'},
+ {v:'k',s:'和平紀念日是 2 月 28 日，表達對二二八事件罹難者的追思。',tr:true,why:'這是和國家重要事件有關的節日。'},
+ {v:'k',s:'阿美族豐年祭時，沒有受到邀請的外人也可以隨意加入歌舞。',tr:false,fix:['沒有受到族人邀請，不可以隨意參與歌舞。','只要穿得漂亮就可以加入。','外人一定要上台表演。'],why:'參加祭典要尊重部落的文化和規範。'},
+ {v:'n',s:'萬聖節很像臺灣的春節。',tr:false,fix:['萬聖節和亡靈有關，比較像臺灣的中元節。','萬聖節很像臺灣的端午節。','萬聖節很像臺灣的兒童節。'],why:'像春節的是耶誕節（對歐美人的重要性）。'},
+ {v:'n',s:'博狀元餅是金門特有的中秋節活動。',tr:true,why:'傳說是古代將軍發明，用擲骰子慰勞過節的士兵。'},
+ {v:'n',s:'布農族嬰兒祭是在祈求戰神庇佑。',tr:false,fix:['布農族嬰兒祭是為孩子戴上項鍊，祈求平安長大。','布農族嬰兒祭是在慶祝豐收。','布農族嬰兒祭是在迎接飛魚。'],why:'祈求戰神庇佑的是鄒族戰祭。'},
+ {v:'n',s:'國際人權日在 12 月 10 日，強調每個人都是平等的。',tr:true,why:'紀念聯合國在 1948 年 12 月 10 日通過世界人權宣言。'},
+ {v:'n',s:'三義國際木雕藝術節是由宗教祭典發展來的。',tr:false,fix:['三義國際木雕藝術節是由地方產業發展來的。','三義國際木雕藝術節是新住民帶來的。','三義國際木雕藝術節是西方文化。'],why:'由宗教祭典發展來的是臺中媽祖國際觀光文化節。'}
+];
+
+/* 魔王城堡 */
+const ACT=[
+ {k:1.01,t:'到總統府前看元旦升旗',f:'元旦（1 月 1 日）'},
+ {k:2.0,t:'到親友家拜年、說吉祥話',f:'春節（農曆 1 月 1 日）'},
+ {k:2.5,t:'提燈籠逛燈會、猜燈謎',f:'元宵節（農曆 1 月 15 日）',v:'k'},
+ {k:4.05,t:'全家回老家掃墓',f:'清明節（4 月 4～6 日）'},
+ {k:4.22,t:'到海邊淨灘、騎腳踏車代步',f:'世界地球日（4 月 22 日）'},
+ {k:6.0,t:'包粽子、做香包',f:'端午節（農曆 5 月 5 日）'},
+ {k:8.08,t:'寫卡片送給爸爸',f:'父親節（8 月 8 日）'},
+ {k:9.28,t:'向老師奉茶、認識孔子',f:'教師節（9 月 28 日）'},
+ {k:10.1,t:'看國慶遊行和煙火',f:'國慶日（10 月 10 日）'},
+ {k:10.31,t:'在校園擺南瓜燈、辦變裝比賽',f:'萬聖節（10 月 31 日）',v:'n'},
+ {k:12.25,t:'布置耶誕樹、交換禮物',f:'耶誕節（12 月 25 日）'}
+];
+const BOSS_STORY=[
+ {v:'b',q:'小婷的日記：「天氣變熱了，媽媽在門口插艾草，還幫我戴上香包。」這是什麼節慶？',o:['端午節','中秋節','中元節'],a:0,why:'插艾草、戴香包是端午節驅蟲避邪的習俗。'},
+ {v:'b',q:'阿凱的日記：「晚上和家人在公園賞月，邊吃柚子邊聊天。」這是什麼節慶？',o:['中秋節','元宵節','除夕'],a:0,why:'賞月、吃柚子和月餅是中秋節。'},
+ {v:'b',q:'小恩的日記：「廟口擺了好多祭品普渡，晚上還去看放水燈。」這是什麼節慶？',o:['中元節','清明節','端午節'],a:0,why:'普渡、放水燈是中元節的習俗。'},
+ {v:'b',q:'小宇的日記：「吃完年夜飯，阿公阿嬤發紅包給我。」這是什麼節慶？',o:['除夕','中秋節','清明節'],a:0,why:'除夕夜全家吃年夜飯，長輩發紅包。'},
+ {v:'n',q:'小晴的日記：「今天大年初二，我們跟媽媽回外婆家。」這是什麼節慶的習俗？',o:['春節','中元節','中秋節'],a:0,why:'春節初二回娘家。'},
+ {v:'k',q:'小傑的日記：「晚上提著燈籠去看燈會，還猜中三個燈謎！」這是什麼節慶？',o:['元宵節','中秋節','端午節'],a:0,why:'燈會、猜燈謎、吃元宵是元宵節。'}
+];
+const BOSS_TRIBE=[
+ {v:'k',q:'部落的長老帶著男子進山接受狩獵考驗，回來後婦女和小孩為他們戴上花環。這是哪一個祭典？',o:['卑南族大獵祭','邵族播種祭','阿美族豐年祭'],a:0,why:'大獵祭傳承狩獵技巧；花環愈多層，代表地位愈高。'},
+ {v:'k',q:'春天到了，族人讓小朋友第一個播種，象徵作物成長豐收。這是哪一個祭典？',o:['邵族播種祭','太魯閣族感恩祭','卑南族大獵祭'],a:0,why:'邵族播種祭在國曆 4 月，祈求作物豐收、族人平安。'},
+ {v:'k',q:'10 月時，族人用豬肉、小米、玉米來祭拜祖靈，感謝祖先保佑豐收。這是哪一個祭典？',o:['太魯閣族感恩祭','邵族播種祭','雅美族（達悟族）飛魚祭'],a:0,why:'太魯閣族感恩祭在國曆 10 月。'},
+ {v:'b',q:'族人一連好幾天唱歌跳舞，慶祝豐收、感謝神靈。這是哪一個祭典？',o:['阿美族豐年祭','雅美族（達悟族）飛魚祭','卑南族大獵祭'],a:0,why:'豐年祭是阿美族最大的慶典。'},
+ {v:'n',q:'社區和學校一起為小寶寶戴上項鍊，祝福他平安長大。這是哪一個祭典？',o:['布農族嬰兒祭','鄒族戰祭','阿美族豐年祭'],a:0,why:'布農族嬰兒祭在國曆 7、8 月。'},
+ {v:'n',q:'族人祈求戰神庇佑、賜予戰力，鼓舞大家的士氣。這是哪一個祭典？',o:['鄒族戰祭','布農族嬰兒祭','雅美族（達悟族）飛魚祭'],a:0,why:'鄒族戰祭在國曆 2 月，是鄒族最重要的祭典。'},
+ {v:'b',q:'族人先迎接飛魚，再規定什麼時候可以捕、什麼時候可以吃。這是哪一個祭典？',o:['雅美族（達悟族）飛魚祭','阿美族豐年祭','邵族播種祭'],a:0,why:'飛魚祭強調和環境共生。'}
+];
+const BOSS_MEAN=[
+ {v:'b',q:'學校在 4 月 22 日辦「環保愛地球」回收藝術展。這種節日為什麼會出現？',o:['為了提倡觀念，讓大家重視議題','向陪伴我們的人表達感謝','紀念國家的歷史'],a:0,why:'和重大議題有關的節日，可以引起大家的重視，並在生活中落實。'},
+ {v:'b',q:'社區在 9 月 28 日舉辦敬師活動，是為了什麼？',o:['感謝老師細心的教導','慶祝豐收','普渡亡靈'],a:0,why:'教師節感謝平日細心教導、關心我們的老師。'},
+ {v:'b',q:'10 月 10 日總統府前廣場舉行升旗和慶祝大會，這個節日的意義是什麼？',o:['為國家慶生，了解國家的歷史','表達對兒童的關懷','驅蟲避邪'],a:0,why:'國慶日又叫雙十節，是和國家有關的節日。'},
+ {v:'k',q:'漢人傳統節慶和原住民族祭典，有什麼共同的意義？',o:['感謝天地、敬神祭祖、家人團圓','只是為了放假','為了推廣觀光賺錢'],a:0,why:'參與祭典節慶，可以體會先民智慧、凝聚家族向心力。'},
+ {v:'n',q:'新北市潑水節，大家為什麼要互相潑水？',o:['象徵洗淨一整年的不順利，祈求好運','因為那天要打掃','比賽誰潑得最遠'],a:0,why:'潑水節是新住民從故鄉帶來的節慶。'},
+ {v:'b',q:'兒童節學校會舉辦慶祝活動，這個節日的意義是什麼？',o:['表達對兒童的關懷','感謝警察的辛勞','紀念憲法施行'],a:0,why:'和人生不同階段有關的節日，提醒我們知道自己的重要性。'}
+];
+
+/* ---------- 世界設定 ---------- */
+const WORLDS=[
+ {name:'時光草原',job:'修復時間機器',sub:'岔路迷宮＋古今作息分類，選對路才能前進',ico:'⏳',color:'#E2F0D6',badge:'時光徽章',run:w1},
+ {name:'節慶村莊',job:'失物招領大作戰',sub:'把節慶道具送回村莊，再看日期找節慶',ico:'🏮',color:'#FBE0D6',badge:'節慶徽章',run:w2},
+ {name:'部落島嶼',job:'神祕祭典圖鑑',sub:'看線索點亮祭典卡，配對族群和時間',ico:'🐟',color:'#D6ECF3',badge:'部落文化徽章',run:w3},
+ {name:'文化傳送水管',job:'節慶來自哪裡？',sub:'把節慶丟進對的文化水管，再比一比',ico:'🌀',color:'#D8F0D3',badge:'文化旅行徽章',run:w4},
+ {name:'日曆城市',job:'拯救混亂行事曆',sub:'把節日卡放回十二個月，再分類',ico:'📅',color:'#FFF0C2',badge:'日曆徽章',run:w5},
+ {name:'真假幽靈屋',job:'小心魔王的謊言',sub:'分辨真話和謊話，抓到謊話要改正',ico:'👻',color:'#E4DEF3',badge:'謊言終結徽章',run:w6},
+ {name:'魔王城堡',job:'修復節慶日曆',sub:'集滿六枚徽章才能進入！用新情境綜合挑戰',ico:'🏰',color:'#4A4670',badge:'通關寶箱',run:boss}
+];
+function unlocked(p,i){if(i===0)return true;if(!p)return false;if(i===6)return p.stars.slice(0,6).every(s=>s>=1);return p.stars[i-1]>=1}
+
+/* ---------- 畫面：首頁 ---------- */
+function header(){
+  const p=DB.current,pl=player();
+  return el('div',{class:'top'},
+    el('div',{class:'logo'},el('span',{html:'<svg width="40" height="40" viewBox="0 0 40 40" shape-rendering="crispEdges"><rect x="14" y="2" width="12" height="4" fill="#7E2219"/><rect x="8" y="6" width="24" height="26" rx="2" fill="#B8352A"/><rect x="8" y="12" width="24" height="3" fill="#E9A923"/><rect x="8" y="24" width="24" height="3" fill="#E9A923"/><rect x="14" y="32" width="12" height="4" fill="#7E2219"/><rect x="18" y="36" width="4" height="4" fill="#E9A923"/></svg>'}),el('h1',{},'超級節慶大冒險')),
+    p?el('span',{class:'chip'},'玩家：'+p+(pl&&pl.ver?'｜'+VNAME[pl.ver]:'')):null);
+}
+function mapSvg(p){
+  const pts=[[40,92],[130,52],[220,90],[310,48],[400,88],[490,46],[610,64]];
+  let s='<svg viewBox="0 0 680 130" shape-rendering="crispEdges"><rect width="680" height="130" fill="#CDE7C2"/>';
+  s+='<rect x="0" y="112" width="680" height="18" fill="#9CCB8A"/>';
+  for(let i=0;i<10;i++)s+='<rect x="'+(i*70+20)+'" y="'+(18+(i%3)*6)+'" width="18" height="6" fill="#fff" opacity=".8"/>';
+  s+='<polyline points="'+pts.map(x=>x.join(',')).join(' ')+'" fill="none" stroke="#8B5A2B" stroke-width="8" stroke-dasharray="12 8"/>';
+  pts.forEach(([x,y],i)=>{const on=p&&p.stars[i]>=1,open=unlocked(p,i);
+    const c=i===6?(on?'#E9A923':'#2D2A4A'):(on?'#E9A923':open?'#B8352A':'#9A9A9A');
+    if(i===6){s+='<rect x="'+(x-30)+'" y="'+(y-40)+'" width="60" height="56" fill="'+c+'" stroke="#2B1F1A" stroke-width="4"/><rect x="'+(x-30)+'" y="'+(y-52)+'" width="12" height="12" fill="'+c+'" stroke="#2B1F1A" stroke-width="4"/><rect x="'+(x-6)+'" y="'+(y-52)+'" width="12" height="12" fill="'+c+'" stroke="#2B1F1A" stroke-width="4"/><rect x="'+(x+18)+'" y="'+(y-52)+'" width="12" height="12" fill="'+c+'" stroke="#2B1F1A" stroke-width="4"/><rect x="'+(x-8)+'" y="'+(y-2)+'" width="16" height="18" fill="#2B1F1A"/>'}
+    else{s+='<rect x="'+(x-22)+'" y="'+(y-22)+'" width="44" height="44" fill="'+c+'" stroke="#2B1F1A" stroke-width="4"/><text x="'+x+'" y="'+(y+9)+'" text-anchor="middle" font-size="24" font-family="Huninn,sans-serif" fill="#fff">'+(on?'★':(i+1))+'</text>'}
+  });
+  return s+'</svg>';
+}
+function home(){
+  const bzN=(function(){try{return localStorage.getItem('bz_name')||''}catch(e){return ''}})();
+  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(home);}
+  app.innerHTML='';
+  app.append(header());
+  const pl=player();if(pl&&pl.ver)VER=pl.ver;
+  const input=el('input',{id:'nm',placeholder:'輸入你的名字',maxlength:'12',value:DB.current||''});if(bzN)input.readOnly=true;
+  const names=Object.keys(DB.players);
+  const verRow=el('div',{class:'verrow'},el('span',{class:'small',style:'flex:1 1 100%'},'你的課本是哪一個版本？'),
+    ['k','n','d'].map(v=>el('button',{class:pl&&pl.ver===v?'on':'',onclick:()=>{const p=player();if(!p){input.focus();input.classList.add('shake');setTimeout(()=>input.classList.remove('shake'),400);return}p.ver=v;VER=v;save();home()}},VNAME[v])));
+  const badges=el('div',{class:'badges'},el('span',{class:'small'},'徽章：'),WORLDS.slice(0,6).map((w,i)=>el('span',{class:'badge'+(pl&&pl.stars[i]>=1?' on':''),title:w.badge},w.ico)),
+    el('span',{class:'small',style:'margin-left:auto'},'隱藏星星 '+(pl?Object.values(pl.hid).filter(Boolean).length:0)+' / 2'));
+  app.append(el('div',{class:'panel hero'},
+    el('h2',{style:'font-size:22px'},'115 學年上學期 四年級社會 第四單元：家鄉的節慶與節日'),
+    el('p',{},'節慶王國的時光日曆被打碎了！選好課本版本，闖過六個世界找回文化記憶、收集六枚徽章，再進魔王城堡修好日曆。答錯可以再試，每關都會計時。'),
+    el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v){input.classList.add('shake');setTimeout(()=>input.classList.remove('shake'),400);input.focus();return}DB.current=v;player();save();home();if(REMOTE)pullMine().then(home)}},'就是我')),
+    names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null,
+    verRow,badges));
+  app.append(el('div',{class:'map',html:mapSvg(pl)}));
+  const grid=el('div',{class:'worlds'});
+  WORLDS.forEach((w,i)=>{
+    const open=unlocked(pl,i);
+    const b=el('button',{class:'world'+(i===6?' boss':'')+(open?'':' locked'),onclick:()=>{
+        if(!pl){input.focus();input.classList.add('shake');setTimeout(()=>input.classList.remove('shake'),400);return}
+        if(!pl.ver){verRow.classList.remove('need');void verRow.offsetWidth;verRow.classList.add('need');verRow.scrollIntoView({behavior:'smooth',block:'center'});return}
+        if(open)play(i)}},
+      el('div',{class:'ico',style:'background:'+w.color},w.ico),
+      el('div',{},el('h3',{},(i<6?'世界 '+(i+1)+'　':'FINAL　')+w.name),el('div',{class:'sub'},w.job+'：'+w.sub),
+        el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(open?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 '+(i===6?'集滿六枚徽章就打開':'上一關拿到 1 顆星就打開')+'</span>')})));
+    if(!open)b.setAttribute('aria-disabled','true');
+    grid.append(b);
+  });
+  app.append(grid);
+  app.append(el('button',{class:'qblock',onclick:()=>{if(!pl){input.focus();return}if(!pl.ver){verRow.classList.add('need');return}secret()}},el('span',{class:'qb'},'?'),el('span',{},el('b',{},'神祕問號磚'),el('br'),el('span',{class:'small'},'輸入密碼，打開隱藏任務，收集隱藏星星'))));
+  app.append(el('div',{class:'row'},el('button',{class:'ghost',onclick:()=>board(0)},'排行榜'),pl?el('button',{class:'ghost',onclick:card},'我的成績卡'):null));
+}
+
+/* ---------- 問號磚：隱藏任務 ---------- */
+function secret(){
+  const p=player();VER=p.ver||'d';
+  app.innerHTML='';app.append(header());
+  const kk=VER==='k';
+  const hint=kk?'密碼提示：世界地球日和世界閱讀日，兩個節日的「日」加起來是多少？':'密碼提示：中元節（農曆）和臺北水燈節，兩個節慶的「月」加起來是多少？';
+  const ans=kk?'45':'18';
+  const S=el('div',{class:'stage'});
+  const inp=el('input',{inputmode:'numeric',maxlength:'3',placeholder:'輸入數字密碼',style:'font-size:22px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);width:100%;max-width:240px'});
+  const fb=el('div',{class:'fb',style:'display:none'});
+  S.append(el('div',{class:'q'},'🟨 神祕問號磚'),el('div',{class:'story'},hint),el('div',{class:'ctrl'},inp,el('button',{onclick:check},'打開')),fb);
+  app.append(S,el('div',{class:'row'},el('button',{class:'ghost',onclick:home},'回地圖')));
+  async function check(){
+    if(inp.value.trim()!==ans){sfx(false);fb.style.display='';fb.className='fb bad';fb.textContent=kk?'密碼不對。想一想：世界地球日是 4 月幾日？世界閱讀日呢？':'密碼不對。想一想：中元節在農曆幾月？臺北水燈節在幾月？';return}
+    sfx(true);S.innerHTML='';
+    S.append(el('div',{class:'fb ok'},'喀啦！問號磚打開了，傳送水管出現隱藏任務！'));
+    const q=kk?{q:'世界閱讀日（4 月 23 日）各國會舉辦推廣閱讀的活動，還會提醒民眾重視什麼？',o:['著作權','交通安全','防颱準備'],a:0,why:'世界閱讀日和閱讀素養有關，也提醒大家尊重著作權。'}
+             :{q:'臺北水燈節，人們把水燈放入河中，象徵什麼？',o:['把今年的壞運送走，迎接明年的好運','普渡亡靈、祭拜孤魂','慶祝豐收'],a:0,why:'水燈節是新住民帶來的節慶；普渡亡靈的是中元節。'};
+    const pts=await askRetry(S,q);
+    S.innerHTML='';
+    if(pts>=10){p.hid.code=true;save();S.append(el('div',{class:'result'},el('div',{class:'bigstars'},'🌟'),el('h2',{},'拿到隱藏星星！'),el('p',{class:'small'},'隱藏星星不影響過關，是額外的收藏。')))}
+    else S.append(el('div',{class:'fb info'},'這次沒有一次答對，隱藏星星還沒點亮。再輸入一次密碼挑戰看看！'));
+    S.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖')));
+  }
+}
+
+/* ---------- 排行榜 ---------- */
+async function board(tab=0){
+  if(typeof tab!=='number')tab=0;
+  app.innerHTML='';app.append(header());
+  const tabs=['總分',...WORLDS.map(w=>w.name)];
+  let rows=[],failed=false;
+  if(REMOTE){app.append(el('div',{class:'panel'},'正在讀取排行榜…'));
+    try{rows=await cloudBoard(tab===0?'total':WKEY[tab-1])}catch(e){failed=true}if(window.bzStats)await bzStats('festival');
+    app.innerHTML='';app.append(header());}
+  else rows=Object.entries(DB.players).map(([n,p])=>{const tm=p.time||[];return tab===0
+      ?{n,v:p.best.reduce((a,b)=>a+b,0),t:tm.reduce((a,b,i)=>a+(p.best[i]>0?(b||0):0),0)}
+      :{n,v:p.best[tab-1],t:tm[tab-1]}}).filter(r=>r.v>0).sort(cmpRow);
+  const tbl=el('table',{},el('tr',{},el('th',{},'名次'),el('th',{},'名字'),REMOTE?el('th',{style:'text-align:right'},'次數'):null,el('th',{style:'text-align:right'},'時間'),el('th',{style:'text-align:right'},'分數')));
+  rows.forEach((r,i)=>tbl.append(el('tr',{class:r.n===DB.current?'me':''},el('td',{},i<3?['🥇','🥈','🥉'][i]:String(i+1)),el('td',{},r.n+(REMOTE&&window.bzTag?bzTag('festival',r.n):'')),REMOTE?el('td',{style:'text-align:right'},String(window.bzPlays?bzPlays('festival',r.n):0)):null,el('td',{style:'text-align:right'},fmt(r.t)),el('td',{class:'n'},String(r.v)))));
+  let armed=false;
+  const clr=el('button',{class:'ghost',onclick:()=>{if(!armed){armed=true;clr.textContent='再按一次確定清除';clr.className='warn';return}DB={players:{},current:''};save();home()}},'清除這台裝置的紀錄');
+  app.append(el('div',{class:'panel',style:'display:flex;flex-direction:column;gap:12px'},
+    el('h2',{style:'font-size:24px'},REMOTE?'全校排行榜（前 30 名）':'排行榜（這台裝置）'),
+    el('div',{class:'tabs'},tabs.map((t,i)=>el('button',{class:i===tab?'on':'',onclick:()=>board(i)},t))),
+    failed?el('p',{class:'small'},'排行榜暫時連不上，請確認網路後按「重新整理」。'):rows.length?el('div',{style:'overflow-x:auto'},tbl):el('p',{class:'small'},'還沒有人上榜。輸入名字開始玩，第一名就是你！'),
+    el('p',{class:'small'},'每一關滿分 100 分。分數高的排前面；分數一樣，時間短的排前面。'+(REMOTE?'🏆 = 每一關都過關；次數 = 總共玩了幾關。':'這個版本的排行榜只記在這台裝置上。'))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖'),REMOTE?el('button',{class:'ghost',onclick:()=>board(tab)},'重新整理'):clr));
+}
+
+/* ---------- 成績卡 ---------- */
+function card(){
+  const p=player();if(!p)return home();
+  const total=p.best.reduce((a,b)=>a+b,0);
+  const d=new Date();const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  app.innerHTML='';app.append(header());
+  app.append(el('div',{class:'panel'},el('div',{class:'card'},
+    el('h2',{style:'font-size:24px'},'超級節慶大冒險 成績卡'),
+    el('div',{},'名字：'+DB.current+'　　版本：'+(VNAME[p.ver]||'—')+'　　日期：'+ds),
+    WORLDS.map((w,i)=>el('div',{html:(i<6?'世界 '+(i+1):'FINAL')+' '+w.name+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])+(p.stars[i]>=1&&i<6?' '+w.ico:'')})),
+    el('div',{style:'font-family:var(--display);font-size:22px'},'總分 '+total+'　星星 '+p.stars.reduce((a,b)=>a+b,0)+' / '+NW*3+'　隱藏星星 '+Object.values(p.hid).filter(Boolean).length+' / 2'))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖')));
+}
+
+/* ---------- 遊戲框架 ---------- */
+let CUR=null;
+function play(i){
+  const w=WORLDS[i];const pl=player();VER=(pl&&pl.ver)||'d';
+  app.innerHTML='';
+  const sc=el('span',{class:'score'},'0 分');
+  const tm=el('span',{class:'score',style:'color:var(--ink)'},'⏱ 0:00');
+  const bar=el('i');
+  const stage=el('div',{class:'stage'});
+  const t0=Date.now();
+  const token={};CUR=token;
+  const timer=setInterval(()=>{if(CUR!==token){clearInterval(timer);return}tm.textContent='⏱ '+fmt((Date.now()-t0)/1000||0.4)},500);
+  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 地圖'),el('h2',{},(i<6?'世界 '+(i+1)+'　':'FINAL　')+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
+  const ctx={stage,score:0,max:0,alive:()=>CUR===token,add(n){this.score+=n;sc.textContent=this.score+' 分'},prog(k,n){bar.style.width=Math.min(100,k/n*100)+'%'}};
+  window.scrollTo(0,0);
+  w.run(ctx).then(()=>{if(CUR!==token)return;clearInterval(timer);finish(i,ctx.score,ctx.max,Math.max(1,Math.round((Date.now()-t0)/1000)))});
+}
+function finish(i,raw,max,secs){
+  CUR=null;
+  const score=max?Math.round(raw*100/max):0;  /* 每關換算成 100 分滿分，三種版本題數不同也能一起排名 */
+  const p=player();const st=starsFor(score,100);
+  const isBest=better(score,secs,p.best[i],p.time[i]);
+  if(isBest){p.best[i]=score;p.time[i]=secs}
+  const firstBadge=st>=1&&p.stars[i]<1;
+  p.stars[i]=Math.max(p.stars[i],st);p.plays++;save();
+  app.innerHTML='';app.append(header());
+  const msg=st===3?'太厲害了，滿分等級！':st===2?'很棒！再挑戰一次拿三顆星？':st===1?(i<5?'過關了！下一個世界已經打開。':i===5?'過關了！':'魔王被打敗了！'):'再練習一次，拿到 1 顆星就能過關。';
+  const up=REMOTE?el('div',{class:'small'},'成績上傳中…'):null;
+  if(REMOTE&&window.bzLog)bzLog('festival',WKEY[i],score,st>=1);
+  if(REMOTE)pushScore(i,secs).then(r=>{up.textContent='已登記到全校排行榜！這一關你目前第 '+r+' 名。'}).catch(()=>{up.textContent='連線失敗，成績先存在這台裝置，下次玩完會一起上傳。'});
+  const all6=p.stars.slice(0,6).every(s=>s>=1);
+  const d=new Date();const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  app.append(el('div',{class:'panel result'},
+    el('h2',{style:'font-size:26px'},WORLDS[i].name+' 完成'),
+    el('div',{class:'bigstars',html:'★'.repeat(st)+'<span class="off">'+'★'.repeat(3-st)+'</span>'}),
+    el('div',{style:'font-family:var(--display);font-size:30px;color:var(--sea)'},score+' / 100 分'),
+    el('div',{style:'font-family:var(--display);font-size:20px'},'用時 '+fmt(secs)+(p.time[i]&&!isBest?'　（最佳 '+p.best[i]+' 分・'+fmt(p.time[i])+'）':'')),
+    isBest&&score>0?el('div',{class:'chip'},'新紀錄！'):null,
+    firstBadge&&i<6?el('div',{class:'chip',style:'background:#FFF0C2;border-color:var(--sun)'},WORLDS[i].ico+' 得到「'+WORLDS[i].badge+'」！'):null,
+    i===5&&st>=1&&all6?el('div',{class:'chip',style:'background:var(--night);color:#fff'},'🏰 六枚徽章到齊，魔王城堡打開了！'):null,
+    i===6&&st>=1?el('div',{class:'cert pop'},el('div',{style:'font-size:40px'},'🎁'),el('h3',{},'節慶王國修復證書'),el('div',{},DB.current+' 修好了節慶日曆，找回所有文化寶藏！'),el('div',{class:'small'},VNAME[p.ver]+'　'+ds)):null,
+    up,
+    el('p',{},msg),
+    el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<5&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一個世界'):null,i===5&&all6?el('button',{onclick:()=>play(6)},'進入魔王城堡'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
+  sfx(st>0);
+}
+
+/* ---------- 題型元件 ---------- */
+function nextBtn(parent,label='下一步 →'){return new Promise(r=>{const b=el('button',{class:'big',onclick:()=>{b.remove();r()}},label);parent.append(el('div',{class:'ctrl'},b));b.focus({preventScroll:true})})}
+
+/* 單選題，答錯可以再選（說明為什麼錯）。一次答對 10 分、第二次 5 分、之後 2 分。回傳得分 */
+function askRetry(parent,{q,o,a,why,ow={},tag,story},opt={}){
+  return new Promise(res=>{
+    const box=el('div',{style:'display:flex;flex-direction:column;gap:10px'});
+    if(tag)box.append(el('div',{class:'tag'},tag));
+    if(story)box.append(el('div',{class:'story'},story));
+    box.append(el('div',{class:'q'},q));
+    const wrap=el('div',{class:'opts'+(opt.signs?' signs':'')});const fb=el('div',{class:'fb',style:'display:none'});
+    let tries=0,done=false;
+    shuffle(o.map((_,i)=>i)).forEach(i=>{
+      const b=el('button',{onclick:()=>{if(done||b.disabled)return;tries++;
+        if(i===a){done=true;sfx(true);b.classList.add('ok');wrap.querySelectorAll('button').forEach(x=>x.disabled=true);
+          const pts=tries===1?10:tries===2?5:2;
+          fb.style.display='';fb.className='fb ok';fb.innerHTML=(tries===1?'答對了！':'改對了！')+' '+(why||'');
+          if(opt.onRight)opt.onRight();
+          nextBtn(box,opt.next||'下一步 →').then(()=>{box.remove();res(pts)});
+        }else{sfx(false);b.classList.add('bad');b.disabled=true;b.classList.add('shake');
+          fb.style.display='';fb.className='fb bad';fb.innerHTML=(opt.signs?'走錯路了，回到岔路口！':'不是這個喔！')+'「'+o[i]+'」'+(ow[i]?'：'+ow[i]:'不對。')+' 再選一次。'+(tries===1&&opt.hint?'<br>提示：'+opt.hint:'')}
+      }},(opt.signs?'➜ ':'')+o[i]);
+      wrap.append(b);
+    });
+    box.append(wrap,fb);parent.append(box);box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+}
+
+/* 拖曳分類（也可以先點卡片、再點框框）。items:{t,b,why}，bins:{id,label,sub,ico}。一次放對 10 分、放錯過 5 分 */
+function sorter(ctx,parent,items,bins,{cols='cols2',binCls='',reveal}={}){
+  return new Promise(res=>{
+    const tray=el('div',{class:'tray'}),grid=el('div',{class:'bins '+cols}),fb=el('div',{class:'fb info'},'按住卡片拖到框框裡，或先點卡片、再點框框。');
+    const binEl={};let sel=null,left=items.length;const miss=new Set();
+    bins.forEach(bn=>{const b=el('button',{class:'bin '+binCls},el('div',{class:'bh'},bn.ico?el('span',{},bn.ico):null,bn.label),bn.sub?el('div',{class:'bs'},bn.sub):null,el('div',{class:'got'}));b._id=bn.id;b.onclick=()=>{if(sel)drop(sel,b)};binEl[bn.id]=b;grid.append(b)});
+    const nameOf=id=>(bins.find(x=>x.id===id)||{}).label;
+    function drop(it,b){
+      const x=it._x;if(sel){sel.classList.remove('sel');sel=null}
+      if(b._id===x.b){sfx(true);const pts=miss.has(x.t)?5:10;ctx.add(pts);it.remove();left--;
+        b.querySelector('.got').append(el('span',{},x.t+(reveal?'｜'+reveal(x):'')));
+        fb.className='fb ok';fb.innerHTML='放對了！'+(x.why||('「'+x.t+'」屬於「'+nameOf(x.b)+'」。'))+(pts<10?'（放錯過，得 5 分）':'');
+        ctx.tick&&ctx.tick();
+        if(!left){setTimeout(()=>res(),500)}}
+      else{sfx(false);miss.add(x.t);it.classList.add('shake');setTimeout(()=>it.classList.remove('shake'),400);
+        fb.className='fb bad';fb.innerHTML='「'+x.t+'」不是放在「'+nameOf(b._id)+'」喔！'+(x.hint?x.hint:'')+'想一想再放一次。'}
+    }
+    shuffle(items).forEach(x=>{
+      const it=el('button',{class:'item'},x.t);it._x=x;
+      it.addEventListener('pointerdown',e=>{
+        e.preventDefault();const x0=e.clientX,y0=e.clientY;let g=null,hot=null;
+        const mv=ev=>{if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){g=it.cloneNode(true);g.classList.add('ghost-drag');g.classList.remove('sel');document.body.append(g);it.classList.add('lift')}
+          if(g){g.style.left=(ev.clientX-30)+'px';g.style.top=(ev.clientY-24)+'px';const t=document.elementFromPoint(ev.clientX,ev.clientY);const b=t&&t.closest('.bin');if(hot&&hot!==b)hot.classList.remove('hot');if(b&&grid.contains(b)){b.classList.add('hot');hot=b}else hot=null}};
+        const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+          if(hot)hot.classList.remove('hot');
+          if(!g){if(sel===it){it.classList.remove('sel');sel=null}else{if(sel)sel.classList.remove('sel');sel=it;it.classList.add('sel')}return}
+          g.remove();it.classList.remove('lift');
+          const t=document.elementFromPoint(ev.clientX,ev.clientY);const b=t&&t.closest('.bin');if(b&&grid.contains(b))drop(it,b)};
+        window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+      });
+      it.addEventListener('click',e=>{if(e.detail===0){if(sel)sel.classList.remove('sel');sel=it;it.classList.add('sel')}});
+      tray.append(it);
+    });
+    parent.append(tray,grid,fb);
+  });
+}
+/* 依序點選（排序）。一步一次點對 5 分，點錯過 2 分 */
+function sequence(ctx,parent,items,{show}={}){
+  return new Promise(res=>{
+    const sorted=items.slice().sort((a,b)=>a.k-b.k);let step=0,missed=false;
+    const done=el('div',{class:'seq'}),wrap=el('div',{class:'opts'}),fb=el('div',{class:'fb info'},'從年初排到年底：先點最早的那一個。');
+    shuffle(items).forEach(x=>{const b=el('button',{onclick:()=>{
+      if(x===sorted[step]){sfx(true);ctx.add(missed?2:5);missed=false;b.remove();step++;
+        done.append(el('div',{class:'done pop'},step+'. '+x.t+'　→ '+show(x)));
+        fb.className='fb ok';fb.textContent='對！'+show(x)+(step<sorted.length?'。接下來是哪一個？':'');
+        if(step===sorted.length)setTimeout(res,600)}
+      else{sfx(false);missed=true;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);
+        fb.className='fb bad';fb.textContent='還不是它喔！「'+x.t+'」是 '+show(x)+'，比較晚。想想還有哪個更早？'}
+    }},x.t);wrap.append(b)});
+    parent.append(done,wrap,fb);
+  });
+}
+function addQ(ctx,n=1){ctx.max+=10*n}
+
+/* ================= 世界 1：時光草原 ================= */
+async function w1(ctx){
+  const S=ctx.stage;
+  const forks=pick(F(FORK),5);
+  const rounds=VER==='k'?[[SORT_TIME,BINS_TIME,8]]:VER==='n'?[[SORT_CAL,BINS_CAL,8]]:[[SORT_TIME,BINS_TIME,4],[SORT_CAL,BINS_CAL,4]];
+  const total=forks.length+rounds.reduce((a,r)=>a+r[2],0);let k=0;
+  ctx.max=10*total;ctx.tick=()=>{k++;ctx.prog(k,total)};
+  S.innerHTML='';
+  S.append(el('div',{class:'story'},'時間機器壞掉了！草原上有 '+forks.length+' 個岔路口，每個路牌只有一條是對的。走錯會回到岔路口，再選一次就好。'));
+  await nextBtn(S,'出發 →');
+  for(let f=0;f<forks.length;f++){
+    if(!ctx.alive())return;
+    S.innerHTML='';
+    S.append(el('div',{html:roadSvg(f,forks.length)}));
+    const pts=await askRetry(S,{...forks[f],tag:'第 '+(f+1)+' / '+forks.length+' 個岔路口'},{signs:true,next:f<forks.length-1?'往前走 →':'到時間機器 →'});
+    ctx.add(pts);ctx.tick();
+  }
+  for(const [pool,bins,n] of rounds){
+    if(!ctx.alive())return;
+    const items=pickBalanced(F(pool),n,'b');
+    S.innerHTML='';
+    S.append(el('div',{class:'tag'},bins===BINS_TIME?'修理時間機器：把卡片分到「傳統生活」或「現代生活」':'修理時間機器：這個節日要看哪一種曆？'));
+    await sorter(ctx,S,items,bins);
+    if(!ctx.alive())return;
+    await nextBtn(S,'繼續 →');
+  }
+}
+function roadSvg(f,n){
+  let s='<svg viewBox="0 0 320 60" shape-rendering="crispEdges"><rect width="320" height="60" fill="#CDE7C2"/><rect x="0" y="36" width="320" height="10" fill="#C79A5E"/>';
+  for(let i=0;i<n;i++){const x=30+i*(260/(n-1||1));s+='<rect x="'+(x-8)+'" y="30" width="16" height="22" fill="'+(i<f?'#2F8F57':i===f?'#E9A923':'#9A9A9A')+'" stroke="#2B1F1A" stroke-width="2"/>'}
+  const px=30+f*(260/(n-1||1));
+  s+='<rect x="'+(px-10)+'" y="8" width="20" height="16" fill="#B8352A" stroke="#2B1F1A" stroke-width="2"/><rect x="'+(px-4)+'" y="12" width="8" height="6" fill="#fff"/>';
+  s+='<rect x="296" y="10" width="20" height="22" fill="#4A4670" stroke="#2B1F1A" stroke-width="2"/><text x="306" y="27" text-anchor="middle" font-size="14">⏳</text>';
+  return s+'</svg>';
+}
+/* 兩類各取一半，避免全部同一類 */
+function pickBalanced(pool,n,key){const g={};pool.forEach(x=>{(g[x[key]]=g[x[key]]||[]).push(x)});const ks=Object.keys(g);const out=[];
+  const each=Math.floor(n/ks.length);ks.forEach(k=>out.push(...pick(g[k],each)));
+  const rest=shuffle(pool.filter(x=>!out.includes(x)));while(out.length<n&&rest.length)out.push(rest.pop());return shuffle(out)}
+
+/* ================= 世界 2：節慶村莊 ================= */
+async function w2(ctx){
+  const S=ctx.stage;const fest=F(FEST);
+  /* 每個節慶最多 2 件，總共 8 件 */
+  const byF={};shuffle(F(PROPS)).forEach(x=>{(byF[x.f]=byF[x.f]||[]).push(x)});
+  let items=[];const fs=shuffle(Object.keys(byF));
+  fs.forEach(f=>items.push(byF[f][0]));fs.forEach(f=>{if(byF[f][1])items.push(byF[f][1])});items=items.slice(0,8);
+  const qs=[];
+  shuffle(fest).slice(0,3).forEach(x=>{const opts=[x,...pick(fest.filter(y=>y!==x),2)];
+    qs.push({q:'「'+x.d+'」是哪一個節慶？',o:opts.map(y=>y.n),a:0,why:x.n+'在'+x.d+'，'+x.m+'。',ow:Object.fromEntries(opts.slice(1).map((y,i)=>[i+1,y.n+'在'+y.d+'。']))})});
+  shuffle(fest.filter(x=>!qs.some(q=>q.o[0]===x.n))).slice(0,2).forEach(x=>{const opts=[x,...pick(fest.filter(y=>y!==x),2)];
+    qs.push({q:'哪一個節慶的意義是「'+x.m+'」？',o:opts.map(y=>y.n),a:0,why:x.n+'：'+x.m+'。',ow:Object.fromEntries(opts.slice(1).map((y,i)=>[i+1,y.n+'是'+y.m+'。']))})});
+  const total=items.length+qs.length;let k=0;ctx.max=10*total;ctx.tick=()=>{k++;ctx.prog(k,total)};
+  /* 開場＋彩蛋：年夜飯上的魚 */
+  S.innerHTML='';
+  const p=player();
+  S.append(el('div',{class:'story'},'節慶村莊的失物招領處堆滿了道具！先把每樣東西送回它的節慶村莊，再用日期找出節慶。'));
+  const egg=el('div',{});
+  const fishSvg='<svg viewBox="0 0 300 120" style="max-height:160px"><rect x="20" y="70" width="260" height="14" rx="4" fill="#8B5A2B"/><rect x="40" y="84" width="10" height="30" fill="#6A4220"/><rect x="250" y="84" width="10" height="30" fill="#6A4220"/><ellipse cx="80" cy="64" rx="34" ry="8" fill="#fff" stroke="#2B1F1A" stroke-width="2"/><rect x="62" y="48" width="36" height="14" rx="4" fill="#F2D27A"/><ellipse cx="220" cy="64" rx="34" ry="8" fill="#fff" stroke="#2B1F1A" stroke-width="2"/><path d="M200 52 q18 -6 30 4 q-12 10 -30 4z" fill="#3FA34D"/><g id="fish" style="cursor:pointer"><ellipse cx="150" cy="64" rx="44" ry="9" fill="#fff" stroke="#2B1F1A" stroke-width="2"/><path d="M118 56 q30 -18 56 0 q-26 18 -56 0z" fill="#E07A3A" stroke="#2B1F1A" stroke-width="2"/><path d="M174 56 l14 -9 v18z" fill="#E07A3A" stroke="#2B1F1A" stroke-width="2"/><circle cx="128" cy="54" r="2.5" fill="#2B1F1A"/></g><text x="150" y="26" text-anchor="middle" font-size="16" font-family="Huninn,sans-serif" fill="#B8352A">除夕的年夜飯</text></svg>';
+  egg.innerHTML=fishSvg;S.append(egg,el('div',{class:'small'},'（偷偷告訴你：桌上好像藏著什麼祕密……）'));
+  const fishG=egg.querySelector('#fish');let eggOpen=false;
+  fishG.addEventListener('click',async()=>{if(eggOpen)return;eggOpen=true;
+    const box=el('div',{});egg.after(box);
+    const pts=await askRetry(box,{q:'🌟 彩蛋！年夜飯的魚不把它吃完，象徵什麼？',o:['年年有餘','年年高升','長命百歲'],a:0,why:'不把魚吃完，象徵「年年有餘」。',ow:{1:'年年高升是吃年糕。',2:'長命百歲是吃長年菜。'}});
+    if(pts>=10&&p){p.hid.fish=true;save();box.append(el('div',{class:'fb ok'},'點亮一顆隱藏星星！（不影響過關）'))}
+    else box.append(el('div',{class:'fb info'},'下次一次答對，就能點亮隱藏星星。'))});
+  await nextBtn(S,'開始送道具 →');
+  if(!ctx.alive())return;
+  S.innerHTML='';
+  S.append(el('div',{class:'tag'},'第 1 輪　把道具送回節慶村莊'));
+  const bins=fest.map(x=>({id:x.n,label:x.n,ico:x.ico}));
+  await sorter(ctx,S,items.map(x=>({t:x.t,b:x.f,why:x.why})),bins,{cols:'cols3'});
+  if(!ctx.alive())return;
+  await nextBtn(S,'第 2 輪 →');
+  S.innerHTML='';
+  for(let q=0;q<qs.length;q++){if(!ctx.alive())return;
+    const pts=await askRetry(S,{...qs[q],tag:'第 2 輪　看日期、意義找節慶（'+(q+1)+' / '+qs.length+'）'});ctx.add(pts);ctx.tick()}
+}
+
+/* ================= 世界 3：部落島嶼 ================= */
+function tribeTime(x){if(VER==='d'&&x.t.k&&x.t.n)return '康軒：'+x.t.k+'｜南一：'+x.t.n;return x.t[VER]||x.t.k||x.t.n}
+function tribeMonths(x){if(VER==='k')return x.mo.k||x.mo.n;if(VER==='n')return x.mo.n||x.mo.k;return [...new Set([...(x.mo.k||[]),...(x.mo.n||[])])]}
+async function w3(ctx){
+  const S=ctx.stage;const list=shuffle(F(TRIBE));const all=F(TRIBE);
+  const extra=[];
+  if(VER!=='n')extra.push('order');else extra.push('start');
+  extra.push('keep');
+  if(VER!=='n')extra.push('respect');
+  const total=list.length*2+extra.length;let k=0;ctx.max=10*total;ctx.tick=()=>{k++;ctx.prog(k,total)};
+  const dex=el('div',{class:'dex'});const lit=new Set();
+  function drawDex(cur){dex.innerHTML='';all.forEach(x=>dex.append(el('div',{class:lit.has(x.id)?'on':x===cur?'cur':''},el('b',{},lit.has(x.id)?x.ico:'？'),lit.has(x.id)?x.n:x===cur?'調查中':'未解鎖')))}
+  S.innerHTML='';
+  S.append(el('div',{class:'story'},'部落島嶼上的祭典圖鑑全都暗掉了。讀線索，認出是哪一個祭典、在什麼時候，就能點亮卡片。祭典是部落重要的文化，要用尊重的心來認識。'));
+  drawDex();S.append(dex);
+  await nextBtn(S,'開始調查 →');
+  for(let c=0;c<list.length;c++){
+    if(!ctx.alive())return;const x=list[c];
+    S.innerHTML='';drawDex(x);S.append(dex);
+    const others=pick(all.filter(y=>y!==x),2);
+    const p1=await askRetry(S,{tag:'圖鑑 '+(c+1)+' / '+list.length,story:'線索：'+x.clue,q:'這是哪一個祭典？',o:[x.n,...others.map(y=>y.n)],a:0,why:x.n+'：'+x.clue,ow:Object.fromEntries(others.map((y,i)=>[i+1,y.n+'是「'+y.clue+'」']))});
+    ctx.add(p1);ctx.tick();if(!ctx.alive())return;
+    const mm=tribeMonths(x);
+    const dis=pick(MONTH_OPTS.filter(o=>!o.m.some(m=>mm.includes(m))),2);
+    const p2=await askRetry(S,{tag:'圖鑑 '+(c+1)+' / '+list.length+'　'+x.ico+' '+x.n,q:'依照課本講義，這個祭典大約在什麼時候舉行？',o:[tribeTime(x),...dis.map(o=>o.t)],a:0,why:x.n+'：'+tribeTime(x)+'。（實際祭期每個部落不一定一樣。）'});
+    ctx.add(p2);ctx.tick();lit.add(x.id);
+  }
+  if(!ctx.alive())return;
+  S.innerHTML='';drawDex();S.append(dex,el('div',{class:'story'},'🐟 飛魚祭支線任務：認識雅美族（達悟族）怎麼和大海共生。'));
+  for(const e of extra){if(!ctx.alive())return;
+    if(e==='order'){S.append(el('div',{class:'q'},'把飛魚祭的三個階段排好順序'));
+      await sequence({add:n=>{}},S,[{k:1,t:'飛魚招魚祭',s:'招請飛魚、祈求豐收，開始捕撈'},{k:2,t:'飛魚收藏祭',s:'不再捕捉，把飛魚晒乾儲存'},{k:3,t:'飛魚終食祭',s:'之後不再吃飛魚乾，剩下的送人或餵動物'}].map(y=>({...y,t:y.t})),{show:y=>y.s});
+      ctx.add(10);ctx.tick();await nextBtn(S,'繼續 →');S.innerHTML='';drawDex();S.append(dex)}
+    if(e==='start'){ctx.add(await askRetry(S,{q:'飛魚祭開始時，族人會先做什麼？',o:['先迎接飛魚，接著設立捕撈、食用的規範','先把飛魚全部抓光','先舉辦歌舞比賽'],a:0,why:'南一課本：祭典開始會先迎接飛魚，再設立規範，強調和環境共生。'}));ctx.tick()}
+    if(e==='keep'){ctx.add(await askRetry(S,{q:'雅美族（達悟族）為什麼規定什麼時候可以捕、什麼時候可以吃飛魚？',o:['表達對飛魚的尊敬、避免過度捕撈，讓資源生生不息','因為飛魚不好吃','因為想多抓一點拿去賣'],a:0,why:'有規範地捕撈和食用，是和環境共生的智慧。'}));ctx.tick()}
+    if(e==='respect'){ctx.add(await askRetry(S,{q:'到部落參觀阿美族豐年祭時，應該怎麼做？',o:['沒有受到族人邀請，不隨意參與歌舞','直接衝進去一起跳舞','大聲批評聽不懂的歌'],a:0,why:'外人沒有受到族人的邀請，不可隨意參與歌舞，要尊重部落文化。'}));ctx.tick()}
+  }
+}
+
+/* ================= 世界 4：文化傳送水管 ================= */
+async function w4(ctx){
+  const S=ctx.stage;
+  const rounds=VER==='k'?[[PIPE_K,PIPES_K,8]]:VER==='n'?[[PIPE_N,PIPES_N,8]]:[[PIPE_K,PIPES_K,5],[PIPE_N,PIPES_N,6]];
+  const cq=pick(F(CMP),4);
+  const total=rounds.reduce((a,r)=>a+r[2],0)+cq.length;let k=0;ctx.max=10*total;ctx.tick=()=>{k++;ctx.prog(k,total)};
+  S.innerHTML='';
+  S.append(el('div',{class:'story'},'傳送水管把各地的節慶都吸了進來！把每張活動卡丟進它來自的文化水管，再比一比相同和不同。'));
+  await nextBtn(S,'打開水管 →');
+  for(const [pool,bins,n] of rounds){if(!ctx.alive())return;
+    S.innerHTML='';S.append(el('div',{class:'tag'},'把活動卡丟進對的水管'));
+    await sorter(ctx,S,pickBalanced(pool,n,'b'),bins,{cols:bins.length===4?'cols2':'cols3',binCls:'pipe'});
+    if(!ctx.alive())return;await nextBtn(S,'繼續 →')}
+  S.innerHTML='';
+  for(let q=0;q<cq.length;q++){if(!ctx.alive())return;ctx.add(await askRetry(S,{...cq[q],tag:'比一比（'+(q+1)+' / '+cq.length+'）'}));ctx.tick()}
+}
+
+/* ================= 世界 5：日曆城市 ================= */
+async function w5(ctx){
+  const S=ctx.stage;const pool=F(HOL);
+  let cards=[];
+  if(VER!=='k'){cards.push(pool.find(x=>x.t==='耶誕節'),pool.find(x=>x.t==='行憲紀念日'))}
+  /* 每一類至少一張 */
+  const catKey=VER==='n'?'cn':'c';const cats=VER==='n'?CATS_N:CATS_K;
+  cats.forEach(c=>{if(!cards.some(x=>x[catKey]===c.id)){const y=pick(pool.filter(x=>x[catKey]===c.id&&!cards.includes(x)),1)[0];if(y)cards.push(y)}});
+  shuffle(pool.filter(x=>!cards.includes(x))).forEach(x=>{if(cards.length<8)cards.push(x)});
+  const qs=pick(F(CAL_Q).filter(q=>VER==='k'||q.q.indexOf('12 月 25 日')<0),VER==='k'?3:2);
+  if(VER!=='k')qs.push(CAL_Q.find(q=>q.q.indexOf('12 月 25 日')>=0));
+  const total=cards.length*2+qs.length;let k=0;ctx.max=10*total;ctx.tick=()=>{k++;ctx.prog(k,total)};
+  S.innerHTML='';
+  S.append(el('div',{class:'story'},'日曆城市的行事曆被魔王弄亂了！先把節日卡放回正確的月分，再把它們依「設定的目的」分類。'+(VER!=='k'?'小心：12 月 25 日可以放兩張卡！':'')));
+  await nextBtn(S,'開始修行事曆 →');
+  if(!ctx.alive())return;
+  S.innerHTML='';S.append(el('div',{class:'tag'},'第 1 輪　這個節日在幾月？（都是國曆）'));
+  const months=Array.from({length:12},(_,i)=>({id:i+1,label:(i+1)+' 月'}));
+  await sorter(ctx,S,cards.map(x=>({t:x.t,b:x.m,why:x.t+'在 '+x.d+'。'})),months,{cols:'cols4',binCls:'month'});
+  if(!ctx.alive())return;await nextBtn(S,'第 2 輪 →');
+  S.innerHTML='';S.append(el('div',{class:'tag'},'第 2 輪　這個節日是為了什麼訂的？'));
+  const cname=id=>cats.find(c=>c.id===id).label;
+  await sorter(ctx,S,cards.map(x=>({t:x.t,b:x[catKey],why:'「'+x.t+'」和「'+cname(x[catKey])+'」有關。'})),cats,{cols:'cols2'});
+  if(!ctx.alive())return;await nextBtn(S,'第 3 輪 →');
+  S.innerHTML='';
+  for(let q=0;q<qs.length;q++){if(!ctx.alive())return;ctx.add(await askRetry(S,{...qs[q],tag:'第 3 輪　日期大考驗（'+(q+1)+' / '+qs.length+'）'}));ctx.tick()}
+}
+
+/* ================= 世界 6：真假幽靈屋 ================= */
+async function w6(ctx){
+  const S=ctx.stage;const pool=F(TF);
+  const T=pick(pool.filter(x=>x.tr),3),Fa=pick(pool.filter(x=>!x.tr),5);const list=shuffle([...T,...Fa]);
+  /* 真話 10 分；謊話：判斷 10 分＋修正 10 分 */
+  ctx.max=10*(T.length+Fa.length*2);let k=0;const total=list.length;
+  S.innerHTML='';
+  S.append(el('div',{class:'story'},'👻 幽靈屋裡的魔王混進了謊言！每一句話，先判斷是「真話」還是「謊話」。抓到謊話，還要選出正確的說法才能消滅它。'));
+  await nextBtn(S,'走進幽靈屋 →');
+  for(let i=0;i<list.length;i++){if(!ctx.alive())return;const x=list[i];
+    S.innerHTML='';
+    S.append(el('div',{class:'tag'},'第 '+(i+1)+' / '+list.length+' 句'),el('div',{class:'q',style:'background:#EDEBF7;border-radius:14px;padding:14px'},'👻「'+x.s+'」'));
+    const pts=await new Promise(res=>{let tries=0;const fb=el('div',{class:'fb',style:'display:none'});
+      const go=ans=>{tries++;if(ans===x.tr){sfx(true);row.remove();fb.style.display='';fb.className='fb ok';fb.innerHTML=(x.tr?'沒錯，這是真話！':'抓到謊話了！')+' '+(x.tr?x.why:'');res(tries===1?10:5)}
+        else{sfx(false);fb.style.display='';fb.className='fb bad';fb.innerHTML=x.tr?'這句其實是真話喔！再想一次。':'小心，這句是謊話！再想一次。'}};
+      const row=el('div',{class:'tf'},el('button',{class:'t',onclick:()=>go(true)},'⭕ 真話'),el('button',{class:'f',onclick:()=>go(false)},'❌ 謊話'));
+      S.append(row,fb)});
+    ctx.add(pts);
+    if(!x.tr&&ctx.alive()){ctx.add(await askRetry(S,{q:'正確的說法是哪一個？',o:x.fix,a:0,why:x.why}))}
+    else if(ctx.alive())await nextBtn(S);
+    k++;ctx.prog(k,total);
+  }
+}
+
+/* ================= FINAL：魔王城堡 ================= */
+async function boss(ctx){
+  const S=ctx.stage;
+  const acts=(()=>{for(let t=0;t<50;t++){const a=pick(F(ACT),5).sort((x,y)=>x.k-y.k);if(a.every((x,i)=>!i||x.k-a[i-1].k>=0.15))return a}return F(ACT).slice(0,5)})();
+  const g2=pick(F(BOSS_STORY),2),g3=pick(F(BOSS_TRIBE),2),g4=pick(F(BOSS_MEAN),2);
+  ctx.max=acts.length*5+60;let k=0;const total=4;
+  const shards=el('div',{class:'shards'});let fixed=0;
+  const drawSh=()=>{shards.innerHTML='';for(let i=0;i<4;i++)shards.append(el('span',{class:i<fixed?'on':''},i<fixed?'🧩':'？'))};
+  S.innerHTML='';drawSh();
+  S.append(el('div',{class:'story',style:'background:#EDEBF7;border-color:var(--night)'},'🏰 魔王把節慶日曆打成四塊碎片！這裡的題目都是新的情境，要把前面學到的日期、習俗、祭典和意義組合起來。每完成一組，就修好一塊碎片。'),shards);
+  await nextBtn(S,'挑戰魔王 →');
+  const fix=async()=>{fixed++;k++;ctx.prog(k,total);S.innerHTML='';drawSh();S.append(shards,el('div',{class:'fb ok pop'},'🧩 修好第 '+fixed+' 塊日曆碎片！'));if(fixed<4)await nextBtn(S,'下一塊 →')};
+  /* 碎片 1：一年的順序 */
+  if(!ctx.alive())return;S.innerHTML='';drawSh();
+  S.append(shards,el('div',{class:'tag'},'碎片 1　學生會的年度活動被打亂了'),el('div',{class:'q'},'把這些活動從年初排到年底'));
+  await sequence(ctx,S,acts,{show:x=>x.f});
+  if(!ctx.alive())return;await fix();
+  for(const [grp,title] of [[g2,'碎片 2　同學的節慶日記'],[g3,'碎片 3　部落祭典報導'],[g4,'碎片 4　這個節日為什麼存在？']]){
+    if(!ctx.alive())return;S.innerHTML='';drawSh();S.append(shards);
+    for(let q=0;q<grp.length;q++){if(!ctx.alive())return;ctx.add(await askRetry(S,{...grp[q],tag:title+'（'+(q+1)+' / '+grp.length+'）'}))}
+    if(!ctx.alive())return;await fix();
+  }
+}
+
+home();
+if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
+})();
+</script>
+
+</body></html>
