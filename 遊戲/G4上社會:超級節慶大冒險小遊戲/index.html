@@ -53,7 +53,12 @@ button:disabled{opacity:.45;cursor:default}
 .world{position:relative;text-align:left;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
 .world.boss{grid-column:1/-1;background:var(--night);color:#fff;border-color:#1B1930;box-shadow:0 4px 0 #1B1930}
 .world.boss .sub{color:#D9D4F2}
-.world .ico{width:72px;height:72px;border-radius:16px;display:grid;place-items:center;font-size:38px}
+.world .ico{width:72px;height:72px;border-radius:16px;display:grid;place-items:center;font-size:38px;overflow:hidden}
+.world .ico img{width:100%;height:100%;object-fit:cover;display:block}
+.scene{display:block;width:100%;max-width:360px;aspect-ratio:1/1;object-fit:cover;border-radius:16px;margin:0 auto;border:3px solid var(--ink);background:var(--line)}
+.herobox{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:start}
+.herobox img{width:120px;height:120px;border-radius:16px;object-fit:cover;border:3px solid var(--ink)}
+@media (max-width:520px){.herobox{grid-template-columns:1fr 84px}.herobox img{width:84px;height:84px}}
 .world h3{font-size:21px}
 .world .sub{font-family:var(--body);font-size:14px;color:var(--soft);line-height:1.4}
 .world .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
@@ -397,6 +402,10 @@ const BOSS_MEAN=[
  {v:'b',q:'兒童節學校會舉辦慶祝活動，這個節日的意義是什麼？',o:['表達對兒童的關懷','感謝警察的辛勞','紀念憲法施行'],a:0,why:'和人生不同階段有關的節日，提醒我們知道自己的重要性。'}
 ];
 
+/* ---------- 插圖（ChatGPT 繪製，放在 img/） ---------- */
+const IMG={w:['w1','w2','w3','w4','w5','w6','boss'].map(n=>'img/'+n+'.jpg'),chest:'img/chest.jpg',qblock:'img/qblock.jpg',heroes:'img/heroes.jpg'};
+const scene=i=>el('img',{class:'scene pop',src:IMG.w[i],alt:WORLDS[i].name+'插圖',draggable:'false'});
+
 /* ---------- 世界設定 ---------- */
 const WORLDS=[
  {name:'時光草原',job:'修復時間機器',sub:'岔路迷宮＋古今作息分類，選對路才能前進',ico:'⏳',color:'#E2F0D6',badge:'時光徽章',run:w1},
@@ -442,7 +451,7 @@ function home(){
   const badges=el('div',{class:'badges'},el('span',{class:'small'},'徽章：'),WORLDS.slice(0,6).map((w,i)=>el('span',{class:'badge'+(pl&&pl.stars[i]>=1?' on':''),title:w.badge},w.ico)),
     el('span',{class:'small',style:'margin-left:auto'},'隱藏星星 '+(pl?Object.values(pl.hid).filter(Boolean).length:0)+' / 2'));
   app.append(el('div',{class:'panel hero'},
-    el('h2',{style:'font-size:22px'},'115 學年上學期 四年級社會 第四單元：家鄉的節慶與節日'),
+    el('div',{class:'herobox'},el('h2',{style:'font-size:22px'},'115 學年上學期 四年級社會 第四單元：家鄉的節慶與節日'),el('img',{src:IMG.heroes,alt:'兩個小冒險家拿著碎掉的日曆'})),
     el('p',{},'節慶王國的時光日曆被打碎了！選好課本版本，闖過六個世界找回文化記憶、收集六枚徽章，再進魔王城堡修好日曆。答錯可以再試，每關都會計時。'),
     el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v){input.classList.add('shake');setTimeout(()=>input.classList.remove('shake'),400);input.focus();return}DB.current=v;player();save();home();if(REMOTE)pullMine().then(home)}},'就是我')),
     names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null,
@@ -455,7 +464,7 @@ function home(){
         if(!pl){input.focus();input.classList.add('shake');setTimeout(()=>input.classList.remove('shake'),400);return}
         if(!pl.ver){verRow.classList.remove('need');void verRow.offsetWidth;verRow.classList.add('need');verRow.scrollIntoView({behavior:'smooth',block:'center'});return}
         if(open)play(i)}},
-      el('div',{class:'ico',style:'background:'+w.color},w.ico),
+      el('div',{class:'ico',style:'background:'+w.color},el('img',{src:IMG.w[i],alt:'',loading:'lazy',draggable:'false'})),
       el('div',{},el('h3',{},(i<6?'世界 '+(i+1)+'　':'FINAL　')+w.name),el('div',{class:'sub'},w.job+'：'+w.sub),
         el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(open?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 '+(i===6?'集滿六枚徽章就打開':'上一關拿到 1 顆星就打開')+'</span>')})));
     if(!open)b.setAttribute('aria-disabled','true');
@@ -476,7 +485,7 @@ function secret(){
   const S=el('div',{class:'stage'});
   const inp=el('input',{inputmode:'numeric',maxlength:'3',placeholder:'輸入數字密碼',style:'font-size:22px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);width:100%;max-width:240px'});
   const fb=el('div',{class:'fb',style:'display:none'});
-  S.append(el('div',{class:'q'},'🟨 神祕問號磚'),el('div',{class:'story'},hint),el('div',{class:'ctrl'},inp,el('button',{onclick:check},'打開')),fb);
+  S.append(el('img',{class:'scene',src:IMG.qblock,alt:'問號磚',style:'max-width:200px'}),el('div',{class:'q'},'神祕問號磚'),el('div',{class:'story'},hint),el('div',{class:'ctrl'},inp,el('button',{onclick:check},'打開')),fb);
   app.append(S,el('div',{class:'row'},el('button',{class:'ghost',onclick:home},'回地圖')));
   async function check(){
     if(inp.value.trim()!==ans){sfx(false);fb.style.display='';fb.className='fb bad';fb.textContent=kk?'密碼不對。想一想：世界地球日是 4 月幾日？世界閱讀日呢？':'密碼不對。想一想：中元節在農曆幾月？臺北水燈節在幾月？';return}
@@ -570,7 +579,7 @@ function finish(i,raw,max,secs){
     isBest&&score>0?el('div',{class:'chip'},'新紀錄！'):null,
     firstBadge&&i<6?el('div',{class:'chip',style:'background:#FFF0C2;border-color:var(--sun)'},WORLDS[i].ico+' 得到「'+WORLDS[i].badge+'」！'):null,
     i===5&&st>=1&&all6?el('div',{class:'chip',style:'background:var(--night);color:#fff'},'🏰 六枚徽章到齊，魔王城堡打開了！'):null,
-    i===6&&st>=1?el('div',{class:'cert pop'},el('div',{style:'font-size:40px'},'🎁'),el('h3',{},'節慶王國修復證書'),el('div',{},DB.current+' 修好了節慶日曆，找回所有文化寶藏！'),el('div',{class:'small'},VNAME[p.ver]+'　'+ds)):null,
+    i===6&&st>=1?el('div',{class:'cert pop'},el('img',{class:'scene',src:IMG.chest,alt:'通關寶箱',style:'max-width:200px'}),el('h3',{},'節慶王國修復證書'),el('div',{},DB.current+' 修好了節慶日曆，找回所有文化寶藏！'),el('div',{class:'small'},VNAME[p.ver]+'　'+ds)):null,
     up,
     el('p',{},msg),
     el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<5&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一個世界'):null,i===5&&all6?el('button',{onclick:()=>play(6)},'進入魔王城堡'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
@@ -667,7 +676,7 @@ async function w1(ctx){
   const total=forks.length+rounds.reduce((a,r)=>a+r[2],0);let k=0;
   ctx.max=10*total;ctx.tick=()=>{k++;ctx.prog(k,total)};
   S.innerHTML='';
-  S.append(el('div',{class:'story'},'時間機器壞掉了！草原上有 '+forks.length+' 個岔路口，每個路牌只有一條是對的。走錯會回到岔路口，再選一次就好。'));
+  S.append(scene(0),el('div',{class:'story'},'時間機器壞掉了！草原上有 '+forks.length+' 個岔路口，每個路牌只有一條是對的。走錯會回到岔路口，再選一次就好。'));
   await nextBtn(S,'出發 →');
   for(let f=0;f<forks.length;f++){
     if(!ctx.alive())return;
@@ -715,7 +724,7 @@ async function w2(ctx){
   /* 開場＋彩蛋：年夜飯上的魚 */
   S.innerHTML='';
   const p=player();
-  S.append(el('div',{class:'story'},'節慶村莊的失物招領處堆滿了道具！先把每樣東西送回它的節慶村莊，再用日期找出節慶。'));
+  S.append(scene(1),el('div',{class:'story'},'節慶村莊的失物招領處堆滿了道具！先把每樣東西送回它的節慶村莊，再用日期找出節慶。'));
   const egg=el('div',{});
   const fishSvg='<svg viewBox="0 0 300 120" style="max-height:160px"><rect x="20" y="70" width="260" height="14" rx="4" fill="#8B5A2B"/><rect x="40" y="84" width="10" height="30" fill="#6A4220"/><rect x="250" y="84" width="10" height="30" fill="#6A4220"/><ellipse cx="80" cy="64" rx="34" ry="8" fill="#fff" stroke="#2B1F1A" stroke-width="2"/><rect x="62" y="48" width="36" height="14" rx="4" fill="#F2D27A"/><ellipse cx="220" cy="64" rx="34" ry="8" fill="#fff" stroke="#2B1F1A" stroke-width="2"/><path d="M200 52 q18 -6 30 4 q-12 10 -30 4z" fill="#3FA34D"/><g id="fish" style="cursor:pointer"><ellipse cx="150" cy="64" rx="44" ry="9" fill="#fff" stroke="#2B1F1A" stroke-width="2"/><path d="M118 56 q30 -18 56 0 q-26 18 -56 0z" fill="#E07A3A" stroke="#2B1F1A" stroke-width="2"/><path d="M174 56 l14 -9 v18z" fill="#E07A3A" stroke="#2B1F1A" stroke-width="2"/><circle cx="128" cy="54" r="2.5" fill="#2B1F1A"/></g><text x="150" y="26" text-anchor="middle" font-size="16" font-family="Huninn,sans-serif" fill="#B8352A">除夕的年夜飯</text></svg>';
   egg.innerHTML=fishSvg;S.append(egg,el('div',{class:'small'},'（偷偷告訴你：桌上好像藏著什麼祕密……）'));
@@ -751,7 +760,7 @@ async function w3(ctx){
   const dex=el('div',{class:'dex'});const lit=new Set();
   function drawDex(cur){dex.innerHTML='';all.forEach(x=>dex.append(el('div',{class:lit.has(x.id)?'on':x===cur?'cur':''},el('b',{},lit.has(x.id)?x.ico:'？'),lit.has(x.id)?x.n:x===cur?'調查中':'未解鎖')))}
   S.innerHTML='';
-  S.append(el('div',{class:'story'},'部落島嶼上的祭典圖鑑全都暗掉了。讀線索，認出是哪一個祭典、在什麼時候，就能點亮卡片。祭典是部落重要的文化，要用尊重的心來認識。'));
+  S.append(scene(2),el('div',{class:'story'},'部落島嶼上的祭典圖鑑全都暗掉了。讀線索，認出是哪一個祭典、在什麼時候，就能點亮卡片。祭典是部落重要的文化，要用尊重的心來認識。'));
   drawDex();S.append(dex);
   await nextBtn(S,'開始調查 →');
   for(let c=0;c<list.length;c++){
@@ -784,7 +793,7 @@ async function w4(ctx){
   const cq=pick(F(CMP),4);
   const total=rounds.reduce((a,r)=>a+r[2],0)+cq.length;let k=0;ctx.max=10*total;ctx.tick=()=>{k++;ctx.prog(k,total)};
   S.innerHTML='';
-  S.append(el('div',{class:'story'},'傳送水管把各地的節慶都吸了進來！把每張活動卡丟進它來自的文化水管，再比一比相同和不同。'));
+  S.append(scene(3),el('div',{class:'story'},'傳送水管把各地的節慶都吸了進來！把每張活動卡丟進它來自的文化水管，再比一比相同和不同。'));
   await nextBtn(S,'打開水管 →');
   for(const [pool,bins,n] of rounds){if(!ctx.alive())return;
     S.innerHTML='';S.append(el('div',{class:'tag'},'把活動卡丟進對的水管'));
@@ -807,7 +816,7 @@ async function w5(ctx){
   if(VER!=='k')qs.push(CAL_Q.find(q=>q.q.indexOf('12 月 25 日')>=0));
   const total=cards.length*2+qs.length;let k=0;ctx.max=10*total;ctx.tick=()=>{k++;ctx.prog(k,total)};
   S.innerHTML='';
-  S.append(el('div',{class:'story'},'日曆城市的行事曆被魔王弄亂了！先把節日卡放回正確的月分，再把它們依「設定的目的」分類。'+(VER!=='k'?'小心：12 月 25 日可以放兩張卡！':'')));
+  S.append(scene(4),el('div',{class:'story'},'日曆城市的行事曆被魔王弄亂了！先把節日卡放回正確的月分，再把它們依「設定的目的」分類。'+(VER!=='k'?'小心：12 月 25 日可以放兩張卡！':'')));
   await nextBtn(S,'開始修行事曆 →');
   if(!ctx.alive())return;
   S.innerHTML='';S.append(el('div',{class:'tag'},'第 1 輪　這個節日在幾月？（都是國曆）'));
@@ -829,7 +838,7 @@ async function w6(ctx){
   /* 真話 10 分；謊話：判斷 10 分＋修正 10 分 */
   ctx.max=10*(T.length+Fa.length*2);let k=0;const total=list.length;
   S.innerHTML='';
-  S.append(el('div',{class:'story'},'👻 幽靈屋裡的魔王混進了謊言！每一句話，先判斷是「真話」還是「謊話」。抓到謊話，還要選出正確的說法才能消滅它。'));
+  S.append(scene(5),el('div',{class:'story'},'👻 幽靈屋裡的魔王混進了謊言！每一句話，先判斷是「真話」還是「謊話」。抓到謊話，還要選出正確的說法才能消滅它。'));
   await nextBtn(S,'走進幽靈屋 →');
   for(let i=0;i<list.length;i++){if(!ctx.alive())return;const x=list[i];
     S.innerHTML='';
@@ -855,7 +864,7 @@ async function boss(ctx){
   const shards=el('div',{class:'shards'});let fixed=0;
   const drawSh=()=>{shards.innerHTML='';for(let i=0;i<4;i++)shards.append(el('span',{class:i<fixed?'on':''},i<fixed?'🧩':'？'))};
   S.innerHTML='';drawSh();
-  S.append(el('div',{class:'story',style:'background:#EDEBF7;border-color:var(--night)'},'🏰 魔王把節慶日曆打成四塊碎片！這裡的題目都是新的情境，要把前面學到的日期、習俗、祭典和意義組合起來。每完成一組，就修好一塊碎片。'),shards);
+  S.append(scene(6),el('div',{class:'story',style:'background:#EDEBF7;border-color:var(--night)'},'🏰 魔王把節慶日曆打成四塊碎片！這裡的題目都是新的情境，要把前面學到的日期、習俗、祭典和意義組合起來。每完成一組，就修好一塊碎片。'),shards);
   await nextBtn(S,'挑戰魔王 →');
   const fix=async()=>{fixed++;k++;ctx.prog(k,total);S.innerHTML='';drawSh();S.append(shards,el('div',{class:'fb ok pop'},'🧩 修好第 '+fixed+' 塊日曆碎片！'));if(fixed<4)await nextBtn(S,'下一塊 →')};
   /* 碎片 1：一年的順序 */
