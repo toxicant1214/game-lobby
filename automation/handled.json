@@ -1,4 +1,5 @@
 { "handled": [
   {"key": "三|南一L7-L12成語", "row": 9, "started": "2026-10-27", "branch": "game/idiom-n3b"},
-  {"key": "四|超級節慶大冒險", "row": 11, "started": "2026-12-02", "branch": "game/festival-adventure"}
+  {"key": "四|超級節慶大冒險", "row": 11, "started": "2026-12-02", "branch": "game/festival-adventure"},
+  {"key": "三|認識動物大冒險", "row": 17, "started": "2026-12-10", "branch": "game/animal-adventure"}
 ] }
