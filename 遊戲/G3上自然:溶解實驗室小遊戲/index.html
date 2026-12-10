@@ -315,7 +315,7 @@ const HERO_ART='<svg class="hero-art" viewBox="0 0 150 130" style="width:100%;he
 function shakeInput(i){i.focus();shake(i)}
 function home(){
   const bzN=(function(){try{return localStorage.getItem('bz_name')||''}catch(e){return ''}})();
-  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(home);}
+  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(()=>{if(!CUR)home()});}
   CUR=null;app.innerHTML='';app.append(header());
   const pl=player();
   const input=el('input',{id:'nm',placeholder:'輸入你的名字',maxlength:'12',value:DB.current||''});if(bzN)input.readOnly=true;
@@ -323,7 +323,7 @@ function home(){
   app.append(el('div',{class:'panel hero'},
     el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期・三上自然：揭開「溶解」的神秘面紗'),
       el('p',{},'當個小小科學家！量水、畫圈攪拌、一匙一匙加到飽和、比賽誰溶得快，最後打倒混濁怪。每關會計時，分數一樣時比誰的時間短。'),
-      el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(home)}},'就是我')),
+      el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(()=>{if(!CUR)home()})}},'就是我')),
       names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
     el('div',{html:HERO_ART})));
   const grid=el('div',{class:'worlds'});
