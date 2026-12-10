@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>魔法防護罩大冒險</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/* 版面：魔法紫＋星光黃；上方題目，下方操作區 */
+:root{
+  --bg:#EFEAFB; --panel:#FFFFFF; --panel2:#F6F2FF; --ink:#2E2748; --soft:#6B6488; --line:#DCD2F5;
+  --leaf:#7B5CD6; --leaf-d:#5638A8; --sun:#FFC83D; --sun-d:#C99512; --sky:#4FB3EA; --coral:#F0644F; --coral-d:#B4412F;
+  --soil:#C98A4B; --water:#3D9BE0; --air:#9AD5F5;
+  --display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px;
+  background-image:radial-gradient(circle at 10% 8%,#FFF6C8 0 60px,transparent 61px),radial-gradient(ellipse at 50% 110%,#D9CCF7,transparent 60%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+b{color:var(--leaf-d);font-weight:700}
+button{font-family:var(--display);font-size:18px;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;background:var(--sun);color:#3A2A00;box-shadow:0 3px 0 var(--sun-d);transition:transform .08s;min-height:48px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sun-d)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 #C3B5EA;border:2px solid var(--line)}
+button.warn{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral-d)}
+button:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:28px;color:var(--leaf-d)}
+.chip{font-family:var(--display);background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:16px}
+.panel{background:var(--panel);border-radius:20px;padding:18px;border:2px solid var(--line);box-shadow:0 4px 0 #D3C8F2}
+.hero{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:center;background:linear-gradient(135deg,#FFFFFF 55%,#FFF4C9)}
+.hero>*,.world>*,.stage>*,.gamehead>*{min-width:0}
+.hero p{margin:4px 0 0;color:var(--soft)}
+.namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.namerow input{flex:1 1 200px;width:100%;min-width:0;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--body)}
+.players{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.players button{font-size:15px;padding:4px 12px;min-height:36px;box-shadow:none;background:var(--panel2);color:var(--ink)}
+.players button.on{background:var(--sun)}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.worlds .boss{grid-column:1/-1}
+@media (max-width:520px){.worlds{grid-template-columns:1fr}.hero{grid-template-columns:1fr 90px}.namerow button{flex:1 1 100%}.logo h1{font-size:24px}.world{grid-template-columns:56px 1fr}.world .ico{width:56px;height:56px}.world .ico svg{width:44px;height:44px}}
+.world{position:relative;text-align:left;background:#fff;color:var(--ink);box-shadow:0 4px 0 #C3B5EA;border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.world.boss{border-color:#E7B74A;background:linear-gradient(120deg,#FFFFFF,#FFF1C4)}
+.world .ico{width:72px;height:72px;border-radius:16px;display:grid;place-items:center}
+.world h3{font-size:21px}
+.world .sub{font-family:var(--body);font-size:14px;color:var(--soft);line-height:1.4}
+.world .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.stars{color:#F2A900;letter-spacing:2px}
+.stars .off{color:#DED6F2}
+.world.locked{opacity:.55}
+.world .lock{font-family:var(--body);font-size:14px;color:var(--coral)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.gamehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gamehead h2{font-size:23px;flex:1 1 auto}
+.score{font-family:var(--display);font-size:20px;color:var(--leaf-d);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#E2D9F8;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);width:0;transition:width .3s}
+.stage{background:var(--panel);border-radius:20px;border:2px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 0 #D3C8F2}
+.sub-h{font-family:var(--display);font-size:15px;color:#fff;background:var(--leaf);border-radius:999px;padding:2px 12px;align-self:flex-start}
+.tag{font-family:var(--display);color:var(--soft);font-size:15px}
+.q{font-family:var(--display);font-size:21px;line-height:1.5}
+.qbox{display:flex;flex-direction:column;gap:10px}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 #C3B5EA;border:2px solid var(--line);text-align:left;font-size:18px}
+.opts button.ok,.ok-b{background:var(--leaf)!important;color:#fff!important;box-shadow:0 3px 0 var(--leaf-d)!important;opacity:1}
+.opts button.bad{background:var(--coral)!important;color:#fff!important;box-shadow:0 3px 0 var(--coral-d)!important}
+.fb{border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.55}
+.fb.ok{background:#E2F6E9;color:#1C5E3A;border:2px solid #8FD3AC}
+.fb.bad{background:#FFE9E4;color:#8A2E20;border:2px solid #F3A797}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-size:22px;padding:14px 26px}
+.small{font-size:14px;color:var(--soft)}
+/* 圖卡 */
+.ac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:86px;min-height:92px;padding:6px 4px;border-radius:16px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #C3B5EA;font-family:var(--display);font-size:15px;line-height:1.2;color:var(--ink);text-align:center;user-select:none;-webkit-user-select:none}
+.ac .em{font-size:38px;line-height:1.1;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBEA,#FFE9A8)}
+.ac .em img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.ac.drag{cursor:grab;touch-action:none}
+.ac.sel{outline:4px solid var(--sky);outline-offset:1px;transform:translateY(-3px)}
+.ac.lift{opacity:.35}
+.ac.placed{box-shadow:none;cursor:default;width:72px;min-height:78px;font-size:13px}
+.ac.placed .em{width:42px;height:42px;font-size:28px}
+.ac.missed{border-color:var(--coral);border-style:dashed}
+.dragghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;opacity:.95;transform-origin:center}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:16px;background:var(--panel2);border:2px dashed var(--line);min-height:60px}
+.zones{display:grid;gap:8px}
+.zones.z3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zones.z2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zone{border-radius:16px;padding:8px;min-height:150px;border:3px solid transparent;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s}
+.zone.hot{border-color:var(--sun)}
+.zone .zh{font-family:var(--display);font-size:19px;text-align:center;color:#fff;text-shadow:0 1px 2px #0005}
+.zone .zin{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+@media (max-width:520px){.zone .zh{font-size:16px}.ac{width:76px;font-size:14px}.ac .em{width:46px;height:46px;font-size:32px}.ac.placed{width:62px}}
+.cd{font-family:var(--display);font-size:20px;color:var(--coral);font-variant-numeric:tabular-nums}
+/* 配對卡 */
+.pairbox{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.target{border:3px dashed var(--sun);border-radius:18px;padding:10px 14px;min-height:64px;flex:1 1 240px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft);font-family:var(--display);background:#FFFBEA}
+.target.hot{background:#FFF0B8}
+.texts{display:grid;gap:8px}
+.tcard{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #C3B5EA;text-align:left;font-family:var(--body);font-size:17px;touch-action:none}
+.tcard.lift{opacity:.35}
+.tcard.bad{background:#FFE9E4;border-color:var(--coral)}
+.ac.big{width:120px;min-height:130px;font-size:19px}
+.ac.big .em{width:80px;height:80px;font-size:56px}
+.ac.big .em img{width:80px;height:80px}
+/* 跑道 */
+.track{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:linear-gradient(90deg,#C98A4B 0,#D9A066 100%)}
+.lane{position:relative;height:74px;border-radius:10px;background:repeating-linear-gradient(90deg,#E8B983 0 28px,#E1AE74 28px 56px);border:2px solid #B3773C}
+.lane::after{content:"🏁";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:26px}
+.runner{position:absolute;left:4px;top:4px;height:62px;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;border-radius:999px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #C3B5EA;font-family:var(--display);font-size:16px;transition:left 1.1s cubic-bezier(.4,1.4,.6,1);min-height:0;color:var(--ink)}
+.runner .em{font-size:34px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBEA,#FFE9A8)}
+.runner .em img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.runner:disabled{opacity:1}
+.runner.no{opacity:.75}
+.runner.win{left:calc(100% - 150px);background:var(--leaf);color:#fff;box-shadow:0 3px 0 var(--leaf-d)}
+.runner.no{background:#FFE9E4;border-color:var(--coral)}
+/* 連連看 */
+.link{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 60px;touch-action:none}
+.link svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.link .col{display:flex;flex-direction:column;gap:10px}
+.link button{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #C3B5EA;font-size:17px;text-align:left;padding:8px 10px;touch-action:none}
+.link button .e{font-size:28px}
+.link button.sel{outline:4px solid var(--sky)}
+.link button.done{background:#E2F6E9;border-color:var(--leaf)}
+@media (max-width:520px){.link{gap:10px 34px}.link button{font-size:15px;padding:6px 8px}.link button .e{font-size:22px}}
+/* ○× */
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{font-size:48px;padding:14px;line-height:1}
+.ox .o{background:var(--leaf);color:#fff;box-shadow:0 4px 0 var(--leaf-d)}
+.ox .x{background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coral-d)}
+.scene{font-family:var(--display);font-size:22px;line-height:1.5;background:#FFFBEA;border:2px solid #F2D78A;border-radius:18px;padding:16px}
+.tbar{height:8px;border-radius:99px;background:#F7D9D2;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--coral);width:100%}
+/* 魔王 */
+.boss-row{display:flex;align-items:center;gap:12px}
+.boss-row svg{width:72px;height:72px;flex:none}
+.hp{flex:1;height:18px;border-radius:99px;background:#F5E2EC;overflow:hidden;border:2px solid #C8669A}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#F07A6A,#C94E8A);transition:width .4s}
+.result{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.result .bigstars{font-size:56px;color:#F2A900;letter-spacing:6px}
+.result .bigstars .off{color:#DED6F2}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:6px 12px;min-height:40px;background:var(--panel2);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.tabs button.on{background:var(--sun)}
+table.lb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lb td,.lb th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.lb th{font-family:var(--display);font-weight:400;color:var(--soft)}
+.lb td.n{text-align:right;font-family:var(--display);font-size:19px}
+.lb tr.me td{background:#FFF4C9}
+.card{border:3px dashed var(--sun);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;background:#FFFBEA}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
+/* 文字卡、四格分類 */
+.ac.wide{width:132px;min-height:96px;font-size:15px}
+.ac.placed.wide{width:118px;min-height:0;font-size:13px}
+.zones.z4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zones.z4 .zone{min-height:120px}
+@media (max-width:520px){.ac.wide{width:112px}.ac.placed.wide{width:100%}}
+/* LINE 對話 */
+.chat{display:flex;flex-direction:column;gap:10px;background:#E6E0F6;border-radius:16px;padding:12px;max-height:50vh;overflow-y:auto}
+.msg{display:flex;gap:8px;align-items:flex-start;max-width:88%}
+.msg .av{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:#fff;border-radius:50%;flex:none}
+.msg .who{font-size:13px;color:var(--soft)}
+.msg .bub{background:#fff;border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:17px;line-height:1.5}
+.msg.me{align-self:flex-end}
+.msg.me .bub{background:#B8EFA0;border-radius:16px 4px 16px 16px}
+.sys{align-self:center;font-size:14px;color:var(--soft);background:#ffffffaa;border-radius:999px;padding:2px 12px;text-align:center}
+/* 排順序 */
+.slots{display:grid;gap:8px}
+.slot{display:flex;align-items:center;gap:10px;border:3px dashed var(--line);border-radius:14px;padding:8px 12px;min-height:52px;font-family:var(--display);font-size:18px;background:#fff}
+.slot .no{width:32px;height:32px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;flex:none}
+.slot.ok{border-style:solid;border-color:var(--leaf);background:#F1ECFF}
+.pool{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.step{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #C3B5EA;text-align:left;font-size:17px}
+.step .e{font-size:26px}
+.step.used{opacity:.35}
+</style>
+</head><body style="margin:0">
+<a class="bz-back"  href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
+<script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
+<script class="bz-session">(function(){var U="https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/ping_code",K="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function kick(m){try{["bz_code","bz_name","yb_name"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("bz_msg",m)}catch(e){}location.replace("../index.html")}function ping(){var c=g("bz_code"),s=g("bz_sid");if(!c||!s||document.hidden)return;fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_code:c,p_sid:s})}).then(function(r){return r.ok?r.json():null}).then(function(r){if(!r)return;if(r.ok===false)kick("這組代碼已停用，請向老師確認。");else if(r.mine===false)kick("這組代碼已經在其他裝置登入，這台裝置先登出了。")}).catch(function(){})}setTimeout(ping,2000);setInterval(ping,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()})})();</script>
+<script src="../bz-stats.js"></script>
+<div class="wrap" id="app"></div>
+<footer class="foot">© 倍思學院 版權所有</footer>
+
+<script>
+(()=>{
+/* ---------- 工具 ---------- */
+const app=document.getElementById('app');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AUTOTEST=location.hash==='#autotest';
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+let actx=null;
+function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+const ptsFor=(pts,wrong)=>[pts,Math.round(pts*.6),Math.round(pts*.3)][wrong]||0;
+
+/* ---------- 圖卡（IMG 有圖就用圖，沒有就用小圖示；EMO 在題目資料區） ---------- */
+const IMG={}; /* 之後補圖：IMG['日記']='img/diary.jpg' */
+const face=n=>IMG[n]?`<img src="${IMG[n]}" alt="">`:(EMO[n]||'🛡️');
+function acard(n,cls=''){return el('div',{class:'ac '+cls},el('span',{class:'em',html:face(n)}),el('span',{class:'nm'},n))}
+
+/* 拖曳（手指或滑鼠）；放開時回傳座標。也支援「先點卡片再點位置」 */
+function dragable(node,onDrop,onHover){
+  node.addEventListener('pointerdown',e=>{
+    if(node.classList.contains('placed')||node.disabled)return;
+    const r=node.getBoundingClientRect();const sx=e.clientX,sy=e.clientY;let moved=false,ghost=null;
+    const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;
+      if(!moved){moved=true;ghost=node.cloneNode(true);ghost.classList.add('dragghost');ghost.classList.remove('sel');ghost.style.width=r.width+'px';document.body.append(ghost);node.classList.add('lift')}
+      ghost.style.transform=`translate(${ev.clientX-r.width/2}px,${ev.clientY-r.height/2}px) scale(1.05)`;if(onHover)onHover(ev.clientX,ev.clientY);ev.preventDefault()};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+      if(moved){ghost.remove();node.classList.remove('lift');node._dragged=true;setTimeout(()=>node._dragged=false,60);if(onHover)onHover(-1,-1);if(ev.type==='pointerup')onDrop(ev.clientX,ev.clientY)}};
+    addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  });
+}
+const under=(x,y,sel)=>{const t=x<0?null:document.elementFromPoint(x,y);return t&&t.closest(sel)};
+
+/* ---------- 紀錄 ---------- */
+const GAME='shield';
+const KEY='shield_v1',NW=4;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let DB=load();
+function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:Array(NW).fill(0),stars:Array(NW).fill(0),time:Array(NW).fill(0),plays:0};const p=DB.players[n];['best','stars','time'].forEach(k=>{while(p[k].length<NW)p[k].push(0)});return p}
+function better(s,t,os,ot){return s>os||(s===os&&s>0&&t>0&&(!ot||t<ot))}
+function fmt(sec){if(!sec)return '—';sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
+
+/* ====== Supabase（和其他遊戲同一個專案，資料存在 shield_scores 表） ====== */
+const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
+const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
+const WKEY=['w1','w2','w3','boss'];
+const REMOTE=/*CLOUD_ON*/true;
+function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
+function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
+async function pullMine(){if(!REMOTE||!DB.current)return;try{
+  const rows=await sb('/rest/v1/shield_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,boss)&select=world,score,secs,stars')||[];
+  const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
+    if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
+async function pushScore(i,secs){const p=player();const id=pid(DB.current);
+  const rank=await sb('/rest/v1/rpc/submit_shield',{p_world:WKEY[i],p_id:id,p_name:DB.current,p_score:p.best[i],p_secs:p.time[i]||secs,p_stars:p.stars[i]});
+  const tot=p.best.reduce((a,b)=>a+b,0),ts=p.time.reduce((a,b,k)=>a+(p.best[k]>0?(b||0):0),0)||secs;
+  await sb('/rest/v1/rpc/submit_shield',{p_world:'total',p_id:id,p_name:DB.current,p_score:tot,p_secs:ts,p_stars:p.stars.reduce((a,b)=>a+b,0)});
+  return rank}
+async function cloudBoard(world){const rows=await sb('/rest/v1/shield_scores?world=eq.'+world+'&select=name,score,secs&order=score.desc,secs.asc&limit=30')||[];return rows.map(r=>({n:r.name,v:r.score,t:r.secs}))}
+function starsFor(s,m){const r=s/m;return r>=.9?3:r>=.7?2:r>=.4?1:0}
+function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span></span>'}
+
+/* ---------- 世界 ---------- */
+const SHIELD='<path d="M32 4 L56 13 V30 C56 46 45 55 32 60 C19 55 8 46 8 30 V13Z" fill="#7B5CD6"/><path d="M32 11 L50 18 V30 C50 42 42 49 32 53Z" fill="#9F86EA"/><path d="M21 32 l8 8 l15 -16" stroke="#FFC83D" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+const WORLDS=[
+ {name:'隱私守護站',sub:'分出哪些是隱私，再在 LINE 對話裡保護自己、尊重別人',color:'#E6DDFB',ico:'<rect x="12" y="8" width="34" height="46" rx="4" fill="#7B5CD6"/><rect x="18" y="14" width="22" height="5" rx="2" fill="#fff"/><rect x="18" y="23" width="16" height="4" rx="2" fill="#C9B8F5"/><circle cx="44" cy="42" r="12" fill="#FFC83D"/><rect x="38" y="40" width="12" height="10" rx="2" fill="#5638A8"/><path d="M40 40v-3a4 4 0 0 1 8 0v3" stroke="#5638A8" stroke-width="2.5" fill="none"/>',run:w1},
+ {name:'身體紅綠燈',sub:'判斷有沒有尊重身體界線，學會「叫、跑、說」保護自己',color:'#FFE6B3',ico:'<rect x="20" y="4" width="24" height="56" rx="9" fill="#3A3355"/><circle cx="32" cy="16" r="7" fill="#F0644F"/><circle cx="32" cy="32" r="7" fill="#FFC83D"/><circle cx="32" cy="48" r="7" fill="#2EAF6B"/>',run:w2},
+ {name:'友善小隊',sub:'分出四種霸凌、判斷玩笑的界線，再幫新同學一起拒絕霸凌',color:'#FFE0EA',ico:'<path d="M32 54 C10 40 6 26 16 18 C24 12 30 18 32 22 C34 18 40 12 48 18 C58 26 54 40 32 54Z" fill="#F07A9A"/><circle cx="14" cy="50" r="7" fill="#FFC83D"/><circle cx="50" cy="50" r="7" fill="#4FB3EA"/>',run:w3},
+ {name:'魔王關：越界怪',sub:'越界怪最愛偷看隱私、跨過界線！答對題目打倒牠',color:'#E3DAFA',ico:'<path d="M4 58 H60" stroke="#F0644F" stroke-width="3" stroke-dasharray="5 4"/><path d="M14 52 Q10 20 32 12 Q54 20 50 52 Z" fill="#5A3E9E"/><circle cx="25" cy="30" r="5" fill="#fff"/><circle cx="40" cy="30" r="5" fill="#fff"/><circle cx="26" cy="31" r="2" fill="#23202F"/><circle cx="39" cy="29" r="2" fill="#23202F"/><path d="M23 42 l4 -3 l4 3 l4 -3 l4 3" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M16 16 l-6 -8 M48 16 l6 -8" stroke="#5A3E9E" stroke-width="4" stroke-linecap="round"/>',run:w4,boss:true}
+];
+
+/* ---------- 首頁 ---------- */
+function header(){const p=DB.current;
+  return el('div',{class:'top'},el('div',{class:'logo'},el('span',{html:'<svg width="40" height="40" viewBox="0 0 64 64">'+SHIELD+'</svg>'}),el('h1',{},'魔法防護罩大冒險')),p?el('span',{class:'chip'},'玩家：'+p):null)}
+const HERO_ART='<svg viewBox="0 0 150 130" style="width:100%;height:auto" aria-hidden="true"><rect x="0" y="0" width="150" height="130" rx="20" fill="#E2D9F8"/><path d="M75 12 L128 30 V62 C128 94 104 112 75 122 C46 112 22 94 22 62 V30Z" fill="#B9A3F0" opacity=".55"/><path d="M75 12 L128 30 V62 C128 94 104 112 75 122 C46 112 22 94 22 62 V30Z" fill="none" stroke="#7B5CD6" stroke-width="4"/><text x="40" y="86" font-size="34">🧒</text><text x="76" y="86" font-size="34">👧</text><text x="18" y="28" font-size="18">✨</text><text x="118" y="22" font-size="18">✨</text><text x="122" y="112" font-size="16">⭐</text></svg>';
+function shakeInput(i){i.focus();shake(i)}
+function home(){
+  const bzN=(function(){try{return localStorage.getItem('bz_name')||''}catch(e){return ''}})();
+  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(()=>{if(!CUR)home()});}
+  CUR=null;app.innerHTML='';app.append(header());
+  const pl=player();
+  const input=el('input',{id:'nm',placeholder:'輸入你的名字',maxlength:'12',value:DB.current||''});if(bzN)input.readOnly=true;
+  const names=Object.keys(DB.players);
+  app.append(el('div',{class:'panel hero'},
+    el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期・三上社會：保護自己，也尊重別人'),
+      el('p',{},'隱私、身體界線、拒絕霸凌：三個世界加一個魔王關，有分類、LINE 對話、紅綠燈快答、排順序。每關會計時，分數一樣時比誰的時間短。'),
+      el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(home)}},'就是我')),
+      names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
+    el('div',{html:HERO_ART})));
+  const grid=el('div',{class:'worlds'});
+  WORLDS.forEach((w,i)=>{
+    const unlocked=i===0||(pl&&pl.stars[i-1]>=1);
+    const b=el('button',{class:'world'+(w.boss?' boss':'')+(unlocked?'':' locked'),onclick:()=>{if(!pl)return shakeInput(input);if(unlocked)play(i)}},
+      el('div',{class:'ico',style:'background:'+w.color,html:'<svg width="56" height="56" viewBox="0 0 64 64">'+w.ico+'</svg>'}),
+      el('div',{},el('h3',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),el('div',{class:'sub'},w.sub),
+        el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(unlocked?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 上一關拿到 1 顆星就打開</span>')})));
+    if(!unlocked)b.setAttribute('aria-disabled','true');
+    grid.append(b)});
+  app.append(grid);
+  app.append(el('div',{class:'row'},el('button',{class:'ghost',onclick:()=>board(0)},'排行榜'),pl?el('button',{class:'ghost',onclick:card},'我的成績卡'):null));
+}
+
+/* ---------- 排行榜 ---------- */
+async function board(tab=0){
+  if(typeof tab!=='number')tab=0;
+  app.innerHTML='';app.append(header());
+  const tabs=['總分',...WORLDS.map(w=>w.boss?'魔王關':w.name)];
+  let rows=[],failed=false;
+  if(REMOTE){app.append(el('div',{class:'panel'},'正在讀取排行榜…'));try{rows=await cloudBoard(tab===0?'total':WKEY[tab-1])}catch(e){failed=true}if(window.bzStats)await bzStats(GAME);app.innerHTML='';app.append(header())}
+  else rows=Object.entries(DB.players).map(([n,p])=>{const tm=p.time||[];const b=p.best;return tab===0?{n,v:b.reduce((a,c)=>a+c,0),t:tm.reduce((a,c,i)=>a+(b[i]>0?(c||0):0),0)}:{n,v:b[tab-1]||0,t:tm[tab-1]}}).filter(r=>r.v>0).sort(cmpRow);
+  const tbl=el('table',{class:'lb'},el('tr',{},el('th',{},'名次'),el('th',{},'名字'),REMOTE?el('th',{style:'text-align:right'},'次數'):null,el('th',{style:'text-align:right'},'時間'),el('th',{style:'text-align:right'},'分數')));
+  rows.forEach((r,i)=>tbl.append(el('tr',{class:r.n===DB.current?'me':''},el('td',{},i<3?['🥇','🥈','🥉'][i]:String(i+1)),el('td',{},r.n+(REMOTE&&window.bzTag?bzTag(GAME,r.n):'')),REMOTE?el('td',{style:'text-align:right'},String(window.bzPlays?bzPlays(GAME,r.n):0)):null,el('td',{style:'text-align:right'},fmt(r.t)),el('td',{class:'n'},String(r.v)))));
+  let armed=false;
+  const clr=el('button',{class:'ghost',onclick:()=>{if(!armed){armed=true;clr.textContent='再按一次確定清除';clr.className='warn';return}DB={players:{},current:''};save();home()}},'清除這台裝置的紀錄');
+  app.append(el('div',{class:'panel',style:'display:flex;flex-direction:column;gap:12px'},
+    el('h2',{style:'font-size:24px'},REMOTE?'全校排行榜（前 30 名）':'排行榜（這台裝置）'),
+    el('div',{class:'tabs'},tabs.map((t,i)=>el('button',{class:i===tab?'on':'',onclick:()=>board(i)},t))),
+    failed?el('p',{class:'small'},'排行榜暫時連不上，請確認網路後按「重新整理」。'):rows.length?el('div',{style:'overflow-x:auto'},tbl):el('p',{class:'small'},'還沒有人上榜。輸入名字開始玩，第一名就是你！'),
+    el('p',{class:'small'},'分數高的排前面；分數一樣，時間短的排前面。'+(REMOTE?'🏆 = 每一關都過關；次數 = 總共玩了幾關。':'這個版本的排行榜只記在這台裝置上。'))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖'),REMOTE?el('button',{class:'ghost',onclick:()=>board(tab)},'重新整理'):clr));
+}
+
+/* ---------- 成績卡 ---------- */
+function card(){
+  const p=player();if(!p)return home();
+  const total=p.best.reduce((a,b)=>a+b,0);
+  const d=new Date();const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  app.innerHTML='';app.append(header());
+  app.append(el('div',{class:'panel'},el('div',{class:'card'},
+    el('h2',{style:'font-size:24px'},'魔法防護罩大冒險 成績卡'),
+    el('div',{},'名字：'+DB.current+'　　日期：'+ds),
+    WORLDS.map((w,i)=>el('div',{html:(w.boss?'魔王關':'世界 '+(i+1)+' '+w.name)+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])})),
+    el('div',{style:'font-family:var(--display);font-size:22px'},'總分 '+total+'　星星 '+p.stars.reduce((a,b)=>a+b,0)+' / '+(NW*3)))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖')));
+}
+
+/* ---------- 遊戲框架 ---------- */
+let CUR=null;
+function play(i){
+  const w=WORLDS[i];app.innerHTML='';
+  const sc=el('span',{class:'score'},'0 分');const tm=el('span',{class:'score',style:'color:var(--ink)'},'⏱ 0:00');
+  const bar=el('i');const stage=el('div',{class:'stage'});const t0=Date.now();
+  const token={};CUR=token;
+  const timer=setInterval(()=>{if(CUR!==token){clearInterval(timer);return}tm.textContent='⏱ '+fmt((Date.now()-t0)/1000||0.4)},500);
+  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 地圖'),el('h2',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
+  const ctx={stage,score:0,max:0,step:0,N:1,alive:()=>CUR===token,
+    add(n){this.score+=n;sc.textContent=this.score+' 分'},
+    tick(got,pts){this.max+=pts;this.add(got);bar.style.width=(++this.step/this.N*100)+'%'}};
+  window.scrollTo(0,0);
+  w.run(ctx).then(()=>{if(CUR!==token)return;clearInterval(timer);finish(i,ctx.score,ctx.max,Math.max(1,Math.round((Date.now()-t0)/1000)))});
+}
+function finish(i,score,max,secs){
+  const p=player();score=Math.max(0,score);let st=starsFor(score,max||1);if(WORLDS[i].boss&&score<max)st=Math.min(st,2);
+  const isBest=better(score,secs,p.best[i],p.time[i]);
+  if(isBest){p.best[i]=score;p.time[i]=secs}
+  p.stars[i]=Math.max(p.stars[i],st);p.plays++;save();
+  CUR=null;app.innerHTML='';app.append(header());
+  const msg=st===3?'太厲害了，你的魔法防護罩超強！':st===2?'很棒！再挑戰一次拿三顆星？':st===1?(i<NW-1?'過關了！下一關已經打開。':'過關了！越界怪被打倒了！'):'再練習一次，拿到 1 顆星就能過關。';
+  const up=REMOTE?el('div',{class:'small'},'成績上傳中…'):null;
+  if(REMOTE&&window.bzLog)bzLog(GAME,WKEY[i],score,st>=1);
+  if(REMOTE)pushScore(i,secs).then(r=>{up.textContent='已登記到全校排行榜！這一關你目前第 '+r+' 名。'}).catch(()=>{up.textContent='連線失敗，成績先存在這台裝置，下次玩完會一起上傳。'});
+  app.append(el('div',{class:'panel result'},
+    el('h2',{style:'font-size:26px'},WORLDS[i].name+' 完成'),
+    el('div',{class:'bigstars',html:'★'.repeat(st)+'<span class="off">'+'★'.repeat(3-st)+'</span>'}),
+    el('div',{style:'font-family:var(--display);font-size:30px;color:var(--leaf-d)'},score+' / '+max+' 分'),
+    el('div',{style:'font-family:var(--display);font-size:20px'},'用時 '+fmt(secs)+(p.time[i]&&!isBest?'　（最佳 '+p.best[i]+' 分・'+fmt(p.time[i])+'）':'')),
+    isBest&&score>0?el('div',{class:'chip'},'新紀錄！'):null,up,el('p',{},msg),
+    el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<NW-1&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一關'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
+  sfx(st>0);
+}
+function waitBtn(parent,label){return new Promise(r=>{const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();r()};parent.append(b);b.focus({preventScroll:true})})}
+function intro(ctx,tag,text){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},text));return waitBtn(S,'開始 →')}
+
+/* ====== 玩法 1：拖曳分類（可限時） ======
+   zones:[{k,label,bg}]  items:[{n,z,why}]  答錯：卡片回到原處，說明為什麼 */
+function sortGame(ctx,{tag,title,zones,items,limit=0,pts=10,okMsg}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';
+    const cd=limit?el('span',{class:'cd'}):null;
+    S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),cd),el('div',{class:'q'},title),
+      el('div',{class:'small'},'把卡片拖到正確的地方；也可以先點卡片，再點地方。'));
+    const zw=el('div',{class:'zones z'+zones.length});const ZE={};
+    zones.forEach(z=>{const d=el('div',{class:'zone',style:'background:'+z.bg,'data-z':z.k},el('div',{class:'zh'},z.label),el('div',{class:'zin'}));ZE[z.k]=d;zw.append(d);
+      d.addEventListener('click',()=>{if(sel)drop(sel,z.k)})});
+    const tray=el('div',{class:'tray'});const fb=el('div',{class:'fb',hidden:''});
+    S.append(zw,tray,fb);
+    let sel=null,left=items.length,done=false,tid=0;const W=new Map();
+    const zl=k=>zones.find(z=>z.k===k).label;
+    shuffle(items).forEach(it=>{const c=acard(it.n,'drag'+(it.n.length>4?' wide':''));if(AUTOTEST)c.dataset.ans=it.z;it.el=c;tray.append(c);
+      c.addEventListener('click',e=>{if(c.classList.contains('placed'))return;e.stopPropagation();if(done||c._dragged)return;if(sel)sel.el.classList.remove('sel');if(sel===it){sel=null;return}sel=it;c.classList.add('sel')});
+      dragable(c,(x,y)=>{const z=under(x,y,'.zone');if(z)drop(it,z.dataset.z)},(x,y)=>{const z=under(x,y,'.zone');Object.values(ZE).forEach(d=>d.classList.toggle('hot',d===z))})});
+    function drop(it,k){if(done||it.el.classList.contains('placed'))return;it.el.classList.remove('sel');sel=null;
+      if(it.z===k){const p=ptsFor(pts,W.get(it)||0);ctx.tick(p,pts);sfx(true);it.el.classList.add('placed','pop');ZE[k].querySelector('.zin').append(it.el);
+        fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+it.n+' 放對了！'+(it.ok||'');if(--left===0)end()}
+      else{W.set(it,(W.get(it)||0)+1);sfx(false);shake(it.el);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+it.n+' 不是放在「'+zl(k)+'」。'+it.why}}
+    function end(timeout){if(done)return;done=true;clearInterval(tid);
+      if(timeout){const rest=items.filter(it=>!it.el.classList.contains('placed'));rest.forEach(it=>{ctx.tick(0,pts);it.el.classList.add('placed','missed');ZE[it.z].querySelector('.zin').append(it.el)});
+        fb.hidden=false;fb.className='fb bad';fb.innerHTML='⏰ 時間到！虛線框的卡片是你還沒放的，看看它們應該在哪一邊。'}
+      else if(okMsg){fb.hidden=false;fb.className='fb ok';fb.innerHTML='🎉 全部放好了！'+okMsg}
+      waitBtn(S,'下一步 →').then(res)}
+    if(limit){const t0=Date.now();const upd=()=>{if(!ctx.alive()){clearInterval(tid);return}const r=Math.max(0,limit-Math.floor((Date.now()-t0)/1000));cd.textContent='⏳ 剩 '+r+' 秒';if(r<=0)end(true)};upd();tid=setInterval(upd,250)}
+  });
+}
+
+/* ====== 玩法 5：○× 快問快答（每題限時） ====== */
+function oxGame(ctx,{tag,ask,items,secs=15,pts=10}){
+  return new Promise(async res=>{
+    const S=ctx.stage;
+    for(const [i,it] of shuffle(items).entries()){
+      if(!ctx.alive())return;
+      await new Promise(next=>{
+        S.innerHTML='';const bar=el('i');
+        S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'第 '+(i+1)+' / '+items.length+' 題')),
+          el('div',{class:'tbar'},bar),el('div',{class:'q'},ask),el('div',{class:'scene'},it.s));
+        const fb=el('div',{class:'fb',hidden:''});let done=false;const t0=Date.now();
+        const o=el('button',{class:'o','aria-label':'可以／有'},'○'),x=el('button',{class:'x','aria-label':'不可以／沒有'},'×');
+        if(AUTOTEST)(it.ok?o:x).dataset.ans='1';
+        const ans=v=>{if(done)return;done=true;clearInterval(tid);o.disabled=x.disabled=true;
+          if(v===it.ok){sfx(true);ctx.tick(pts,pts);fb.className='fb ok';fb.innerHTML='✔ 答對了！'+it.exp}
+          else{sfx(false);ctx.tick(0,pts);fb.className='fb bad';fb.innerHTML=(v===null?'⏰ 時間到！':'✘ ')+it.why}
+          fb.hidden=false;(it.ok?o:x).style.outline='5px solid var(--sun)';waitBtn(S,'下一題 →').then(next)};
+        o.onclick=()=>ans(true);x.onclick=()=>ans(false);
+        const tid=setInterval(()=>{if(!ctx.alive()){clearInterval(tid);return}const r=1-(Date.now()-t0)/1000/secs;bar.style.width=Math.max(0,r*100)+'%';if(r<=0)ans(null)},100);
+        S.append(el('div',{class:'ox'},o,x),fb);
+      });
+    }
+    res();
+  });
+}
+
+/* ====== 一般選擇題（魔王關用）：答錯給提示可重答，第 3 次才揭曉 ====== */
+function pick(parent,{q,opts,ans=0,hint,explain,pts=10}){
+  return new Promise(res=>{
+    const box=el('div',{class:'qbox'});box.append(el('div',{class:'q',html:q}));
+    const wrap=el('div',{class:'opts'});const fb=el('div',{class:'fb',hidden:''});const btns=[];let done=false,wrong=0;
+    const end=got=>{done=true;btns.forEach(b=>b.disabled=true);btns[ans].classList.add('ok');btns[ans].disabled=false;
+      const nx=el('button',{},'下一題 →');nx.onclick=()=>{box.remove();res(got)};box.append(el('div',{class:'ctrl'},nx));nx.focus({preventScroll:true})};
+    shuffle(opts.map((_,i)=>i)).forEach(i=>{const o=opts[i];
+      const b=el('button',{},o);if(AUTOTEST&&i===ans)b.dataset.ans='1';
+      b.onclick=()=>{if(done||b.disabled)return;
+        if(i===ans){b.classList.add('ok');sfx(true);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 答對了！'+explain;end(ptsFor(pts,wrong))}
+        else{wrong++;b.classList.add('bad');b.disabled=true;sfx(false);fb.hidden=false;fb.className='fb bad';
+          if(wrong>=2){fb.innerHTML='答案是「'+opts[ans]+'」。'+explain;end(0)}else fb.innerHTML='✘ 💡 提示：'+hint+' 再試一次！'}};
+      btns[i]=b;wrap.append(b)});
+    box.append(wrap,fb);parent.append(box);
+  });
+}
+
+/* ====== 玩法 2：LINE 式連續對話（自動往下播，輪到你時選回覆；答錯給提示再選） ====== */
+function chatGame(ctx,{tag,title,lines,pts=10}){
+  return new Promise(async res=>{
+    const S=ctx.stage;S.innerHTML='';
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},title));
+    const log=el('div',{class:'chat'});const opts=el('div',{class:'opts'});const fb=el('div',{class:'fb',hidden:''});
+    S.append(log,opts,fb);
+    const say=l=>{if(l.sys)log.append(el('div',{class:'sys'},l.sys));
+      else log.append(el('div',{class:'msg'+(l.me?' me':'')},l.me?null:el('span',{class:'av'},l.av||'🙂'),el('div',{},l.me?null:el('div',{class:'who'},l.who),el('div',{class:'bub'},l.t))));
+      log.scrollTop=log.scrollHeight};
+    for(const l of lines){if(!ctx.alive())return;
+      if(l.ask){await new Promise(next=>{let wrong=0,done=false;opts.innerHTML='';fb.hidden=true;
+        opts.append(el('div',{class:'small'},'💬 輪到你了，你要怎麼回？'));
+        shuffle(l.ask).forEach(o=>{const b=el('button',{},o.t);if(AUTOTEST&&o.ok)b.dataset.ans='1';
+          b.onclick=()=>{if(done||b.disabled)return;
+            if(o.ok){done=true;sfx(true);ctx.tick(ptsFor(pts,wrong),pts);opts.innerHTML='';say({me:1,t:o.t});
+              fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+(o.exp||'說得好！');waitBtn(opts,'繼續 →').then(()=>{fb.hidden=true;next()})}
+            else{wrong++;sfx(false);b.classList.add('bad');b.disabled=true;fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+o.why+' 再想一想！'}};
+          opts.append(b)})});}
+      else{const typing=el('div',{class:'sys'},'…');if(!l.sys&&!AUTOTEST&&!REDUCE){log.append(typing);log.scrollTop=log.scrollHeight}
+        await sleep(AUTOTEST?30:REDUCE?200:900);typing.remove();if(!ctx.alive())return;say(l)}}
+    await sleep(AUTOTEST?30:500);waitBtn(opts,'完成這段對話 →').then(res);
+  });
+}
+
+/* ====== 玩法 3：排出正確順序（點卡片依序放進格子；混了幾張錯誤做法） ====== */
+function orderGame(ctx,{tag,title,steps,traps=[],pts=10,okMsg}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},title),el('div',{class:'small'},'依照順序點卡片，放進第 1、2、3 格。小心，有幾張是錯誤的做法！'));
+    const slots=el('div',{class:'slots'});const SL=steps.map((s,i)=>{const d=el('div',{class:'slot'},el('span',{class:'no'},String(i+1)),el('span',{class:'tx'},'？'));slots.append(d);return d});
+    const pool=el('div',{class:'pool'});const fb=el('div',{class:'fb',hidden:''});S.append(slots,pool,fb);
+    let k=0,wrong=0,done=false;
+    shuffle([...steps.map(s=>({...s,ok:1})),...traps]).forEach(s=>{
+      const b=el('button',{class:'step'},el('span',{class:'e'},s.em),s.t);if(AUTOTEST&&s.ok)b.dataset.ord=String(steps.findIndex(x=>x.t===s.t));
+      b.onclick=()=>{if(done||b.disabled)return;
+        if(s.ok&&steps[k].t===s.t){sfx(true);b.disabled=true;b.classList.add('used');SL[k].classList.add('ok','pop');SL[k].querySelector('.tx').textContent=s.em+' '+s.t;
+          ctx.tick(ptsFor(pts,wrong),pts);wrong=0;fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 第 '+(k+1)+' 步：'+s.t+'。'+(s.exp||'');
+          if(++k===steps.length){done=true;if(okMsg)fb.innerHTML+='<br>🎉 '+okMsg;waitBtn(S,'下一步 →').then(res)}}
+        else{wrong++;sfx(false);shake(b);fb.hidden=false;fb.className='fb bad';
+          fb.innerHTML='✘ '+(s.ok?'這一步順序不對喔！💡 '+steps[k].hint:s.why)}};
+      pool.append(b)});
+  });
+}
+
+/* ======================= 題目資料（依 115 三上社會 第四單元〈保護和尊重隱私〉〈和同學和諧相處〉＋〈身體界線〉課程） ======================= */
+const EMO={日記:'📔',家裡住址:'🏠',電話號碼:'📞',出生日期:'🎂',聯絡簿內容:'📒',朋友說的祕密:'🤫',帳號密碼:'🔑',換衣服的時候:'👕',
+  座號:'🔢',班級公約:'📋',學校的名字:'🏫',全班的課表:'🗓️',
+  嘲笑同學長得瘦小:'😝',一直叫他討厭的綽號:'🏷️',叫大家都不要跟他玩:'🙅',分組時故意不讓他加入:'🧩',打同學:'💥',故意絆倒或推同學:'🦶',在網路上散布謠言:'🗣️',在群組傳醜照笑他:'📸'};
+
+const PRIV=[
+ {n:'日記',z:'yes',why:'日記寫的是自己的心事，不希望被隨便看到，是隱私喔！'},
+ {n:'家裡住址',z:'yes',why:'住址是和自己有關的資訊，不能隨便讓陌生人知道。'},
+ {n:'電話號碼',z:'yes',why:'電話號碼是和自己有關的資訊，屬於隱私。'},
+ {n:'出生日期',z:'yes',why:'出生日期是個人資料，屬於隱私。'},
+ {n:'聯絡簿內容',z:'yes',why:'聯絡簿是私人物品，未經允許不能翻看。'},
+ {n:'朋友說的祕密',z:'yes',why:'朋友的祕密是他的隱私，要幫他保守，做值得信任的人。'},
+ {n:'帳號密碼',z:'yes',why:'密碼、帳號要保護好，不隨意告訴別人。'},
+ {n:'換衣服的時候',z:'yes',why:'換衣服、上廁所時不被看見，是我們的權利，也是隱私。'},
+ {n:'座號',z:'no',why:'座號是全班都知道的公開資訊，不算隱私。'},
+ {n:'班級公約',z:'no',why:'班級公約是全班一起討論、大家都要知道的，不是隱私。'},
+ {n:'學校的名字',z:'no',why:'學校的名字寫在校門口，大家都看得到，不是個人隱私。'},
+ {n:'全班的課表',z:'no',why:'課表是全班共用的，不是隱私。'}];
+
+const CHAT_DIARY={title:'小美想看你的日記……',lines:[
+ {who:'小美',av:'👧',t:'欸～你的日記放在桌上耶！我可以翻來看看嗎？'},
+ {ask:[{t:'這是我的隱私，我不想給別人看，謝謝你。',ok:1,exp:'你有權決定隱私的範圍，可以有禮貌的拒絕。'},
+       {t:'好啦……（心裡其實很不舒服）',why:'不舒服的感覺不用忍耐，讓別人隨意觀看並沒有保護到自己的隱私。'},
+       {t:'可以啊，那我也要偷看你的聯絡簿！',why:'偷看別人的聯絡簿也是侵犯隱私，會讓對方不舒服。'}]},
+ {who:'小美',av:'👧',t:'好吧，對不起～那我跟你說一個祕密：其實我很怕黑，你不要告訴別人喔。'},
+ {sys:'第二天下課'},
+ {who:'阿傑',av:'👦',t:'喂，小美昨天偷偷跟你說了什麼？快告訴我！'},
+ {ask:[{t:'那是小美的祕密，我要幫她保守。',ok:1,exp:'保守朋友的祕密，做一個值得信任的人。'},
+       {t:'她說她很怕黑，哈哈！',why:'隨便說出朋友的祕密，朋友會受傷，以後也不敢再相信你。'},
+       {t:'你請我吃糖果，我就告訴你。',why:'朋友的祕密不能拿來交換東西喔。'}]},
+ {who:'小美',av:'👧',t:'謝謝你！你是我最信任的好朋友 💛'}]};
+
+const CHAT_FORM={title:'填問卷送禮物？',lines:[
+ {sys:'耶誕節，你經過蛋糕店'},
+ {who:'店員',av:'🧑‍🍳',t:'耶誕快樂！填問卷就送你小禮物喔～'},
+ {who:'店員',av:'🧑‍🍳',t:'請寫下你的名字、出生日期、家裡住址，還有爸媽的電話。'},
+ {ask:[{t:'詳細的個人資料我不填，謝謝。',ok:1,exp:'出生日期、住址、電話都是個人隱私，不隨便告訴陌生人。'},
+       {t:'好！我全部寫給你。',why:'把出生日期、住址、電話寫給陌生人，就是把隱私送出去了。'},
+       {t:'那我寫朋友的資料好了。',why:'朋友的資料也是他的隱私，不能拿去給別人。'}]},
+ {sys:'回家後，你在玩手機遊戲，突然跳出一個視窗'},
+ {who:'遊戲視窗',av:'🎮',t:'恭喜中獎！輸入你的姓名、電話和密碼，就送你 1000 顆寶石！'},
+ {ask:[{t:'不輸入，先關掉，去問爸爸媽媽。',ok:1,exp:'在網站輸入姓名、電話，和填蛋糕店問卷一樣，都是把個資給陌生人。'},
+       {t:'輸入！寶石耶！',why:'在網站輸入個人資料，就像把個資交給不認識的人。'},
+       {t:'只輸入密碼應該沒關係吧？',why:'密碼更要保護好，不可以告訴任何人。'}]},
+ {who:'媽媽',av:'👩',t:'你做得很好！個人資料要保護好，不隨便交給陌生人。'}]};
+
+const CHAT_ROOM={title:'尊重家人的隱私',lines:[
+ {sys:'你想跟哥哥借色筆，哥哥的房門關著'},
+ {ask:[{t:'（叩叩叩）哥哥，我可以進去嗎？',ok:1,exp:'進別人的房間前先敲門，是尊重他人隱私的好習慣。'},
+       {t:'直接打開門衝進去。',why:'房間是私密空間，要先敲門，得到同意再進去。'},
+       {t:'趁哥哥不在，翻他的書包找。',why:'未經允許，不可以翻看別人的物品。'}]},
+ {who:'哥哥',av:'🧑',t:'請進！謝謝你有先敲門～色筆在桌上，自己拿喔。'},
+ {sys:'哥哥去洗澡了，他放在桌上的手機跳出一則訊息'},
+ {ask:[{t:'不偷看，等哥哥出來再告訴他。',ok:1,exp:'別人的訊息和聊天內容也是隱私，不偷看。'},
+       {t:'偷看一下是誰傳的。',why:'就算是家人，訊息也是他的隱私，未經同意不偷看。'},
+       {t:'拍下來傳給同學看。',why:'未經同意拍攝、轉傳別人的訊息，會傷害別人，也可能違法。'}]},
+ {who:'哥哥',av:'🧑',t:'你真的很尊重人，謝啦！'}]};
+
+const BOUND=[
+ {s:'好久不見的阿姨想抱你，你說：「我跟你擊掌就好！」',ok:true,exp:'你的身體你決定，可以用自己舒服的方式打招呼。',why:'這樣做是對的！就算是親戚，你也可以選擇自己舒服的方式。'},
+ {s:'同學說「不要再推我了」，小明還繼續推，說：「我只是開玩笑！」',ok:false,exp:'對方說不要，就應該立刻停止。',why:'對方已經說「不要」，就要立刻停下來，不能用「開玩笑」當理由。'},
+ {s:'想拍拍同學的肩膀前，先問：「我可以拍你的肩膀嗎？」',ok:true,exp:'碰觸別人之前先問，就是尊重身體界線。',why:'先詢問、尊重對方的感受，就是在尊重身體界線喔！'},
+ {s:'昨天好朋友讓我抱，所以今天不用問，也可以直接抱他。',ok:false,exp:'昨天可以，不代表今天也可以。',why:'昨天可以，不代表今天也可以，每次都要尊重對方現在的決定。'},
+ {s:'有人想碰你泳衣遮住的地方，你大聲說：「不要！」',ok:true,exp:'泳衣遮住的地方是要特別保護的私密部位，不可以隨意碰觸、觀看或拍攝。',why:'大聲說「不要」是對的！泳衣遮住的地方不能讓別人隨意碰。'},
+ {s:'因為是家人，所以不管我舒不舒服，都一定要讓他抱。',ok:false,exp:'關係親近，不代表界線會消失。',why:'就算是家人，你不舒服也可以說，關係親近不代表界線會消失。'},
+ {s:'一開始答應和同學一起拍照，後來不想了，說：「我現在不想拍了。」',ok:true,exp:'一開始答應了，後來不舒服，也可以說「不要了」。',why:'你可以隨時改變決定，這樣做是對的。'},
+ {s:'同學在換衣服，小華從門縫偷看。',ok:false,exp:'換衣服時不被看見是每個人的權利。',why:'偷看別人換衣服侵犯了身體隱私，是不對的。'},
+ {s:'有人說「這是我們的祕密，不可以告訴別人」，你覺得不舒服，還是告訴了媽媽。',ok:true,exp:'讓你害怕、不舒服的祕密，不用替對方保守！',why:'讓你不舒服的祕密不用保守，告訴信任的大人是對的。'},
+ {s:'拿同學的身材開玩笑，大家都笑了，所以沒關係。',ok:false,exp:'好玩應該是大家都覺得好玩，被笑的人不舒服就不是玩笑。',why:'拿別人的身材開玩笑會讓人難過，這不是玩笑。'}];
+
+const SAFE_STEPS=[
+ {t:'叫：大聲說「不要！」',em:'📣',hint:'第一步要先讓對方和旁邊的人知道你不喜歡。',exp:'讓周圍的人知道。'},
+ {t:'跑：離開，到安全的地方',em:'🏃',hint:'說完不要之後，要讓自己遠離危險。',exp:'離開現場最重要。'},
+ {t:'說：告訴信任的大人',em:'🗣️',hint:'最後要讓爸媽、老師等大人知道，他們會幫你。',exp:'爸媽、老師都會幫你，也可以打 113。'}];
+const SAFE_TRAPS=[
+ {t:'忍耐，當作沒發生',em:'🤐',why:'不舒服不用忍耐！這不是你的錯，要勇敢說出來。'},
+ {t:'答應對方保守祕密',em:'🤫',why:'讓你不舒服的祕密，不用替對方保守。'}];
+
+const CHAT_NET={title:'網路上的「好朋友」',lines:[
+ {sys:'你在玩線上遊戲，認識了一個網友'},
+ {who:'網友阿凱',av:'🎮',t:'嗨！我們一起玩好多天了～我送你 500 點遊戲點數好不好？'},
+ {who:'網友阿凱',av:'🎮',t:'你只要拍一張你自己的照片，再告訴我你讀哪間學校就好！'},
+ {ask:[{t:'不行，我不會把照片和個人資料給網友。',ok:1,exp:'用好處讓你答應，叫做「利誘」，遇到要特別小心！'},
+       {t:'好啊！點數耶～',why:'用好處讓你答應，是常見的「利誘」手法；照片和學校都是個人資料。'},
+       {t:'照片可以，學校不說就好。',why:'照片也是隱私，不能傳給不認識的人。'}]},
+ {who:'網友阿凱',av:'🎮',t:'你不傳的話，我就跟大家說你很遜！還有，這是我們的祕密，不可以告訴爸媽喔！'},
+ {ask:[{t:'這讓我不舒服，我要告訴爸媽或老師。',ok:1,exp:'威脅、要求保密都是危險的訊號，勇敢說出來不是你的錯！'},
+       {t:'好怕……我還是不要說好了。',why:'讓你害怕的祕密不用替對方保守，勇敢說出來才能保護自己。'},
+       {t:'那我還是傳給你好了……',why:'被威脅時更不能照做，要找信任的大人幫忙。'}]},
+ {who:'媽媽',av:'👩',t:'謝謝你告訴我，你好勇敢！我們一起封鎖他。需要幫忙時，也可以打 113 保護專線。'}]};
+
+const BULLY=[
+ {n:'嘲笑同學長得瘦小',z:'talk',why:'用嘴巴說話傷人，是言語霸凌。'},
+ {n:'一直叫他討厭的綽號',z:'talk',why:'一直叫別人不喜歡的綽號，是用言語傷人。'},
+ {n:'叫大家都不要跟他玩',z:'rel',why:'孤立、排擠同學，是關係霸凌。'},
+ {n:'分組時故意不讓他加入',z:'rel',why:'故意排擠同學，讓他沒有朋友，是關係霸凌。'},
+ {n:'打同學',z:'body',why:'用身體動手傷人，是肢體霸凌。'},
+ {n:'故意絆倒或推同學',z:'body',why:'用肢體動作欺負同學，是肢體霸凌。'},
+ {n:'在網路上散布謠言',z:'net',why:'在網路上散布謠言，是網路霸凌。'},
+ {n:'在群組傳醜照笑他',z:'net',why:'在網路群組裡嘲笑別人，是網路霸凌。'}];
+
+const JOKE=[
+ {s:'和好朋友互相取了兩個人都喜歡的暱稱。',ok:true,exp:'兩個人都喜歡，就是好玩的玩笑。',why:'兩個人都喜歡的暱稱，沒有人不舒服，是可以的。'},
+ {s:'拿同學的身高、外表開玩笑。',ok:false,exp:'每個人的身材外貌不一樣，要尊重，不嘲笑。',why:'拿外表開玩笑會讓人難過，這是言語霸凌。'},
+ {s:'一直叫同學他已經說過不喜歡的綽號。',ok:false,exp:'對方說不喜歡，就要停止。',why:'對方已經說不喜歡了，還一直叫，就是在傷害他。'},
+ {s:'同學講錯一句話，大家笑了一下，他自己也覺得很好笑。',ok:true,exp:'大家（包括他自己）都覺得好笑，就是開心的玩笑。',why:'他自己也覺得好笑，沒有人不舒服，是可以的。'},
+ {s:'對方本來一起玩，後來說「不要再講了！」，你還繼續講。',ok:false,exp:'就算一開始一起玩，只要有人想停，就要尊重他。',why:'只要對方說不要，就要立刻停下來。'},
+ {s:'模仿好朋友的動作逗他笑，他也開心的跟著一起玩。',ok:true,exp:'雙方都覺得好玩，才是玩笑。',why:'對方也覺得好玩，是可以的。'},
+ {s:'一直拿同學以前出糗的事出來講，讓全班大笑。',ok:false,exp:'讓別人難堪的事一直講，不是玩笑。',why:'這樣會讓同學很難堪，不是玩笑。'}];
+
+const CHAT_NEW={title:'班上來了新同學',lines:[
+ {who:'老師',av:'👩‍🏫',t:'這是新同學小安，他和家人從印尼搬來臺灣，請大家多多照顧他！'},
+ {who:'阿傑',av:'👦',t:'哈哈，你的皮膚怎麼那麼黑？我們以後叫你「黑炭」好了！'},
+ {ask:[{t:'每個人的膚色本來就不一樣，不可以這樣取綽號。',ok:1,exp:'面對差異，要保持尊重與理解，避免歧視。'},
+       {t:'（跟著大家一起笑）',why:'跟著笑等於一起嘲笑。膚色不同要尊重，不能歧視。'},
+       {t:'不關我的事，假裝沒看到。',why:'看到霸凌不要假裝沒看到，可以勇敢說不。'}]},
+ {who:'阿傑',av:'👦',t:'哼！那下課大家都不要跟他玩！'},
+ {ask:[{t:'小安，下課我們一起去玩吧！',ok:1,exp:'多關心班上需要幫忙的同學，就是拒絕霸凌的好方法。'},
+       {t:'好啊，大家都不要理他。',why:'孤立、排擠同學是關係霸凌。'},
+       {t:'晚上在群組裡偷偷罵阿傑。',why:'在網路上罵人也是網路霸凌，用錯方法反而會傷人。'}]},
+ {who:'小安',av:'🧒',t:'謝謝你！我好開心有新朋友 😊'},
+ {sys:'可是，阿傑還是每天嘲笑小安……'},
+ {ask:[{t:'告訴老師，或寫信投到學生申訴信箱。',ok:1,exp:'面對霸凌三做法：勇敢說不、告訴師長、學生申訴信箱。'},
+       {t:'找幾個人一起去打阿傑。',why:'用暴力解決，自己也變成肢體霸凌了。'},
+       {t:'叫小安忍一忍就好。',why:'霸凌不會自己停止，要告訴師長才能解決。'}]},
+ {who:'老師',av:'👩‍🏫',t:'謝謝你告訴我，老師會好好處理。每個人都值得被尊重！'}]};
+
+const BOSS=[
+ {q:'「隱私」是什麼？',opts:['不希望被別人隨便看到或知道的事','做壞事時要藏起來的事','全班都知道的事'],hint:'隱私不是做壞事，是每個人都需要的私人空間。',explain:'隱私是不希望被隨便看到或知道的事，我們有權決定隱私的範圍。'},
+ {q:'在班上，下面哪一個<b>不屬於</b>同學的隱私？',opts:['同學的座號','同學的住址','同學聯絡簿的內容','同學說的祕密'],hint:'哪一個是全班本來就知道的？',explain:'座號是全班都知道的，其他都是隱私。'},
+ {q:'同學想看我的日記，但我不願意，可以怎麼做？',opts:['告訴同學我不想給別人看','忍耐不舒服，讓他看','也要求看他的日記','一起去翻別人的日記'],hint:'你有權決定隱私的範圍。',explain:'可以有禮貌的表示自己不想給別人看。'},
+ {q:'填蛋糕店的活動問卷時，怎麼做才能保護隱私？',opts:['不填寫詳細的個人資料','填寫父母的詳細資料','填寫朋友的詳細資料','拿到禮物後再填'],hint:'店員是陌生人喔。',explain:'不要把詳細的個人資料交給陌生人。'},
+ {q:'隱私被侵犯的時候，可以怎麼做？',opts:['拒絕，並向師長或家人求助','自己忍耐','也去侵犯對方的隱私'],hint:'統整表：保護自己有兩個方法。',explain:'可以拒絕侵犯隱私的人，並求助師長、家人。'},
+ {q:'下面哪一個是<b>尊重</b>別人隱私的做法？',opts:['進房間前先敲門','偷看別人的手機','把朋友的祕密說出去','翻同學的書包'],hint:'找一個「有先問過」的做法。',explain:'進門前先敲門、不探聽、保守祕密，都是尊重他人隱私。'},
+ {q:'下面哪一項屬於霸凌的行為？',opts:['嘲笑同學的身材','指導同學完成功課','比賽時互相加油','一起討論學習'],hint:'哪一個會讓人難過？',explain:'嘲笑別人的身材是言語霸凌。'},
+ {q:'孤立、排擠同學，是哪一種霸凌？',opts:['關係霸凌','言語霸凌','肢體霸凌','網路霸凌'],hint:'讓他沒有朋友、破壞他和大家的關係。',explain:'孤立、排擠同學是關係霸凌。'},
+ {q:'看到霸凌的行為時，我們應該怎麼做？',opts:['勇敢告訴師長','不要理會','少管閒事','假裝沒看到'],hint:'面對霸凌三做法之一。',explain:'看到霸凌要勇敢告訴師長，也可以用學生申訴信箱。'},
+ {q:'怎麼做可以防止霸凌發生？',opts:['尊重與理解彼此的差異','嘲笑別人的綽號','在網路上批評同學的缺點'],hint:'每個人都不一樣，要怎麼對待這些不一樣？',explain:'尊重與理解彼此的差異，就能減少霸凌。'},
+ {q:'對坐輪椅的同學，怎麼做才不是歧視？',opts:['鼓勵他一起參加班級活動','私下討論他的缺點','幫他亂取綽號','幫他做完每一件事'],hint:'把他當成班上的一份子。',explain:'鼓勵他一起參加活動，就是尊重與友善。'},
+ {q:'有人碰觸你，讓你不舒服，要記住哪三步？',opts:['叫、跑、說','哭、躲、忍','笑、等、忘'],hint:'大聲說不要，然後……',explain:'叫（大聲說不要）、跑（離開）、說（告訴信任的大人）。'},
+ {q:'遇到家庭暴力或需要保護時，可以撥打哪一支專線？',opts:['113 保護專線','104 查號台','166 氣象台'],hint:'一、一、三。',explain:'113 保護專線 24 小時都有人幫忙。'},
+ {q:'你說「我只是開玩笑」，可是對方說「不要了」，應該？',opts:['立刻停止','繼續，因為只是玩笑','笑得更大聲'],hint:'好玩應該是大家都覺得好玩。',explain:'對方說不要，就應該立刻停止，這才是真正的尊重。'},
+ {q:'好朋友昨天讓你抱，今天呢？',opts:['還是要尊重他今天的決定','今天一定也可以','不用問直接抱'],hint:'身體界線不是一條永遠不變的線。',explain:'昨天可以，不代表今天也可以。'},
+ {q:'每個人的性別、膚色、身材、學習快慢都不同，我們應該？',opts:['保持尊重與理解，避免歧視','笑他跟我們不一樣','只跟和自己一樣的人玩'],hint:'每個人都有平等的權利。',explain:'面對差異要保持尊重與理解，避免讓對方不舒服或難過。'}];
+
+/* ======================= 世界 ======================= */
+async function w1(ctx){
+  ctx.N=PRIV.length+6;
+  await intro(ctx,'第一關 A','🔒 隱私分類站：哪些是「隱私」，要好好保護？哪些是大家都知道的事？把卡片放到正確的箱子！');if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第一關 A　隱私分類',title:'這是隱私嗎？',items:PRIV,
+    zones:[{k:'yes',label:'🔒 是隱私',bg:'linear-gradient(#9B7DE8,#6A4BC8)'},{k:'no',label:'📢 不是隱私',bg:'linear-gradient(#5BC0EB,#2F8FC4)'}],
+    okMsg:'和自己有關的資訊、不希望被別人知道的事、祕密、私密空間，都是隱私。'});if(!ctx.alive())return;
+  await intro(ctx,'第一關 B','💬 隱私對話站：三段 LINE 對話，輪到你的時候，選出最好的回覆！');if(!ctx.alive())return;
+  for(const [i,c] of [CHAT_DIARY,CHAT_FORM,CHAT_ROOM].entries()){if(!ctx.alive())return;await chatGame(ctx,{tag:'第一關 B　對話 '+(i+1)+' / 3',...c})}
+}
+async function w2(ctx){
+  ctx.N=BOUND.length+SAFE_STEPS.length+2;
+  await intro(ctx,'第二關 A','🚦 身體紅綠燈：每題 20 秒，判斷這樣做有沒有尊重身體界線？有 ○，沒有 ×。');if(!ctx.alive())return;
+  await oxGame(ctx,{tag:'第二關 A　身體紅綠燈',ask:'這樣做，有尊重身體界線嗎？',items:BOUND,secs:20});if(!ctx.alive())return;
+  await intro(ctx,'第二關 B','🛡️ 啟動防護罩：有人跨過你的界線時，記住三個步驟！再陪主角面對一個奇怪的網友。');if(!ctx.alive())return;
+  await orderGame(ctx,{tag:'第二關 B　叫、跑、說',title:'有人碰觸你，讓你不舒服，要怎麼做？排出正確順序！',steps:SAFE_STEPS,traps:SAFE_TRAPS,okMsg:'叫、跑、說！記住了，你並不孤單。'});if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第二關 B　網路對話',...CHAT_NET});
+}
+async function w3(ctx){
+  ctx.N=BULLY.length+JOKE.length+3;
+  await intro(ctx,'第三關 A','🗂️ 霸凌類型分類：把 8 種行為分到言語、關係、肢體、網路四種霸凌。');if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第三關 A　霸凌分類',title:'這是哪一種霸凌？',items:BULLY,
+    zones:[{k:'talk',label:'🗯️ 言語霸凌',bg:'linear-gradient(#F59A7B,#E0623F)'},{k:'rel',label:'🚫 關係霸凌',bg:'linear-gradient(#B9A0E8,#8B6CD6)'},{k:'body',label:'👊 肢體霸凌',bg:'linear-gradient(#F2B84B,#D38C12)'},{k:'net',label:'📱 網路霸凌',bg:'linear-gradient(#5BC0EB,#2F8FC4)'}],
+    okMsg:'不管是哪一種霸凌，都會讓人受傷。'});if(!ctx.alive())return;
+  await intro(ctx,'第三關 B','😄 玩笑還是霸凌？每題 20 秒：這樣的玩笑可以嗎？可以 ○，不可以 ×。');if(!ctx.alive())return;
+  await oxGame(ctx,{tag:'第三關 B　玩笑界線',ask:'這樣的玩笑，可以嗎？',items:JOKE,secs:20});if(!ctx.alive())return;
+  await intro(ctx,'第三關 C','🤝 友善小隊出動：班上來了新同學，你會怎麼做？');if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第三關 C　友善小隊',...CHAT_NEW});
+}
+async function w4(ctx){
+  const Q=shuffle(BOSS).slice(0,10);ctx.N=Q.length;
+  await intro(ctx,'魔王關','👾 越界怪最喜歡偷看別人的隱私、跨過別人的界線！答對 1 題就打掉牠一格血。答錯會有提示，可以再答一次。');if(!ctx.alive())return;
+  const S=ctx.stage;S.innerHTML='';const hp=el('i',{style:'width:100%'});
+  S.append(el('div',{class:'boss-row',html:'<svg viewBox="0 0 64 64">'+WORLDS[3].ico+'</svg>'},el('div',{class:'hp'},hp)));
+  let hit=0;
+  for(const q of Q){if(!ctx.alive())return;
+    const g=await pick(S,{...q,ans:0});ctx.tick(g,10);if(g>0){hit++;hp.style.width=(100-hit/Q.length*100)+'%'}}
+}
+
+if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
+home();
+})();
+</script>
+</body></html>
