@@ -6,113 +6,148 @@
 <title>倍思學院 遊戲書房</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <style>
-/* 版面：一本攤開的學習筆記，每個遊戲是一張貼在頁上的卡片；科目各有一個墨色 */
+/* 版面：繽紛的遊戲選關畫面。每個科目一個主題色，卡片上半部是彩色插圖區 */
 :root{
-  --paper:#EEF0E8;      /* 淡灰綠紙 */
-  --sheet:#F8F9F3;      /* 卡片紙 */
-  --ink:#24302B;        /* 墨綠黑 */
-  --ink-soft:#5E6B63;
-  --line:#C9D0C4;
-  --moss:#4F6B4A;       /* 主色：苔綠 */
-  --rust:#A65A3A;       /* 點綴：鏽紅印章 */
-  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
-  --hand:"LXGW WenKai TC","Kaiti TC","DFKai-SB",var(--serif);
+  --bg1:#FFF7E8;        /* 奶油黃 */
+  --bg2:#E8F4FF;        /* 天空藍 */
+  --sheet:#FFFFFF;
+  --ink:#2B2A4A;        /* 深紫藍字 */
+  --ink-soft:#6A6888;
+  --line:#ECE8F4;
+  --moss:#3FA36B;
+  --rust:#FF7A45;       /* 點綴：橘 */
+  --sun:#FFC83D;        /* 星星黃 */
+  --round:"Huninn","jf-openhuninn","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --hand:"LXGW WenKai TC","Kaiti TC","DFKai-SB",var(--round);
+  --serif:var(--round);
   color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{background:var(--paper);color:var(--ink)}
+html{background:var(--bg1)}
 body{
-  margin:0;font-family:var(--hand);font-size:16px;line-height:1.7;
-  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(79,107,74,.07) 31px 32px);
+  margin:0;font-family:var(--round);font-size:16px;line-height:1.65;color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(circle at 1px 1px,rgba(43,42,74,.07) 1.2px,transparent 1.6px) 0 0/22px 22px,
+    radial-gradient(1200px 600px at 85% -10%,#FFE3F0 0,transparent 60%),
+    radial-gradient(900px 500px at -10% 20%,#DDF3FF 0,transparent 60%),
+    linear-gradient(180deg,var(--bg1),#FDF2FF 60%,var(--bg2));
+  background-attachment:fixed;
 }
-.wrap{max-width:1040px;margin:0 auto;padding-block:48px 72px;
+.wrap{max-width:1100px;margin:0 auto;padding-block:36px 72px;
   padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
-/* ── 刊頭 ── */
-header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;
-  padding-bottom:28px;border-bottom:1.5px solid var(--ink)}
-.eyebrow{font-family:var(--serif);font-size:13px;letter-spacing:.32em;color:var(--ink-soft);margin:0 0 10px}
-h1{font-family:var(--serif);font-weight:900;font-size:clamp(40px,8vw,76px);line-height:1.05;margin:0;letter-spacing:.04em;text-wrap:balance}
-h1 .brand{display:block;font-size:.42em;font-weight:700;letter-spacing:.36em;margin-bottom:10px}
-h1 small{display:block;font-size:.34em;font-weight:500;letter-spacing:.28em;margin-top:14px;color:var(--moss)}
-.stamp{width:104px;height:104px;border:2px solid var(--rust);border-radius:50%;display:grid;place-items:center;
-  color:var(--rust);font-family:var(--serif);font-weight:700;text-align:center;line-height:1.25;font-size:14px;
-  transform:rotate(-12deg);opacity:.85}
-.stamp span{display:block;font-size:22px;letter-spacing:.1em}
-.intro{max-width:34em;margin:22px 0 0;color:var(--ink-soft);font-size:17px}
+/* ── 刊頭：彩色橫幅 ── */
+header{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;
+  padding:38px 44px;border-radius:32px;color:#fff;
+  background:
+    radial-gradient(circle at 12% 120%,rgba(255,255,255,.22) 0 90px,transparent 91px),
+    radial-gradient(circle at 92% -30%,rgba(255,255,255,.18) 0 140px,transparent 141px),
+    linear-gradient(120deg,#6C5CE7 0%,#8E6CF0 45%,#FF7AB6 100%);
+  box-shadow:0 10px 0 #4B3DB8,0 24px 40px -12px rgba(75,61,184,.55)}
+header .sparkles{position:absolute;inset:0;pointer-events:none}
+header .sparkles i{position:absolute;color:var(--sun);font-style:normal;animation:twinkle 2.4s ease-in-out infinite}
+.eyebrow{font-size:13px;letter-spacing:.24em;color:var(--ink-soft);margin:0 0 10px}
+h1{font-weight:400;font-size:clamp(44px,8vw,80px);line-height:1.05;margin:0;letter-spacing:.06em;text-wrap:balance;
+  text-shadow:0 4px 0 rgba(43,30,120,.35)}
+h1 .brand{display:table;font-size:.3em;letter-spacing:.3em;margin-bottom:12px;padding:4px 14px 4px 18px;border-radius:999px;
+  background:rgba(255,255,255,.22);text-shadow:none}
+h1 small{display:block;font-size:.22em;letter-spacing:.32em;margin-top:14px;color:#FFE9A8;text-shadow:none;font-family:system-ui,sans-serif;font-weight:700}
+.stamp{position:relative;width:132px;height:132px;display:grid;place-items:center;animation:bob 3.2s ease-in-out infinite}
+.stamp svg{width:100%;height:100%;filter:drop-shadow(0 6px 0 rgba(43,30,120,.3))}
+.intro{max-width:34em;margin:18px 0 0;font-size:19px;color:#fff;opacity:.95}
 
 /* ── 篩選 ── */
-.filters{display:flex;flex-wrap:wrap;gap:10px;margin:36px 0 0;align-items:center}
-.filters-2{margin:12px 0 28px}
-.filters .lbl{font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--ink-soft);margin-right:6px;width:2.6em}
-.chip{font:inherit;font-size:15px;padding:6px 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);
-  border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
-.chip:hover{background:rgba(79,107,74,.1)}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
-.chip:focus-visible,.card:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0 0;align-items:center}
+.filters-2{margin:12px 0 30px}
+.filters .lbl{font-size:14px;letter-spacing:.16em;color:var(--ink-soft);margin-right:4px;width:2.8em}
+.chip{font:inherit;font-size:16px;padding:7px 18px;border:0;background:#fff;color:var(--ink);
+  border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #DCD6EA;transition:transform .15s,box-shadow .15s,background .2s,color .2s}
+.chip:hover{transform:translateY(-2px);box-shadow:0 5px 0 #DCD6EA}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #DCD6EA}
+.chip[data-c]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--cc);margin-right:7px;vertical-align:1px}
+.chip[aria-pressed="true"]{background:var(--cc,#6C5CE7);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--cc,#6C5CE7) 70%,#000)}
+.chip[aria-pressed="true"]::before{background:#fff}
+.chip:focus-visible,.card:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
 
-/* ── 標本卡 ── */
+/* ── 遊戲卡 ── */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px}
-.card{position:relative;display:grid;grid-template-rows:auto 1fr auto;background:var(--sheet);color:inherit;text-decoration:none;
-  border:1px solid var(--line);padding:22px 22px 18px;min-width:0;
-  box-shadow:0 1px 0 var(--line),0 12px 24px -18px rgba(36,48,43,.35);
-  transition:transform .25s ease,box-shadow .25s ease}
-.card:hover{transform:translateY(-4px) rotate(-.3deg);box-shadow:0 1px 0 var(--line),0 22px 32px -20px rgba(36,48,43,.45)}
-.card::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:18px;transform:translateX(-50%) rotate(-2deg);
-  background:rgba(166,90,58,.18)}
-.card{grid-template-columns:minmax(0,1fr)}
+.card{--c:var(--moss);position:relative;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:minmax(0,1fr);
+  background:var(--sheet);color:inherit;text-decoration:none;border-radius:26px;overflow:hidden;min-width:0;
+  box-shadow:0 6px 0 color-mix(in srgb,var(--c) 35%,#E6E0F2),0 18px 30px -18px rgba(43,42,74,.45);
+  transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s ease;
+  animation:pop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i,0) * 50ms)}
+.card:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 45%,#E6E0F2),0 26px 36px -18px rgba(43,42,74,.5)}
+.card:active{transform:translateY(2px)}
 .card>*{min-width:0}
-.no{display:flex;justify-content:space-between;font-family:var(--serif);font-size:12px;letter-spacing:.18em;color:var(--ink-soft);
-  border-bottom:1px dashed var(--line);padding-bottom:10px;font-variant-numeric:tabular-nums}
-.art{aspect-ratio:16/10;max-width:100%;display:grid;place-items:center;margin:14px 0 6px}
-.art svg{width:68%;height:auto;overflow:visible}
-.card{--c:var(--moss)}
-.art svg *{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.art svg .fill{fill:color-mix(in srgb,var(--c) 14%,transparent)}
-.art svg .rust{stroke:var(--rust)}
-h2{font-family:var(--serif);font-weight:700;font-size:24px;margin:0;letter-spacing:.06em}
-.latin{font-size:13px;color:var(--c);letter-spacing:.14em;margin:2px 0 8px}
-.desc{margin:0;color:var(--ink-soft);font-size:15px}
-.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
-.tags{display:flex;gap:8px;flex-wrap:wrap}
-.tag{border:1px solid var(--c);color:var(--c);padding:0 8px;font-size:13px}
-.go{font-family:var(--serif);font-weight:700;color:var(--rust);letter-spacing:.1em;white-space:nowrap}
-.go::after{content:" →";transition:margin .2s}
-.card:hover .go::after{margin-left:4px}
+.no{position:absolute;z-index:2;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:.08em;
+  font-variant-numeric:tabular-nums;pointer-events:none}
+.no span{background:rgba(255,255,255,.92);color:var(--c);padding:2px 12px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.art{position:relative;aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 110%,rgba(255,255,255,.25) 0 60px,transparent 61px),
+    radial-gradient(circle at 90% 10%,rgba(255,255,255,.18) 0 70px,transparent 71px),
+    linear-gradient(135deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c))}
+.art::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-28px;height:56px;background:var(--sheet);border-radius:50%}
+.art svg{position:relative;z-index:1;width:62%;height:auto;overflow:visible;margin-top:10px;transition:transform .35s cubic-bezier(.3,1.6,.5,1);
+  filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
+.card:hover .art svg{transform:scale(1.08) translateY(-4px) rotate(-3deg)}
+.art svg *{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.art svg .fill{fill:rgba(255,255,255,.28)}
+.art svg .rust{stroke:var(--sun)}
+.body{padding:6px 22px 0}
+h2{font-weight:400;font-size:26px;margin:0;letter-spacing:.04em;line-height:1.3}
+.latin{font-size:12px;font-family:system-ui,sans-serif;font-weight:700;color:var(--c);letter-spacing:.18em;margin:2px 0 8px;opacity:.85}
+.desc{margin:0;color:var(--ink-soft);font-size:15px;font-family:var(--hand)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 22px 20px;padding-top:14px;border-top:2px dashed var(--line);font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:color-mix(in srgb,var(--c) 12%,#fff);color:color-mix(in srgb,var(--c) 85%,#000);padding:1px 10px;font-size:13px;border-radius:999px}
+.go{flex:none;color:#fff;background:var(--rust);padding:6px 16px;border-radius:999px;letter-spacing:.08em;white-space:nowrap;
+  box-shadow:0 3px 0 #D9531F;transition:transform .15s}
+.go::after{content:" ▶";font-size:.8em}
+.card:hover .go{transform:scale(1.07)}
 
-.empty{grid-column:1/-1;text-align:center;color:var(--ink-soft);padding:40px 0}
+.empty{grid-column:1/-1;text-align:center;color:var(--ink-soft);padding:40px 0;font-size:18px}
 .teacher-link{font-size:13px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;letter-spacing:.06em}
-footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
-  font-size:13px;color:var(--ink-soft);letter-spacing:.08em}
+footer{margin-top:56px;padding:16px 22px;border-radius:999px;background:rgba(255,255,255,.7);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
+
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.7) rotate(20deg)}}
 
 @media (max-width:560px){
-  .wrap{padding-block:32px 56px}
-  header{grid-template-columns:1fr}
-  .stamp{position:absolute;right:20px;top:24px;width:76px;height:76px;font-size:11px}
-  .stamp span{font-size:16px}
+  .wrap{padding-block:16px 56px}
+  header{grid-template-columns:1fr;padding:28px 24px;border-radius:24px}
+  .stamp{position:absolute;right:12px;top:auto;bottom:10px;width:58px;height:58px}
+  .intro{padding-right:52px;font-size:17px}
   .grid{grid-template-columns:1fr;gap:24px}
+  .filters{gap:8px}
+  .filters .lbl{width:100%;margin:0}
 }
 /* ── 學生代碼門 ── */
-.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(238,240,232,.86);backdrop-filter:blur(6px);
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(108,92,231,.35);backdrop-filter:blur(8px);
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.gate-card{background:var(--sheet);border:1px solid var(--line);box-shadow:0 24px 40px -24px rgba(36,48,43,.5);padding:32px 28px;width:100%;max-width:380px;display:grid;gap:14px;position:relative}
-.gate-card::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:18px;transform:translateX(-50%) rotate(-2deg);background:rgba(166,90,58,.18)}
-.gate-card .eyebrow{margin:0}
+.gate-card{background:var(--sheet);border-radius:28px;box-shadow:0 8px 0 #D8D0F0,0 30px 50px -20px rgba(43,42,74,.55);padding:34px 28px 26px;width:100%;max-width:390px;display:grid;gap:14px;position:relative;
+  animation:pop .4s cubic-bezier(.3,1.5,.5,1) both}
+.gate-card::before{content:"★";position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+  background:var(--sun);color:#fff;font-size:28px;box-shadow:0 4px 0 #E0A419}
+.gate-card .eyebrow{margin:0;text-align:center}
 .gate-card .teacher-link{justify-self:center}
-.gate-card h2{font-size:28px}
+.gate-card h2{font-size:28px;text-align:center}
 .gate-card p{margin:0;color:var(--ink-soft);font-size:15px}
-.gate-card input{font-family:var(--serif);font-size:26px;letter-spacing:.4em;text-align:center;text-transform:uppercase;padding:12px;border:1px solid var(--ink);background:#fff;color:var(--ink);width:100%;min-height:56px}
-.gate-card button{font:inherit;font-size:17px;font-weight:700;letter-spacing:.2em;padding:12px;min-height:52px;border:1px solid var(--ink);background:var(--ink);color:var(--sheet);cursor:pointer}
+.gate-card input{font-family:var(--round);font-size:26px;letter-spacing:.4em;text-align:center;text-transform:uppercase;padding:12px;border:2px solid #DCD6EA;border-radius:16px;background:#FBFAFF;color:var(--ink);width:100%;min-height:56px}
+.gate-card button{font:inherit;font-size:18px;letter-spacing:.2em;padding:12px;min-height:52px;border:0;border-radius:16px;background:#6C5CE7;color:#fff;cursor:pointer;box-shadow:0 4px 0 #4B3DB8}
+.gate-card button:active{transform:translateY(2px);box-shadow:0 2px 0 #4B3DB8}
 .gate-card button:disabled{opacity:.5}
-.gate-card input:focus-visible,.gate-card button:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
-.gate-card input.name-in{font-family:var(--hand);letter-spacing:.1em;text-transform:none;font-size:22px}
-.gate-msg{min-height:1.5em;color:var(--rust)!important;font-weight:700}
+.gate-card input:focus-visible,.gate-card button:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+.gate-card input.name-in{font-family:var(--round);letter-spacing:.1em;text-transform:none;font-size:22px}
+.gate-msg{min-height:1.5em;color:var(--rust)!important;font-weight:700;text-align:center}
 .who{font-size:13px;color:var(--ink-soft)}
 .who button{font:inherit;font-size:13px;background:none;border:0;color:var(--rust);cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -120,9 +155,10 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display
   <header>
     <div>
       <h1><span class="brand">倍思學院</span>遊戲書房<small>A LITTLE LIBRARY OF LEARNING GAMES</small></h1>
-      <p class="intro">挑一張卡片，開始闖關拿星星！</p>
+      <p class="intro">挑一個遊戲，開始闖關拿星星！⭐</p>
     </div>
-    <div class="stamp" aria-hidden="true"><div>倍思<span>書房</span></div></div>
+    <div class="stamp" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 6 L74 42 L112 44 L82 68 L93 106 L60 84 L27 106 L38 68 L8 44 L46 42Z" fill="#FFC83D" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="48" cy="60" r="5" fill="#2B2A4A"/><circle cx="72" cy="60" r="5" fill="#2B2A4A"/><path d="M50 74 q10 9 20 0" fill="none" stroke="#2B2A4A" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="70" r="5" fill="#FF8FB1" opacity=".7"/><circle cx="80" cy="70" r="5" fill="#FF8FB1" opacity=".7"/></svg></div>
+    <div class="sparkles" aria-hidden="true"><i style="left:46%;top:14%;font-size:18px">✦</i><i style="left:62%;top:70%;font-size:14px;animation-delay:.8s">✦</i><i style="left:78%;top:22%;font-size:22px;animation-delay:1.4s">★</i><i style="left:6%;top:12%;font-size:12px;animation-delay:.4s">✦</i></div>
   </header>
 
   <nav class="filters" id="f-subject" aria-label="依科目篩選"></nav>
@@ -232,7 +268,7 @@ const ART = {
 };
 
 /* ===== 科目設定：新科目在這裡加一個顏色 ===== */
-const SUBJECTS = { "自然":"#4F6B4A", "數學":"#3E5C7A", "國語":"#8A4B3A", "英文":"#6B5A86", "社會":"#8A6A2E", "邏輯":"#3F6468" };
+const SUBJECTS = { "自然":"#2EAF6B", "數學":"#3B8BEB", "國語":"#F0644F", "英文":"#9B6BEB", "社會":"#F29C1F", "邏輯":"#18A9B5" };
 const CN = ["零","一","二","三","四","五","六"];
 
 const grid = document.getElementById('grid');
@@ -243,7 +279,7 @@ const state = { subject:'all', grade: LS.get('bz_grade') || 'all' };
 function chips(el, label, key, values, fmt){
   el.innerHTML = `<span class="lbl">${label}</span>` +
     [['all','全部'], ...values.map(v=>[String(v), fmt(v)])].map(([v,t]) =>
-      `<button class="chip" id="f-${key}-${v}" data-k="${key}" data-v="${v}" aria-pressed="${state[key]===v}">${t}</button>`).join('');
+      `<button class="chip" id="f-${key}-${v}" data-k="${key}" data-v="${v}"${key==='subject'&&SUBJECTS[v]?` data-c style="--cc:${SUBJECTS[v]}"`:''} aria-pressed="${state[key]===v}">${t}</button>`).join('');
 }
 function buildFilters(){
   const subs = [...new Set(GAMES.map(g=>g.subject))];
@@ -253,18 +289,18 @@ function buildFilters(){
 }
 function render(){
   const list = GAMES.filter(g => (state.subject==='all'||g.subject===state.subject) && (state.grade==='all'||!g.grade||String(g.grade)===state.grade));
-  grid.innerHTML = list.length ? list.map(g=>`
-    <a class="card" href="${hrefOf(g)}"${g.lock?' data-lock="1"':''} style="--c:${SUBJECTS[g.subject]||'var(--moss)'}">
+  grid.innerHTML = list.length ? list.map((g,i)=>`
+    <a class="card" href="${hrefOf(g)}"${g.lock?' data-lock="1"':''} style="--c:${SUBJECTS[g.subject]||'var(--moss)'};--i:${i}">
       <div class="no"><span>No. ${String(GAMES.indexOf(g)+1).padStart(3,'0')}</span><span>${g.grade?(CN[g.grade]||g.grade)+g.term+'・':''}${g.subject}</span></div>
       <div class="art" aria-hidden="true">${ART[g.art]||''}</div>
-      <div>
+      <div class="body">
         <h2>${g.title}</h2>
         <p class="latin">${g.en}</p>
         <p class="desc">${g.desc}</p>
       </div>
       <div class="foot">
         <span class="tags"><span class="tag">${g.unit}</span><span class="tag">${g.levels}</span>${g.lock?'<span class="tag">上鎖・老師開</span>':''}</span>
-        <span class="go">進入</span>
+        <span class="go">開始玩</span>
       </div>
     </a>`).join('') : '<p class="empty">這裡的遊戲還在準備中。</p>';
   document.getElementById('count').textContent = `目前收錄 ${GAMES.length} 個遊戲`;
