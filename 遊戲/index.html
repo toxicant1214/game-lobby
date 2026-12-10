@@ -139,22 +139,64 @@ footer{margin-top:56px;padding:16px 22px;border-radius:999px;background:rgba(255
 .no span.ver-p{background:var(--v);color:#fff;letter-spacing:.12em}
 h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999px;font-size:17px;vertical-align:4px;color:#fff;background:var(--v)}
 .lesson{margin:2px 0 8px;font-size:16px;color:color-mix(in srgb,var(--c) 85%,#000)}
-@media (max-width:560px){ .sec-h{font-size:24px} .sec-h .n{width:44px;height:44px;font-size:22px} }
 
 @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
 @keyframes glow{50%{transform:scale(1.08);opacity:.8}}
 @keyframes twinkle{50%{opacity:.25;transform:scale(.7) rotate(20deg)}}
 
-@media (max-width:560px){
-  .wrap{padding-block:16px 56px}
-  header{grid-template-columns:1fr;padding:28px 24px;border-radius:24px}
-  .stamp{width:min(240px,72%);margin:0 auto -18px}
-  .intro{font-size:17px}
-  .grid{grid-template-columns:1fr;gap:24px}
-  .filters{gap:8px}
-  .filters .lbl{width:100%;margin:0}
+/* ── 手機版：刊頭縮小、篩選列可左右滑並固定在上方、卡片改成橫向清單 ── */
+@media (max-width:600px){
+  body{font-size:15px}
+  .wrap{padding-block:12px 48px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  header{grid-template-columns:1fr auto;gap:8px;padding:16px 18px 18px;align-items:center;border-radius:22px;box-shadow:0 6px 0 #4B3DB8,0 16px 28px -14px rgba(75,61,184,.5)}
+  h1{font-size:36px;letter-spacing:.04em;text-shadow:0 3px 0 rgba(43,30,120,.35)}
+  h1 .brand{font-size:12px;padding:2px 10px 2px 12px;margin-bottom:8px}
+  h1 small{display:none}
+  .intro{display:none}
+  .stamp{width:112px;margin:-10px -6px -18px 0}
+  .stamp .s-twinkle,.stamp .s-glow{display:none}
+  header .waves{height:46px}
+  header .sparkles{display:none}
+
+  .filterbar{position:sticky;top:0;z-index:10;margin:12px -14px 6px;padding:8px 0 6px;
+    background:rgba(255,247,240,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(43,42,74,.06)}
+  .filters,.filters-2{flex-wrap:nowrap;overflow-x:auto;gap:7px;margin:0;padding:3px 14px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .filters::-webkit-scrollbar{display:none}
+  .filters .lbl{flex:none;width:auto;font-size:12px;margin-right:2px;letter-spacing:.1em}
+  .chip{flex:none;font-size:14px;padding:4px 13px;box-shadow:0 2px 0 #DCD6EA}
+  .chip[data-c]::before{width:8px;height:8px;margin-right:5px}
+  .chip:hover{transform:none;box-shadow:0 2px 0 #DCD6EA}
+
+  .sec{margin:0 0 26px}
+  .sec-h{font-size:19px;gap:10px;margin:14px 0 12px}
+  .sec-h .n{width:32px;height:32px;border-radius:11px;font-size:17px;box-shadow:0 3px 0 color-mix(in srgb,var(--sc,#6C5CE7) 65%,#000)}
+  .sec-h small{font-size:12px}
+
+  .grid{grid-template-columns:1fr;gap:12px}
+  .card{grid-template-columns:86px minmax(0,1fr);grid-template-rows:auto 1fr auto;border-radius:20px;
+    box-shadow:0 4px 0 color-mix(in srgb,var(--c) 35%,#E6E0F2),0 10px 18px -14px rgba(43,42,74,.45)}
+  .card:hover{transform:none}
+  .card:active{transform:scale(.98)}
+  .no{display:none}
+  .art{grid-row:1/4;aspect-ratio:auto;height:100%;min-height:118px}
+  .art::after{display:none}
+  .art svg{width:84%;margin:0}
+  .card:hover .art svg{transform:none}
+  .body{padding:12px 14px 0}
+  h2{font-size:19px;line-height:1.35}
+  h2 .ver-t{font-size:12px;padding:0 7px;margin-left:5px;vertical-align:2px}
+  .latin{display:none}
+  .lesson{font-size:13px;margin:2px 0 4px}
+  .exam{font-size:11px;padding:0 6px;margin-right:5px}
+  .desc{font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+  .foot{margin:8px 14px 12px;padding-top:8px;border-top-width:1.5px;font-size:12px;gap:6px}
+  .tag{font-size:11px;padding:0 7px}
+  .tags .tag:nth-child(n+2){display:none}
+  .go{padding:3px 12px;font-size:13px;box-shadow:0 2px 0 #D9531F}
+  footer{margin-top:28px;border-radius:18px;padding:12px 16px;font-size:12px}
 }
+
 /* ── 學生代碼門 ── */
 .gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(108,92,231,.35);backdrop-filter:blur(8px);
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -249,8 +291,10 @@ h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999p
     <div class="sparkles" aria-hidden="true"><i style="left:46%;top:14%;font-size:18px">✦</i><i style="left:62%;top:70%;font-size:14px;animation-delay:.8s">✦</i><i style="left:78%;top:22%;font-size:22px;animation-delay:1.4s">★</i><i style="left:6%;top:12%;font-size:12px;animation-delay:.4s">✦</i></div>
   </header>
 
+  <div class="filterbar">
   <nav class="filters" id="f-subject" aria-label="依科目篩選"></nav>
   <nav class="filters filters-2" id="f-grade" aria-label="依年級篩選"></nav>
+  </div>
 
   <main id="grid"></main>
 
