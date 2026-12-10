@@ -122,10 +122,9 @@ footer{margin-top:56px;padding:16px 22px;border-radius:999px;background:rgba(255
 .sec-h small{font-size:15px;color:var(--ink-soft);letter-spacing:.06em}
 .sec-h::after{content:"";flex:1;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--sc,#6C5CE7) 40%,transparent) 0 10px,transparent 10px 18px)}
 /* ── 教科書版本標籤（同名遊戲一眼分辨） ── */
-.ver{position:absolute;z-index:2;right:16px;bottom:26px;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;
-  background:#fff;color:var(--v);font-size:24px;letter-spacing:.04em;line-height:1;border:4px solid var(--v);
-  box-shadow:0 4px 0 color-mix(in srgb,var(--v) 60%,#000);transform:rotate(-10deg)}
-.ver small{display:block;font-size:12px;margin-top:3px;letter-spacing:.1em}
+.no{gap:6px}
+.no span:nth-child(2){margin-left:auto}
+.no span.ver-p{background:var(--v);color:#fff;letter-spacing:.12em}
 h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999px;font-size:17px;vertical-align:4px;color:#fff;background:var(--v)}
 .lesson{margin:2px 0 8px;font-size:16px;color:color-mix(in srgb,var(--c) 85%,#000)}
 @media (max-width:560px){ .sec-h{font-size:24px} .sec-h .n{width:44px;height:44px;font-size:22px} }
@@ -311,8 +310,8 @@ function card(g, i){
   const v = g.ver && (VER[g.ver] || '#6C5CE7');
   return `
     <a class="card" href="${hrefOf(g)}"${g.lock?' data-lock="1"':''} style="--c:${SUBJECTS[g.subject]||'var(--moss)'};--i:${i}${v?';--v:'+v:''}">
-      <div class="no"><span>No. ${String(GAMES.indexOf(g)+1).padStart(3,'0')}</span><span>${g.grade?(CN[g.grade]||g.grade)+g.term+'・':''}${g.subject}</span></div>
-      <div class="art" aria-hidden="true">${ART[g.art]||''}${v?`<span class="ver">${g.ver}<small>版</small></span>`:''}</div>
+      <div class="no"><span>No. ${String(GAMES.indexOf(g)+1).padStart(3,'0')}</span><span>${g.grade?(CN[g.grade]||g.grade)+g.term+'・':''}${g.subject}</span>${v?`<span class="ver-p">${g.ver}</span>`:''}</div>
+      <div class="art" aria-hidden="true">${ART[g.art]||''}</div>
       <div class="body">
         <h2>${g.title}${v?`<span class="ver-t">${g.ver}版</span>`:''}</h2>
         ${v?`<p class="lesson">${g.unit}</p>`:`<p class="latin">${g.en}</p>`}
