@@ -179,6 +179,36 @@ table.lb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .step{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #C3B5EA;text-align:left;font-size:17px}
 .step .e{font-size:26px}
 .step.used{opacity:.35}
+/* 蠟筆塗色 */
+.pens{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pen{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 3px 0 #C3B5EA}
+.pen .tip{width:34px;height:16px;background:var(--c);border-radius:3px 12px 12px 3px;position:relative}
+.pen.on{border-color:var(--c);outline:3px solid var(--c);transform:translateY(-2px)}
+.bodypic svg{width:100%;max-width:520px;display:block;margin:0 auto}
+.bodypic .skin{fill:#FBE3CF;stroke:#B98B6E;stroke-width:2}
+.bodypic .cloth{fill:#C9D9F2;stroke:#8AA0C8;stroke-width:2}
+.bodypic .cloth2{fill:#DCE6F7;stroke:#8AA0C8;stroke-width:2}
+.bodypic .rg{fill:#fff;stroke:#7B5CD6;stroke-width:2.5;stroke-dasharray:6 4;cursor:pointer;transition:fill .2s}
+.bodypic .rg:hover{fill:#F3EEFF}
+.bodypic .rg.done{stroke:#3A3355;stroke-dasharray:none;cursor:default}
+.bodypic .ink{fill:#3A3355;pointer-events:none}.bodypic .ink-l{fill:none;stroke:#3A3355;stroke-width:2.5;pointer-events:none}
+.bodypic .lbl{font-family:var(--display);font-size:16px;fill:var(--soft)}
+/* 漫畫 */
+.comic{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel-c{border:3px solid #3A3355;border-radius:10px;background:#FFFBEA;padding:8px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
+.panel-c .say{background:#fff;border:2px solid #3A3355;border-radius:14px;padding:4px 10px;font-size:15px;line-height:1.4;text-align:center}
+.panel-c .em{font-size:54px;line-height:1}
+.cap{font-family:var(--display);font-size:18px;background:var(--panel2);border-radius:12px;padding:8px 12px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tri button{font-size:17px;padding:12px 6px}
+.tri .t-ok{background:#E2F6E9;color:#1C5E3A;box-shadow:0 3px 0 #8FD3AC}
+.tri .t-maybe{background:#FFF4C9;color:#6B5200;box-shadow:0 3px 0 #E2C46A}
+.tri .t-no{background:#FFE9E4;color:#8A2E20;box-shadow:0 3px 0 #F3A797}
+.tri button.bad{opacity:.45}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.types button{background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 #C3B5EA;border:2px solid var(--line)}
+.types button.bad{background:var(--coral);color:#fff}
+.bigic{display:block;font-size:52px;line-height:1.1;text-align:center;margin-bottom:6px}
 </style>
 </head><body style="margin:0">
 <a class="bz-back"  href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
@@ -224,7 +254,7 @@ const under=(x,y,sel)=>{const t=x<0?null:document.elementFromPoint(x,y);return t
 
 /* ---------- 紀錄 ---------- */
 const GAME='shield';
-const KEY='shield_v1',NW=4;
+const KEY='shield_v1',NW=5;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 let DB=load();
@@ -236,12 +266,12 @@ function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
 /* ====== Supabase（和其他遊戲同一個專案，資料存在 shield_scores 表） ====== */
 const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
 const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
-const WKEY=['w1','w2','w3','boss'];
+const WKEY=['w1','w2','w3','w4','boss'];
 const REMOTE=/*CLOUD_ON*/true;
 function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
 function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
 async function pullMine(){if(!REMOTE||!DB.current)return;try{
-  const rows=await sb('/rest/v1/shield_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,boss)&select=world,score,secs,stars')||[];
+  const rows=await sb('/rest/v1/shield_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,w4,boss)&select=world,score,secs,stars')||[];
   const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
     if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
 async function pushScore(i,secs){const p=player();const id=pid(DB.current);
@@ -256,10 +286,11 @@ function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="
 /* ---------- 世界 ---------- */
 const SHIELD='<path d="M32 4 L56 13 V30 C56 46 45 55 32 60 C19 55 8 46 8 30 V13Z" fill="#7B5CD6"/><path d="M32 11 L50 18 V30 C50 42 42 49 32 53Z" fill="#9F86EA"/><path d="M21 32 l8 8 l15 -16" stroke="#FFC83D" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
 const WORLDS=[
- {name:'隱私守護站',sub:'分出哪些是隱私，再在 LINE 對話裡保護自己、尊重別人',color:'#E6DDFB',ico:'<rect x="12" y="8" width="34" height="46" rx="4" fill="#7B5CD6"/><rect x="18" y="14" width="22" height="5" rx="2" fill="#fff"/><rect x="18" y="23" width="16" height="4" rx="2" fill="#C9B8F5"/><circle cx="44" cy="42" r="12" fill="#FFC83D"/><rect x="38" y="40" width="12" height="10" rx="2" fill="#5638A8"/><path d="M40 40v-3a4 4 0 0 1 8 0v3" stroke="#5638A8" stroke-width="2.5" fill="none"/>',run:w1},
- {name:'身體紅綠燈',sub:'認識身體紅綠燈、判斷界線，學會「叫、跑、說」保護自己',color:'#FFE6B3',ico:'<rect x="20" y="4" width="24" height="56" rx="9" fill="#3A3355"/><circle cx="32" cy="16" r="7" fill="#F0644F"/><circle cx="32" cy="32" r="7" fill="#FFC83D"/><circle cx="32" cy="48" r="7" fill="#2EAF6B"/>',run:w2},
- {name:'友善小隊',sub:'分出四種霸凌、判斷玩笑的界線，再幫新同學一起拒絕霸凌',color:'#FFE0EA',ico:'<path d="M32 54 C10 40 6 26 16 18 C24 12 30 18 32 22 C34 18 40 12 48 18 C58 26 54 40 32 54Z" fill="#F07A9A"/><circle cx="14" cy="50" r="7" fill="#FFC83D"/><circle cx="50" cy="50" r="7" fill="#4FB3EA"/>',run:w3},
- {name:'魔王關：越界怪',sub:'越界怪最愛偷看隱私、跨過界線！答對題目打倒牠',color:'#E3DAFA',ico:'<path d="M4 58 H60" stroke="#F0644F" stroke-width="3" stroke-dasharray="5 4"/><path d="M14 52 Q10 20 32 12 Q54 20 50 52 Z" fill="#5A3E9E"/><circle cx="25" cy="30" r="5" fill="#fff"/><circle cx="40" cy="30" r="5" fill="#fff"/><circle cx="26" cy="31" r="2" fill="#23202F"/><circle cx="39" cy="29" r="2" fill="#23202F"/><path d="M23 42 l4 -3 l4 3 l4 -3 l4 3" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M16 16 l-6 -8 M48 16 l6 -8" stroke="#5A3E9E" stroke-width="4" stroke-linecap="round"/>',run:w4,boss:true}
+ {name:'身體紅綠燈',sub:'拿起紅、黃、綠三支蠟筆，塗出正面和背面的身體界線',color:'#FFE6B3',ico:'<rect x="20" y="4" width="24" height="56" rx="9" fill="#3A3355"/><circle cx="32" cy="16" r="7" fill="#F0644F"/><circle cx="32" cy="32" r="7" fill="#FFC83D"/><circle cx="32" cy="48" r="7" fill="#2EAF6B"/>',run:w1},
+ {name:'可以不可以',sub:'看漫畫判斷親近方式，練習有禮貌的拒絕，學會叫、跑、說',color:'#E6DDFB',ico:'<rect x="6" y="10" width="24" height="22" rx="4" fill="#fff" stroke="#7B5CD6" stroke-width="3"/><rect x="34" y="10" width="24" height="22" rx="4" fill="#fff" stroke="#7B5CD6" stroke-width="3"/><path d="M12 44 l8 8 l14 -16" stroke="#2EAF6B" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 40 l12 12 M54 40 l-12 12" stroke="#F0644F" stroke-width="5" stroke-linecap="round"/>',run:w2},
+ {name:'不好笑的笑話',sub:'看圖判斷這種玩笑能不能開，再面對「我只是開玩笑」',color:'#FFE0EA',ico:'<circle cx="32" cy="32" r="24" fill="#FFC83D"/><circle cx="24" cy="26" r="3.5" fill="#3A3355"/><circle cx="40" cy="26" r="3.5" fill="#3A3355"/><path d="M22 44 q10 -8 20 0" stroke="#3A3355" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M48 10 l8 -6" stroke="#F0644F" stroke-width="4" stroke-linecap="round"/>',run:w3},
+ {name:'反霸凌',sub:'分出四種霸凌、選出正確處理方式，再幫被排擠的新同學',color:'#D9ECFF',ico:'<path d="M32 54 C10 40 6 26 16 18 C24 12 30 18 32 22 C34 18 40 12 48 18 C58 26 54 40 32 54Z" fill="#F07A9A"/><circle cx="14" cy="50" r="7" fill="#FFC83D"/><circle cx="50" cy="50" r="7" fill="#4FB3EA"/>',run:w4},
+ {name:'守護你我他：越界怪',sub:'綜合所有內容的混合題型，守護隱私、打倒越界怪！',color:'#E3DAFA',ico:'<path d="M4 58 H60" stroke="#F0644F" stroke-width="3" stroke-dasharray="5 4"/><path d="M14 52 Q10 20 32 12 Q54 20 50 52 Z" fill="#5A3E9E"/><circle cx="25" cy="30" r="5" fill="#fff"/><circle cx="40" cy="30" r="5" fill="#fff"/><circle cx="26" cy="31" r="2" fill="#23202F"/><circle cx="39" cy="29" r="2" fill="#23202F"/><path d="M23 42 l4 -3 l4 3 l4 -3 l4 3" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M16 16 l-6 -8 M48 16 l6 -8" stroke="#5A3E9E" stroke-width="4" stroke-linecap="round"/>',run:w5,boss:true}
 ];
 
 /* ---------- 首頁 ---------- */
@@ -276,7 +307,7 @@ function home(){
   const names=Object.keys(DB.players);
   app.append(el('div',{class:'panel hero'},
     el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期・三上社會：保護自己，也尊重別人'),
-      el('p',{},'隱私、身體界線、拒絕霸凌：三個世界加一個魔王關，有分類、LINE 對話、紅綠燈快答、排順序。每關會計時，分數一樣時比誰的時間短。'),
+      el('p',{},'五關挑戰：蠟筆塗出身體紅綠燈、漫畫判斷可以不可以、不好笑的笑話、反霸凌，最後守護你我他！每關會計時，分數一樣時比誰的時間短。'),
       el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(home)}},'就是我')),
       names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
     el('div',{html:HERO_ART})));
@@ -285,7 +316,7 @@ function home(){
     const unlocked=i===0||(pl&&pl.stars[i-1]>=1);
     const b=el('button',{class:'world'+(w.boss?' boss':'')+(unlocked?'':' locked'),onclick:()=>{if(!pl)return shakeInput(input);if(unlocked)play(i)}},
       el('div',{class:'ico',style:'background:'+w.color,html:'<svg width="56" height="56" viewBox="0 0 64 64">'+w.ico+'</svg>'}),
-      el('div',{},el('h3',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),el('div',{class:'sub'},w.sub),
+      el('div',{},el('h3',{},('第 '+(i+1)+' 關　')+w.name),el('div',{class:'sub'},w.sub),
         el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(unlocked?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 上一關拿到 1 顆星就打開</span>')})));
     if(!unlocked)b.setAttribute('aria-disabled','true');
     grid.append(b)});
@@ -297,7 +328,7 @@ function home(){
 async function board(tab=0){
   if(typeof tab!=='number')tab=0;
   app.innerHTML='';app.append(header());
-  const tabs=['總分',...WORLDS.map(w=>w.boss?'魔王關':w.name)];
+  const tabs=['總分',...WORLDS.map((w,i)=>'第 '+(i+1)+' 關')];
   let rows=[],failed=false;
   if(REMOTE){app.append(el('div',{class:'panel'},'正在讀取排行榜…'));try{rows=await cloudBoard(tab===0?'total':WKEY[tab-1])}catch(e){failed=true}if(window.bzStats)await bzStats(GAME);app.innerHTML='';app.append(header())}
   else rows=Object.entries(DB.players).map(([n,p])=>{const tm=p.time||[];const b=p.best;return tab===0?{n,v:b.reduce((a,c)=>a+c,0),t:tm.reduce((a,c,i)=>a+(b[i]>0?(c||0):0),0)}:{n,v:b[tab-1]||0,t:tm[tab-1]}}).filter(r=>r.v>0).sort(cmpRow);
@@ -322,7 +353,7 @@ function card(){
   app.append(el('div',{class:'panel'},el('div',{class:'card'},
     el('h2',{style:'font-size:24px'},'魔法防護罩大冒險 成績卡'),
     el('div',{},'名字：'+DB.current+'　　日期：'+ds),
-    WORLDS.map((w,i)=>el('div',{html:(w.boss?'魔王關':'世界 '+(i+1)+' '+w.name)+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])})),
+    WORLDS.map((w,i)=>el('div',{html:('第 '+(i+1)+' 關 '+w.name)+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])})),
     el('div',{style:'font-family:var(--display);font-size:22px'},'總分 '+total+'　星星 '+p.stars.reduce((a,b)=>a+b,0)+' / '+(NW*3)))));
   app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖')));
 }
@@ -335,7 +366,7 @@ function play(i){
   const bar=el('i');const stage=el('div',{class:'stage'});const t0=Date.now();
   const token={};CUR=token;
   const timer=setInterval(()=>{if(CUR!==token){clearInterval(timer);return}tm.textContent='⏱ '+fmt((Date.now()-t0)/1000||0.4)},500);
-  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 地圖'),el('h2',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
+  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 地圖'),el('h2',{},'第 '+(i+1)+' 關　'+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
   const ctx={stage,score:0,max:0,step:0,N:1,alive:()=>CUR===token,
     add(n){this.score+=n;sc.textContent=this.score+' 分'},
     tick(got,pts){this.max+=pts;this.add(got);bar.style.width=(++this.step/this.N*100)+'%'}};
@@ -362,7 +393,7 @@ function finish(i,score,max,secs){
   sfx(st>0);
 }
 function waitBtn(parent,label){return new Promise(r=>{const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();r()};parent.append(b);b.focus({preventScroll:true})})}
-function intro(ctx,tag,text){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},text));return waitBtn(S,'開始 →')}
+function intro(ctx,tag,text){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:text}));return waitBtn(S,'開始 →')}
 
 /* ====== 玩法 1：拖曳分類（可限時） ======
    zones:[{k,label,bg}]  items:[{n,z,why}]  答錯：卡片回到原處，說明為什麼 */
@@ -404,7 +435,7 @@ function oxGame(ctx,{tag,ask,items,secs=15,pts=10}){
       await new Promise(next=>{
         S.innerHTML='';const bar=el('i');
         S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'第 '+(i+1)+' / '+items.length+' 題')),
-          el('div',{class:'tbar'},bar),el('div',{class:'q'},ask),el('div',{class:'scene'},it.s));
+          el('div',{class:'tbar'},bar),el('div',{class:'q'},ask),el('div',{class:'scene'},it.ic?el('span',{class:'bigic'},it.ic):null,it.s));
         const fb=el('div',{class:'fb',hidden:''});let done=false;const t0=Date.now();
         const o=el('button',{class:'o','aria-label':'可以／有'},'○'),x=el('button',{class:'x','aria-label':'不可以／沒有'},'×');
         if(AUTOTEST)(it.ok?o:x).dataset.ans='1';
@@ -484,129 +515,184 @@ function orderGame(ctx,{tag,title,steps,traps=[],pts=10,okMsg}){
   });
 }
 
-/* ======================= 題目資料（依 115 三上社會 第四單元〈保護和尊重隱私〉〈和同學和諧相處〉＋〈身體界線〉課程） ======================= */
-const EMO={日記:'📔',家裡住址:'🏠',電話號碼:'📞',出生日期:'🎂',聯絡簿內容:'📒',朋友說的祕密:'🤫',帳號密碼:'🔑',換衣服的時候:'👕',
-  座號:'🔢',班級公約:'📋',學校的名字:'🏫',全班的課表:'🗓️',
-  嘲笑同學長得瘦小:'😝',一直叫他討厭的綽號:'🏷️',叫大家都不要跟他玩:'🙅',分組時故意不讓他加入:'🧩',打同學:'💥',故意絆倒或推同學:'🦶',在網路上散布謠言:'🗣️',在群組傳醜照笑他:'📸',故意弄壞他的東西:'💔',把他當成透明人:'👻',
-  胸部:'🧍',屁股:'🧍',兩腿之間:'🧍',頭:'🙂',背部:'🧍',臉頰:'😊',頭髮:'💇',握手:'🤝',擊掌:'🙌'};
+/* ====== 玩法 4：蠟筆塗色（選一支蠟筆，點身體部位塗上顏色） ====== */
+function colorGame(ctx,{tag,title,svg,regions,pts=10,okMsg}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';
+    const COL={red:'#F0644F',yellow:'#F6C343',green:'#3DBE6E'},NAME={red:'紅燈',yellow:'黃燈',green:'綠燈'};
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},title),el('div',{class:'small'},'先點一支蠟筆，再點人物身上「有虛線」的地方塗顏色。正面、背面都要塗喔！'));
+    const pens=el('div',{class:'pens'});let pen=null;
+    ['red','yellow','green'].forEach(c=>{const b=el('button',{class:'pen','data-c':c,style:'--c:'+COL[c]},el('span',{class:'tip'}),NAME[c]);
+      b.onclick=()=>{pen=c;pens.querySelectorAll('.pen').forEach(x=>x.classList.toggle('on',x===b))};pens.append(b)});
+    const pic=el('div',{class:'bodypic',html:svg});const fb=el('div',{class:'fb',hidden:''});
+    S.append(pens,pic,fb);
+    const keys=Object.keys(regions);let left=keys.length,done=false;const W={};
+    keys.forEach(k=>{const r=regions[k];pic.querySelectorAll('[data-r="'+k+'"]').forEach(p=>{p.classList.add('rg');if(AUTOTEST)p.dataset.ans=r.z;
+      p.addEventListener('click',()=>{if(done||p.classList.contains('done'))return;
+        if(!pen){fb.hidden=false;fb.className='fb bad';fb.innerHTML='🖍️ 先在上面選一支蠟筆！';return}
+        if(pen===r.z){sfx(true);pic.querySelectorAll('[data-r="'+k+'"]').forEach(x=>{x.classList.add('done');x.style.fill=COL[r.z]});
+          ctx.tick(ptsFor(pts,W[k]||0),pts);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+r.n+'是'+NAME[r.z]+'！'+r.exp;
+          if(--left===0){done=true;fb.innerHTML+='<br>🎉 '+okMsg;waitBtn(S,'下一步 →').then(res)}}
+        else{W[k]=(W[k]||0)+1;sfx(false);shake(pic);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+r.n+'不是'+NAME[pen]+'喔！💡 '+r.hint}})})});
+  });
+}
 
-const PRIV=[
- {n:'日記',z:'yes',why:'日記寫的是自己的心事，不希望被隨便看到，是隱私喔！'},
- {n:'家裡住址',z:'yes',why:'住址是和自己有關的資訊，不能隨便讓陌生人知道。'},
- {n:'電話號碼',z:'yes',why:'電話號碼是和自己有關的資訊，屬於隱私。'},
- {n:'出生日期',z:'yes',why:'出生日期是個人資料，屬於隱私。'},
- {n:'聯絡簿內容',z:'yes',why:'聯絡簿是私人物品，未經允許不能翻看。'},
- {n:'朋友說的祕密',z:'yes',why:'朋友的祕密是他的隱私，要幫他保守，做值得信任的人。'},
- {n:'帳號密碼',z:'yes',why:'密碼、帳號要保護好，不隨意告訴別人。'},
- {n:'換衣服的時候',z:'yes',why:'換衣服、上廁所時不被看見，是我們的權利，也是隱私。'},
- {n:'座號',z:'no',why:'座號是全班都知道的公開資訊，不算隱私。'},
- {n:'班級公約',z:'no',why:'班級公約是全班一起討論、大家都要知道的，不是隱私。'},
- {n:'學校的名字',z:'no',why:'學校的名字寫在校門口，大家都看得到，不是個人隱私。'},
- {n:'全班的課表',z:'no',why:'課表是全班共用的，不是隱私。'}];
+/* ====== 玩法 5：四格漫畫判斷（可以／看情況／不可以） ====== */
+function comicGame(ctx,{tag,ask,items,pts=10}){
+  return new Promise(async res=>{
+    const S=ctx.stage;const LB={ok:'⭕ 可以',maybe:'❓ 看情況',no:'❌ 不可以'};
+    for(const [i,it] of shuffle(items).entries()){if(!ctx.alive())return;
+      await new Promise(next=>{S.innerHTML='';
+        S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'第 '+(i+1)+' / '+items.length+' 格')));
+        S.append(el('div',{class:'comic'},it.panels.map(p=>el('div',{class:'panel-c'},el('div',{class:'say'},p.t),el('div',{class:'em'},p.em)))),el('div',{class:'cap'},it.cap),el('div',{class:'q'},ask));
+        const row=el('div',{class:'tri'});const fb=el('div',{class:'fb',hidden:''});let wrong=0,done=false;
+        ['ok','maybe','no'].forEach(k=>{const b=el('button',{class:'t-'+k},LB[k]);if(AUTOTEST&&k===it.ans)b.dataset.ans='1';
+          b.onclick=()=>{if(done||b.disabled)return;
+            if(k===it.ans){done=true;sfx(true);b.classList.add('ok-b');ctx.tick(ptsFor(pts,wrong),pts);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+it.exp;row.querySelectorAll('button').forEach(x=>x.disabled=true);b.disabled=false;
+              waitBtn(S,i<items.length-1?'下一格 →':'完成 →').then(next)}
+            else{wrong++;sfx(false);b.disabled=true;b.classList.add('bad');shake(b);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 '+it.hint+' 再想一想！'}};
+          row.append(b)});
+        S.append(row,fb)});}
+    res();
+  });
+}
 
-const CHAT_DIARY={title:'小美想看你的日記……',lines:[
- {who:'小美',av:'👧',t:'欸～你的日記放在桌上耶！我可以翻來看看嗎？'},
- {ask:[{t:'這是我的隱私，我不想給別人看，謝謝你。',ok:1,exp:'你有權決定隱私的範圍，可以有禮貌的拒絕。'},
-       {t:'好啦……（心裡其實很不舒服）',why:'不舒服的感覺不用忍耐，讓別人隨意觀看並沒有保護到自己的隱私。'},
-       {t:'可以啊，那我也要偷看你的聯絡簿！',why:'偷看別人的聯絡簿也是侵犯隱私，會讓對方不舒服。'}]},
- {who:'小美',av:'👧',t:'好吧，對不起～那我跟你說一個祕密：其實我很怕黑，你不要告訴別人喔。'},
- {sys:'第二天下課'},
- {who:'阿傑',av:'👦',t:'喂，小美昨天偷偷跟你說了什麼？快告訴我！'},
- {ask:[{t:'那是小美的祕密，我要幫她保守。',ok:1,exp:'保守朋友的祕密，做一個值得信任的人。'},
-       {t:'她說她很怕黑，哈哈！',why:'隨便說出朋友的祕密，朋友會受傷，以後也不敢再相信你。'},
-       {t:'你請我吃糖果，我就告訴你。',why:'朋友的祕密不能拿來交換東西喔。'}]},
- {who:'小美',av:'👧',t:'謝謝你！你是我最信任的好朋友 💛'}]};
+/* ====== 玩法 6：反霸凌兩步驟（先分類，再選處理方式） ====== */
+function bullyGame(ctx,{tag,items,pts=10}){
+  return new Promise(async res=>{
+    const S=ctx.stage;const TY={talk:'🗯️ 言語霸凌',rel:'🚫 關係霸凌',body:'👊 肢體霸凌',net:'📱 網路霸凌'};
+    for(const [i,it] of items.entries()){if(!ctx.alive())return;
+      S.innerHTML='';
+      S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'情境 '+(i+1)+' / '+items.length)),el('div',{class:'scene'},it.ic+' '+it.s));
+      const area=el('div',{class:'qbox'});S.append(area);
+      // 第 1 步：分類
+      await new Promise(next=>{const fb=el('div',{class:'fb',hidden:''});const g=el('div',{class:'types'});let wrong=0,done=false;
+        area.append(el('div',{class:'q'},'① 這是哪一種霸凌？'),g,fb);
+        Object.entries(TY).forEach(([k,l])=>{const b=el('button',{},l);if(AUTOTEST&&k===it.z)b.dataset.ans='1';
+          b.onclick=()=>{if(done||b.disabled)return;
+            if(k===it.z){done=true;sfx(true);b.classList.add('ok-b');ctx.tick(ptsFor(pts,wrong),pts);g.querySelectorAll('button').forEach(x=>x.disabled=true);b.disabled=false;fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+it.why;setTimeout(next,AUTOTEST?10:700)}
+            else{wrong++;sfx(false);b.disabled=true;b.classList.add('bad');fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 '+it.hint+' 再想一想！'}};
+          g.append(b)})});
+      if(!ctx.alive())return;
+      // 第 2 步：處理方式
+      await new Promise(next=>{const fb=el('div',{class:'fb',hidden:''});const g=el('div',{class:'opts'});let wrong=0,done=false;
+        area.append(el('div',{class:'q'},'② 你看到了，最好的做法是？'),g,fb);
+        shuffle(it.acts).forEach(a=>{const b=el('button',{},a.t);if(AUTOTEST&&a.ok)b.dataset.ans='1';
+          b.onclick=()=>{if(done||b.disabled)return;
+            if(a.ok){done=true;sfx(true);b.classList.add('ok');ctx.tick(ptsFor(pts,wrong),pts);g.querySelectorAll('button').forEach(x=>x.disabled=true);b.disabled=false;fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+(a.exp||'面對霸凌：勇敢說不、告訴師長、學生申訴信箱。');
+              waitBtn(area,i<items.length-1?'下一個情境 →':'完成 →').then(next)}
+            else{wrong++;sfx(false);b.disabled=true;b.classList.add('bad');fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+a.why+' 再想一想！'}};
+          g.append(b)})});
+    }
+    res();
+  });
+}
 
-const CHAT_FORM={title:'填問卷送禮物？',lines:[
- {sys:'耶誕節，你經過蛋糕店'},
- {who:'店員',av:'🧑‍🍳',t:'耶誕快樂！填問卷就送你小禮物喔～'},
- {who:'店員',av:'🧑‍🍳',t:'請寫下你的名字、出生日期、家裡住址，還有爸媽的電話。'},
- {ask:[{t:'詳細的個人資料我不填，謝謝。',ok:1,exp:'出生日期、住址、電話都是個人隱私，不隨便告訴陌生人。'},
-       {t:'好！我全部寫給你。',why:'把出生日期、住址、電話寫給陌生人，就是把隱私送出去了。'},
-       {t:'那我寫朋友的資料好了。',why:'朋友的資料也是他的隱私，不能拿去給別人。'}]},
- {sys:'回家後，你在玩手機遊戲，突然跳出一個視窗'},
- {who:'遊戲視窗',av:'🎮',t:'恭喜中獎！輸入你的姓名、電話和密碼，就送你 1000 顆寶石！'},
- {ask:[{t:'不輸入，先關掉，去問爸爸媽媽。',ok:1,exp:'在網站輸入姓名、電話，和填蛋糕店問卷一樣，都是把個資給陌生人。'},
-       {t:'輸入！寶石耶！',why:'在網站輸入個人資料，就像把個資交給不認識的人。'},
-       {t:'只輸入密碼應該沒關係吧？',why:'密碼更要保護好，不可以告訴任何人。'}]},
- {who:'媽媽',av:'👩',t:'你做得很好！個人資料要保護好，不隨便交給陌生人。'}]};
+/* ======================= 題目資料（依老師 E 欄五關構想、4 份「魔法防護罩」簡報、115 三上社會第四單元） ======================= */
+const EMO={};
+const BODY_SVG=`<svg viewBox="0 0 360 306" role="img" aria-label="正面和背面的人物">
+<g class="fig"><text x="90" y="300" text-anchor="middle" class="lbl">正面</text>
+<path class="skin" d="M76 72h28v10H76z"/>
+<path class="skin" d="M46 92 L28 180 l12 3 L58 100Z M134 92 L152 180 l-12 3 L122 100Z"/>
+<path class="skin" d="M66 218h20v62H66z M94 218h20v62H94z"/>
+<path class="cloth" d="M58 150h64v30H58z"/>
+<path data-r="fhair" d="M56 42 Q56 6 90 6 Q124 6 124 42 Q110 22 90 22 Q70 22 56 42Z"/>
+<path data-r="fface" d="M62 48 Q62 30 90 30 Q118 30 118 48 Q118 76 90 76 Q62 76 62 48Z"/>
+<path data-r="fsh" d="M44 84 Q46 80 66 80 L66 104 L44 104Z"/><path data-r="fsh" d="M136 84 Q134 80 114 80 L114 104 L136 104Z"/>
+<path data-r="fchest" d="M66 80h48v40H66z"/>
+<path class="cloth2" d="M66 120h48v30H66z"/>
+<path data-r="fcrotch" d="M60 180h60v38H60z"/>
+<circle data-r="fhand" cx="32" cy="190" r="11"/><circle data-r="fhand" cx="148" cy="190" r="11"/>
+<circle cx="80" cy="50" r="3" class="ink"/><circle cx="100" cy="50" r="3" class="ink"/><path d="M82 62 q8 6 16 0" class="ink-l"/></g>
+<g class="fig" transform="translate(180 0)"><text x="90" y="300" text-anchor="middle" class="lbl">背面</text>
+<path class="skin" d="M76 72h28v10H76z"/>
+<path class="skin" d="M46 92 L28 180 l12 3 L58 100Z M134 92 L152 180 l-12 3 L122 100Z"/>
+<path class="skin" d="M66 218h20v62H66z M94 218h20v62H94z"/>
+<path data-r="bhair" d="M58 44 Q56 8 90 8 Q124 8 122 44 Q122 76 90 76 Q58 76 58 44Z"/>
+<path data-r="bback" d="M44 84 Q46 80 66 80 L114 80 Q134 80 136 84 L136 104 L122 104 L122 150 L58 150 L58 104 L44 104Z"/>
+<path class="cloth" d="M58 150h64v30H58z"/>
+<path data-r="bbutt" d="M60 180h60v38H60z"/>
+<circle data-r="bhand" cx="32" cy="190" r="11"/><circle data-r="bhand" cx="148" cy="190" r="11"/></g></svg>`;
+const BODY_R={
+ fhair:{n:'頭髮',z:'yellow',exp:'碰頭髮要先問過我，我同意才可以。',hint:'頭、頭髮要「先問我」。'},
+ fface:{n:'臉頰',z:'yellow',exp:'像阿姨想親臉頰，也要先問過我。',hint:'親臉頰前要先問過你，是哪一種燈？'},
+ fsh:{n:'肩膀',z:'yellow',exp:'拍肩膀要先問過我。',hint:'肩膀是要「先問我」的地方。'},
+ fchest:{n:'胸部',z:'red',exp:'泳衣遮住的私密部位，絕對不可以隨意碰觸、觀看或拍攝。',hint:'這是泳衣會遮住的地方。'},
+ fcrotch:{n:'兩腿之間',z:'red',exp:'泳衣遮住的私密部位，要特別保護。',hint:'這是泳衣會遮住的地方。'},
+ fhand:{n:'手',z:'green',exp:'握手、擊掌是一般打招呼會碰到的地方，但不舒服也可以說「不要」。',hint:'打招呼時握手、擊掌會碰到哪裡？'},
+ bhair:{n:'頭（背面）',z:'yellow',exp:'摸頭要先問過我。',hint:'頭、頭髮要「先問我」。'},
+ bback:{n:'背部',z:'yellow',exp:'背部要先問過我，我同意才可以碰。',hint:'背部是要「先問我」的地方。'},
+ bbutt:{n:'屁股',z:'red',exp:'泳衣遮住的私密部位，不可以隨意碰觸或觀看。',hint:'這是泳衣會遮住的地方。'},
+ bhand:{n:'手（背面）',z:'green',exp:'握手、擊掌是一般打招呼常碰到的地方。',hint:'打招呼時握手、擊掌會碰到哪裡？'}};
 
-const CHAT_ROOM={title:'尊重家人的隱私',lines:[
- {sys:'你想跟哥哥借色筆，哥哥的房門關著'},
- {ask:[{t:'（叩叩叩）哥哥，我可以進去嗎？',ok:1,exp:'進別人的房間前先敲門，是尊重他人隱私的好習慣。'},
-       {t:'直接打開門衝進去。',why:'房間是私密空間，要先敲門，得到同意再進去。'},
-       {t:'趁哥哥不在，翻他的書包找。',why:'未經允許，不可以翻看別人的物品。'}]},
- {who:'哥哥',av:'🧑',t:'請進！謝謝你有先敲門～色筆在桌上，自己拿喔。'},
- {sys:'哥哥去洗澡了，他放在桌上的手機跳出一則訊息'},
- {ask:[{t:'不偷看，等哥哥出來再告訴他。',ok:1,exp:'別人的訊息和聊天內容也是隱私，不偷看。'},
-       {t:'偷看一下是誰傳的。',why:'就算是家人，訊息也是他的隱私，未經同意不偷看。'},
-       {t:'拍下來傳給同學看。',why:'未經同意拍攝、轉傳別人的訊息，會傷害別人，也可能違法。'}]},
- {who:'哥哥',av:'🧑',t:'你真的很尊重人，謝啦！'}]};
+const COMIC=[
+ {panels:[{em:'👵',t:'好久不見！親一個～'},{em:'😳',t:'（突然被親臉頰）'}],cap:'過年時，好久不見的阿姨一見面就突然要親你的臉頰。',ans:'maybe',exp:'看情況！要看你願不願意。不想被親，可以說：「阿姨好，我們擊掌就好！」',hint:'就算是親戚，你也可以自己決定喔。'},
+ {panels:[{em:'🧒',t:'嘿～抓到你了！'},{em:'😣',t:'（被從後面突然用力抱住）'}],cap:'同學從後面突然用力抱住你。',ans:'no',exp:'不可以！突然的動作會讓人嚇一跳或不舒服，應該先開口問。',hint:'他有先問過你嗎？'},
+ {panels:[{em:'🏃',t:'（一起玩鬼抓人）'},{em:'🙂',t:'（肩膀被不小心碰到）'}],cap:'玩遊戲時，好朋友不小心碰到你的肩膀。',ans:'ok',exp:'可以。不小心的沒關係，但如果不舒服，還是可以告訴對方你的感受。',hint:'這是故意的嗎？'},
+ {panels:[{em:'👧',t:'我可以牽你的手嗎？'},{em:'😊',t:'好啊！'}],cap:'好朋友先問你可不可以牽手，你也願意。',ans:'ok',exp:'可以！先問過、你也同意，這就是尊重。',hint:'他有先問你，而且你也說好。'},
+ {panels:[{em:'🧔',t:'長這麼高了！讓叔叔抱一個！'},{em:'😟',t:'（心裡有點不舒服）'}],cap:'不太熟的叔叔想抱你，你覺得有點不舒服。',ans:'maybe',exp:'看情況。你有權利決定，可以說：「叔叔新年好，我們擊掌就好！」',hint:'關係親近，不代表界線會消失。'},
+ {panels:[{em:'🙅',t:'我今天不想被拍肩膀，請不要。'},{em:'😜',t:'（還是一直拍）'}],cap:'你已經說了不要，同學還是一直拍你的肩膀。',ans:'no',exp:'不可以！昨天可以，不代表今天也可以，對方說不要就要停。',hint:'你已經說「不要」了。'},
+ {panels:[{em:'👤',t:'（想碰你泳衣遮住的地方）'},{em:'😨',t:'不要！'}],cap:'有人想碰你泳衣遮住的地方。',ans:'no',exp:'絕對不可以！這是紅燈區，要大聲說「不要」，離開並告訴信任的大人。',hint:'泳衣遮住的地方是什麼燈？'},
+ {panels:[{em:'👩',t:'寶貝，抱抱！'},{em:'🥰',t:'（覺得很溫暖）'}],cap:'媽媽抱你，你覺得很溫暖、很舒服。',ans:'ok',exp:'可以！你覺得舒服、也願意，就沒問題。但如果哪天不想，也可以說。',hint:'你覺得舒服嗎？'}];
 
-const LIGHT=[
- {n:'胸部',z:'red',why:'胸部是泳衣遮住的私密部位，是紅燈區：不可以隨意碰觸、觀看或拍攝。'},
- {n:'屁股',z:'red',why:'屁股是泳衣遮住的私密部位，是紅燈區。'},
- {n:'兩腿之間',z:'red',why:'兩腿之間是泳衣遮住的私密部位，是紅燈區。'},
- {n:'頭',z:'yellow',why:'摸頭要先問過我，我同意才可以，是黃燈區。'},
- {n:'背部',z:'yellow',why:'背部要先問過我，是黃燈區。'},
- {n:'臉頰',z:'yellow',why:'臉頰要先問過我，像阿姨想親臉頰，也要尊重我的感受，是黃燈區。'},
- {n:'頭髮',z:'yellow',why:'碰頭髮要先問過我，是黃燈區。'},
- {n:'握手',z:'green',why:'握手是一般打招呼常碰到的地方，是綠燈區，但我不舒服也可以說不要。'},
- {n:'擊掌',z:'green',why:'擊掌是一般打招呼常碰到的，是綠燈區。'}];
-
-const BOUND=[
- {s:'好久不見的阿姨想抱你，你說：「我跟你擊掌就好！」',ok:true,exp:'你的身體你決定，可以用自己舒服的方式打招呼。',why:'這樣做是對的！就算是親戚，你也可以選擇自己舒服的方式。'},
- {s:'同學說「不要再推我了」，小明還繼續推，說：「我只是開玩笑！」',ok:false,exp:'對方說不要，就應該立刻停止。',why:'對方已經說「不要」，就要立刻停下來，不能用「開玩笑」當理由。'},
- {s:'想拍拍同學的肩膀前，先問：「我可以拍你的肩膀嗎？」',ok:true,exp:'碰觸別人之前先問，就是尊重身體界線。',why:'先詢問、尊重對方的感受，就是在尊重身體界線喔！'},
- {s:'昨天好朋友讓我抱，所以今天不用問，也可以直接抱他。',ok:false,exp:'昨天可以，不代表今天也可以。',why:'昨天可以，不代表今天也可以，每次都要尊重對方現在的決定。'},
- {s:'有人想碰你泳衣遮住的地方，你大聲說：「不要！」',ok:true,exp:'泳衣遮住的地方是要特別保護的私密部位，不可以隨意碰觸、觀看或拍攝。',why:'大聲說「不要」是對的！泳衣遮住的地方不能讓別人隨意碰。'},
- {s:'因為是家人，所以不管我舒不舒服，都一定要讓他抱。',ok:false,exp:'關係親近，不代表界線會消失。',why:'就算是家人，你不舒服也可以說，關係親近不代表界線會消失。'},
- {s:'一開始答應和同學一起拍照，後來不想了，說：「我現在不想拍了。」',ok:true,exp:'一開始答應了，後來不舒服，也可以說「不要了」。',why:'你可以隨時改變決定，這樣做是對的。'},
- {s:'同學在換衣服，小華從門縫偷看。',ok:false,exp:'換衣服時不被看見是每個人的權利。',why:'偷看別人換衣服侵犯了身體隱私，是不對的。'},
- {s:'有人說「這是我們的祕密，不可以告訴別人」，你覺得不舒服，還是告訴了媽媽。',ok:true,exp:'讓你害怕、不舒服的祕密，不用替對方保守！',why:'讓你不舒服的祕密不用保守，告訴信任的大人是對的。'},
- {s:'拿同學的身材開玩笑，大家都笑了，所以沒關係。',ok:false,exp:'好玩應該是大家都覺得好玩，被笑的人不舒服就不是玩笑。',why:'拿別人的身材開玩笑會讓人難過，這不是玩笑。'}];
+const CHAT_AUNT={title:'過年遇到熱情的阿姨',lines:[
+ {sys:'過年回阿嬤家'},
+ {who:'阿姨',av:'👵',t:'哎呀～好久不見！來，阿姨親一個、抱一個！'},
+ {ask:[{t:'阿姨好！我今天不想抱抱，我們擊掌好嗎？',ok:1,exp:'勇敢拒絕並換個方式，你的身體你做主！'},
+       {t:'（忍耐，讓阿姨親）',why:'默默忍耐，隱形泡泡會破掉喔！你有權利有禮貌的拒絕。'},
+       {t:'走開啦！',why:'拒絕也可以很有禮貌，試試換一種打招呼的方式。'}]},
+ {who:'阿姨',av:'👵',t:'好啊！擊掌～哇，你長大了呢！'},
+ {sys:'晚上，表哥拿走你的平板'},
+ {who:'表哥',av:'🧑',t:'我們是好兄弟，平板借我看一下你的相簿嘛！'},
+ {ask:[{t:'相簿是我的隱私，你可以玩遊戲，但不要看相簿。',ok:1,exp:'就算是親戚好朋友，也要尊重彼此的隱私。'},
+       {t:'好啦，隨便你看。',why:'不想給別人看的照片是你的隱私，可以拒絕。'},
+       {t:'那我也要偷看你的手機！',why:'偷看別人的手機也是侵犯隱私。'}]},
+ {who:'表哥',av:'🧑',t:'好，我只玩遊戲～對不起喔！'}]};
 
 const SAFE_STEPS=[
- {t:'叫：大聲說「不要！」',em:'📣',hint:'第一步要先讓對方和旁邊的人知道你不喜歡。',exp:'讓周圍的人知道。'},
- {t:'跑：離開，到安全的地方',em:'🏃',hint:'說完不要之後，要讓自己遠離危險。',exp:'離開現場最重要。'},
+ {t:'叫：大聲說「不要！」',em:'📣',hint:'第一步要先讓對方和旁邊的人知道你不喜歡。',exp:'讓周圍的人注意到。'},
+ {t:'跑：離開，到人多安全的地方',em:'🏃',hint:'說完不要之後，要讓自己遠離危險。',exp:'離開現場最重要。'},
  {t:'說：告訴信任的大人',em:'🗣️',hint:'最後要讓爸媽、老師等大人知道，他們會幫你。',exp:'爸媽、老師都會幫你，也可以打 113。'}];
 const SAFE_TRAPS=[
  {t:'忍耐，當作沒發生',em:'🤐',why:'不舒服不用忍耐！這不是你的錯，要勇敢說出來。'},
  {t:'答應對方保守祕密',em:'🤫',why:'讓你不舒服的祕密，不用替對方保守。'}];
 
-const CHAT_NET={title:'網路上的「好朋友」',lines:[
- {sys:'你在玩線上遊戲，認識了一個網友'},
- {who:'網友阿凱',av:'🎮',t:'嗨！我們一起玩好多天了～我送你 500 點遊戲點數好不好？'},
- {who:'網友阿凱',av:'🎮',t:'你只要拍一張你自己的照片，再告訴我你讀哪間學校就好！'},
- {ask:[{t:'不行，我不會把照片和個人資料給網友。',ok:1,exp:'用好處讓你答應，叫做「利誘」，遇到要特別小心！'},
-       {t:'好啊！點數耶～',why:'用好處讓你答應，是常見的「利誘」手法；照片和學校都是個人資料。'},
-       {t:'照片可以，學校不說就好。',why:'照片也是隱私，不能傳給不認識的人。'}]},
- {who:'網友阿凱',av:'🎮',t:'你不傳的話，我就跟大家說你很遜！還有，這是我們的祕密，不可以告訴爸媽喔！'},
- {ask:[{t:'這讓我不舒服，我要告訴爸媽或老師。',ok:1,exp:'威脅、要求保密都是危險的訊號，勇敢說出來不是你的錯！'},
-       {t:'好怕……我還是不要說好了。',why:'讓你害怕的祕密不用替對方保守，勇敢說出來才能保護自己。'},
-       {t:'那我還是傳給你好了……',why:'被威脅時更不能照做，要找信任的大人幫忙。'}]},
- {who:'媽媽',av:'👩',t:'謝謝你告訴我，你好勇敢！我們一起封鎖他。需要幫忙時，也可以打 113 保護專線。'}]};
-
-const BULLY=[
- {n:'嘲笑同學長得瘦小',z:'talk',why:'用嘴巴說話傷人，是言語霸凌。'},
- {n:'一直叫他討厭的綽號',z:'talk',why:'一直叫別人不喜歡的綽號，是用言語傷人。'},
- {n:'叫大家都不要跟他玩',z:'rel',why:'孤立、排擠同學，是關係霸凌。'},
- {n:'分組時故意不讓他加入',z:'rel',why:'故意排擠同學，讓他沒有朋友，是關係霸凌。'},
- {n:'把他當成透明人',z:'rel',why:'故意假裝沒看到某位同學，是排擠，屬於關係霸凌。'},
- {n:'打同學',z:'body',why:'用身體動手傷人，是肢體霸凌。'},
- {n:'故意絆倒或推同學',z:'body',why:'用肢體動作欺負同學，是肢體霸凌。'},
- {n:'故意弄壞他的東西',z:'body',why:'強搶、弄壞別人的東西，也是肢體霸凌。'},
- {n:'在網路上散布謠言',z:'net',why:'在網路上散布謠言，是網路霸凌。'},
- {n:'在群組傳醜照笑他',z:'net',why:'在網路群組裡嘲笑別人，是網路霸凌。'}];
-
 const JOKE=[
- {s:'和好朋友互相取了兩個人都喜歡的暱稱。',ok:true,exp:'兩個人都喜歡，就是好玩的玩笑。',why:'兩個人都喜歡的暱稱，沒有人不舒服，是可以的。'},
- {s:'拿同學的身高、外表開玩笑。',ok:false,exp:'每個人的身材外貌不一樣，要尊重，不嘲笑。',why:'拿外表開玩笑會讓人難過，這是言語霸凌。'},
- {s:'一直叫同學他已經說過不喜歡的綽號。',ok:false,exp:'對方說不喜歡，就要停止。',why:'對方已經說不喜歡了，還一直叫，就是在傷害他。'},
- {s:'同學講錯一句話，大家笑了一下，他自己也覺得很好笑。',ok:true,exp:'大家（包括他自己）都覺得好笑，就是開心的玩笑。',why:'他自己也覺得好笑，沒有人不舒服，是可以的。'},
- {s:'對方本來一起玩，後來說「不要再講了！」，你還繼續講。',ok:false,exp:'就算一開始一起玩，只要有人想停，就要尊重他。',why:'只要對方說不要，就要立刻停下來。'},
- {s:'模仿好朋友的動作逗他笑，他也開心的跟著一起玩。',ok:true,exp:'雙方都覺得好玩，才是玩笑。',why:'對方也覺得好玩，是可以的。'},
- {s:'一直拿同學以前出糗的事出來講，讓全班大笑。',ok:false,exp:'讓別人難堪的事一直講，不是玩笑。',why:'這樣會讓同學很難堪，不是玩笑。'}];
+ {ic:'🥰',s:'和好朋友互相取了兩個人都喜歡的暱稱。',ok:true,exp:'兩個人都喜歡，就是好玩的玩笑。',why:'兩個人都喜歡的暱稱，沒有人不舒服，是可以的。'},
+ {ic:'📏',s:'拿同學的身高、外表開玩笑。',ok:false,exp:'拿別人的外貌嘲笑，絕對不是開玩笑。',why:'拿外表開玩笑會讓人難過，這是言語霸凌。'},
+ {ic:'🏷️',s:'一直叫同學他已經說過不喜歡的綽號。',ok:false,exp:'對方說不喜歡，就要停止。',why:'對方已經說不喜歡了，還一直叫，就是在傷害他。'},
+ {ic:'😆',s:'同學講錯一句話，大家笑了一下，他自己也覺得很好笑。',ok:true,exp:'大家（包括他自己）都覺得好笑，就是開心的玩笑。',why:'他自己也覺得好笑，沒有人不舒服，是可以的。'},
+ {ic:'✋',s:'對方本來一起玩，後來說「不要再講了！」，你還繼續講。',ok:false,exp:'就算一開始一起玩，只要有人想停，就要尊重他。',why:'只要對方說不要，就要立刻停下來。'},
+ {ic:'🤪',s:'模仿好朋友的動作逗他笑，他也開心的跟著一起玩。',ok:true,exp:'雙方都覺得好玩，才是玩笑。',why:'對方也覺得好玩，是可以的。'},
+ {ic:'🙈',s:'一直拿同學以前出糗的事出來講，讓全班大笑。',ok:false,exp:'讓別人難堪的事一直講，不是玩笑。',why:'這樣會讓同學很難堪，不是玩笑。'},
+ {ic:'👻',s:'在班上故意把某個同學當成透明人，假裝沒看到他。',ok:false,exp:'這不是玩笑，是關係霸凌，故意排擠會讓人非常受傷。',why:'故意排擠同學，會讓他非常受傷。'}];
+
+const CHAT_JOKE={title:'這真的是開玩笑嗎？',lines:[
+ {who:'阿傑',av:'👦',t:'嘿～「矮冬瓜」！哈哈哈！'},
+ {ask:[{t:'我不喜歡這個綽號，請你不要再叫了。',ok:1,exp:'清楚說出「不要」，讓對方知道你的感受。'},
+       {t:'（跟著笑，假裝沒事）',why:'跟著笑，對方會以為你不介意，會繼續叫。'},
+       {t:'你才是胖子咧！',why:'用綽號罵回去，自己也變成言語霸凌了。'}]},
+ {who:'阿傑',av:'👦',t:'哎呀，我只是開玩笑啦，幹嘛那麼小氣？'},
+ {ask:[{t:'這一點都不好笑！你再這樣，我要告訴老師。',ok:1,exp:'玩笑的標準不是他說了算！他繼續做，就要告訴老師。'},
+       {t:'好吧……是我太小氣了。',why:'不要用他的標準決定你的感受。你說了不要他還繼續，就是霸凌。'},
+       {t:'算了，我自己忍耐就好。',why:'不用自己忍受，要勇敢說不，並告訴信任的大人。'}]},
+ {who:'老師',av:'👩‍🏫',t:'謝謝你勇敢說出來！對方說不要就要停，這才是真正的尊重。'}]};
+
+const BULLY2=[
+ {ic:'🏫',s:'下課時，阿傑一直笑小美「好胖」，還叫她難聽的綽號。',z:'talk',why:'一直嘲笑外表、亂取難聽綽號，是言語霸凌。',hint:'他是用「嘴巴說話」傷人。',
+  acts:[{t:'跟阿傑說「這樣不對，請停止」，並告訴老師',ok:1},{t:'跟著一起笑',why:'跟著笑等於一起嘲笑。'},{t:'假裝沒看到',why:'看到霸凌不要假裝沒看到。'}]},
+ {ic:'🏫',s:'小組活動時，大家說「都不要跟小安一組」，故意排擠他。',z:'rel',why:'集體排擠、孤立同學，是關係霸凌。',hint:'他們讓小安「沒有朋友」。',
+  acts:[{t:'邀請小安加入我們這組，並告訴老師',ok:1},{t:'跟大家一起不理他',why:'一起排擠，就是參與了霸凌。'},{t:'晚上在群組偷偷罵帶頭的人',why:'在網路罵人也是霸凌，用錯方法反而傷人。'}]},
+ {ic:'🏫',s:'小強下課時故意推倒小明，還搶走他的鉛筆盒。',z:'body',why:'推擠、打人、強搶別人的東西，是肢體霸凌。',hint:'他是用「身體動作」欺負人。',
+  acts:[{t:'大聲說「住手！」，馬上去找老師',ok:1},{t:'找人一起去打小強',why:'用暴力解決，自己也變成肢體霸凌了。'},{t:'叫小明忍一忍就好',why:'霸凌不會自己停止，要告訴師長。'}]},
+ {ic:'🏫',s:'有人在班級群組裡散布小華的謠言，還傳她的醜照。',z:'net',why:'在群組散播謠言、傳送傷害別人的照片，是網路霸凌。',hint:'事情發生在「手機群組」裡。',
+  acts:[{t:'不轉傳、不按讚，截圖告訴爸媽或老師',ok:1},{t:'轉傳給更多人看',why:'轉傳就是幫忙散播，也會傷害小華。'},{t:'在群組留言罵回去',why:'罵回去會讓事情更嚴重，要找大人幫忙。'}]},
+ {ic:'🏫',s:'同學故意把小玉的作業簿撕破。',z:'body',why:'故意弄壞別人的東西，也是肢體霸凌。',hint:'他「動手」弄壞了東西。',
+  acts:[{t:'安慰小玉，並一起告訴老師',ok:1},{t:'在旁邊看熱鬧',why:'看熱鬧沒有幫到小玉，要勇敢找老師。'},{t:'幫忙一起撕',why:'一起撕就變成霸凌的人了。'}]},
+ {ic:'🏫',s:'大家故意把阿明當成透明人，他說話都沒有人理。',z:'rel',why:'故意不理、排擠同學，是關係霸凌。',hint:'大家讓阿明被「孤立」。',
+  acts:[{t:'主動跟阿明說話，並告訴老師',ok:1},{t:'怕被排擠，所以也不理他',why:'一起不理他，阿明會更受傷。'},{t:'寫紙條笑阿明',why:'寫紙條嘲笑也是霸凌。'}]},
+ {ic:'🏫',s:'線上遊戲裡，一群人一直傳訊息罵小傑「你好爛」。',z:'net',why:'在網路上持續攻擊、罵人，是網路霸凌。',hint:'事情發生在「網路」上。',
+  acts:[{t:'不回罵，封鎖對方並告訴大人',ok:1},{t:'罵得比他們更兇',why:'罵回去會讓衝突更大。'},{t:'自己難過，不跟任何人說',why:'不用自己承受，要告訴信任的大人。'}]}];
 
 const CHAT_NEW={title:'班上來了新同學',lines:[
  {who:'老師',av:'👩‍🏫',t:'這是新同學小安，他和家人從印尼搬來臺灣，請大家多多照顧他！'},
@@ -624,6 +710,90 @@ const CHAT_NEW={title:'班上來了新同學',lines:[
        {t:'找幾個人一起去打阿傑。',why:'用暴力解決，自己也變成肢體霸凌了。'},
        {t:'叫小安忍一忍就好。',why:'霸凌不會自己停止，要告訴師長才能解決。'}]},
  {who:'老師',av:'👩‍🏫',t:'謝謝你告訴我，老師會好好處理。每個人都值得被尊重！'}]};
+
+const PRIV=[
+ {n:'日記',z:'yes',why:'日記寫的是自己的心事，不希望被隨便看到，是隱私喔！'},
+ {n:'家裡住址',z:'yes',why:'住址是和自己有關的資訊，不能隨便讓陌生人知道。'},
+ {n:'電話號碼',z:'yes',why:'電話號碼是和自己有關的資訊，屬於隱私。'},
+ {n:'出生日期',z:'yes',why:'出生日期是個人資料，屬於隱私。'},
+ {n:'聯絡簿內容',z:'yes',why:'聯絡簿是私人物品，未經允許不能翻看。'},
+ {n:'朋友說的祕密',z:'yes',why:'朋友的祕密是他的隱私，要幫他保守，做值得信任的人。'},
+ {n:'帳號密碼',z:'yes',why:'密碼、帳號要保護好，不隨意告訴別人。'},
+ {n:'換衣服的時候',z:'yes',why:'換衣服、上廁所時不被看見，是我們的權利，也是隱私。'},
+ {n:'座號',z:'no',why:'座號是全班都知道的公開資訊，不算隱私。'},
+ {n:'班級公約',z:'no',why:'班級公約是全班一起討論、大家都要知道的，不是隱私。'},
+ {n:'學校的名字',z:'no',why:'學校的名字寫在校門口，大家都看得到，不是個人隱私。'},
+ {n:'全班的課表',z:'no',why:'課表是全班共用的，不是隱私。'}];
+
+
+const CHAT_DIARY={title:'小美想看你的日記……',lines:[
+ {who:'小美',av:'👧',t:'欸～你的日記放在桌上耶！我可以翻來看看嗎？'},
+ {ask:[{t:'這是我的隱私，我不想給別人看，謝謝你。',ok:1,exp:'你有權決定隱私的範圍，可以有禮貌的拒絕。'},
+       {t:'好啦……（心裡其實很不舒服）',why:'不舒服的感覺不用忍耐，讓別人隨意觀看並沒有保護到自己的隱私。'},
+       {t:'可以啊，那我也要偷看你的聯絡簿！',why:'偷看別人的聯絡簿也是侵犯隱私，會讓對方不舒服。'}]},
+ {who:'小美',av:'👧',t:'好吧，對不起～那我跟你說一個祕密：其實我很怕黑，你不要告訴別人喔。'},
+ {sys:'第二天下課'},
+ {who:'阿傑',av:'👦',t:'喂，小美昨天偷偷跟你說了什麼？快告訴我！'},
+ {ask:[{t:'那是小美的祕密，我要幫她保守。',ok:1,exp:'保守朋友的祕密，做一個值得信任的人。'},
+       {t:'她說她很怕黑，哈哈！',why:'隨便說出朋友的祕密，朋友會受傷，以後也不敢再相信你。'},
+       {t:'你請我吃糖果，我就告訴你。',why:'朋友的祕密不能拿來交換東西喔。'}]},
+ {who:'小美',av:'👧',t:'謝謝你！你是我最信任的好朋友 💛'}]};
+
+
+const CHAT_FORM={title:'填問卷送禮物？',lines:[
+ {sys:'耶誕節，你經過蛋糕店'},
+ {who:'店員',av:'🧑‍🍳',t:'耶誕快樂！填問卷就送你小禮物喔～'},
+ {who:'店員',av:'🧑‍🍳',t:'請寫下你的名字、出生日期、家裡住址，還有爸媽的電話。'},
+ {ask:[{t:'詳細的個人資料我不填，謝謝。',ok:1,exp:'出生日期、住址、電話都是個人隱私，不隨便告訴陌生人。'},
+       {t:'好！我全部寫給你。',why:'把出生日期、住址、電話寫給陌生人，就是把隱私送出去了。'},
+       {t:'那我寫朋友的資料好了。',why:'朋友的資料也是他的隱私，不能拿去給別人。'}]},
+ {sys:'回家後，你在玩手機遊戲，突然跳出一個視窗'},
+ {who:'遊戲視窗',av:'🎮',t:'恭喜中獎！輸入你的姓名、電話和密碼，就送你 1000 顆寶石！'},
+ {ask:[{t:'不輸入，先關掉，去問爸爸媽媽。',ok:1,exp:'在網站輸入姓名、電話，和填蛋糕店問卷一樣，都是把個資給陌生人。'},
+       {t:'輸入！寶石耶！',why:'在網站輸入個人資料，就像把個資交給不認識的人。'},
+       {t:'只輸入密碼應該沒關係吧？',why:'密碼更要保護好，不可以告訴任何人。'}]},
+ {who:'媽媽',av:'👩',t:'你做得很好！個人資料要保護好，不隨便交給陌生人。'}]};
+
+
+const CHAT_ROOM={title:'尊重家人的隱私',lines:[
+ {sys:'你想跟哥哥借色筆，哥哥的房門關著'},
+ {ask:[{t:'（叩叩叩）哥哥，我可以進去嗎？',ok:1,exp:'進別人的房間前先敲門，是尊重他人隱私的好習慣。'},
+       {t:'直接打開門衝進去。',why:'房間是私密空間，要先敲門，得到同意再進去。'},
+       {t:'趁哥哥不在，翻他的書包找。',why:'未經允許，不可以翻看別人的物品。'}]},
+ {who:'哥哥',av:'🧑',t:'請進！謝謝你有先敲門～色筆在桌上，自己拿喔。'},
+ {sys:'哥哥去洗澡了，他放在桌上的手機跳出一則訊息'},
+ {ask:[{t:'不偷看，等哥哥出來再告訴他。',ok:1,exp:'別人的訊息和聊天內容也是隱私，不偷看。'},
+       {t:'偷看一下是誰傳的。',why:'就算是家人，訊息也是他的隱私，未經同意不偷看。'},
+       {t:'拍下來傳給同學看。',why:'未經同意拍攝、轉傳別人的訊息，會傷害別人，也可能違法。'}]},
+ {who:'哥哥',av:'🧑',t:'你真的很尊重人，謝啦！'}]};
+
+
+const CHAT_NET={title:'網路上的「好朋友」',lines:[
+ {sys:'你在玩線上遊戲，認識了一個網友'},
+ {who:'網友阿凱',av:'🎮',t:'嗨！我們一起玩好多天了～我送你 500 點遊戲點數好不好？'},
+ {who:'網友阿凱',av:'🎮',t:'你只要拍一張你自己的照片，再告訴我你讀哪間學校就好！'},
+ {ask:[{t:'不行，我不會把照片和個人資料給網友。',ok:1,exp:'用好處讓你答應，叫做「利誘」，遇到要特別小心！'},
+       {t:'好啊！點數耶～',why:'用好處讓你答應，是常見的「利誘」手法；照片和學校都是個人資料。'},
+       {t:'照片可以，學校不說就好。',why:'照片也是隱私，不能傳給不認識的人。'}]},
+ {who:'網友阿凱',av:'🎮',t:'你不傳的話，我就跟大家說你很遜！還有，這是我們的祕密，不可以告訴爸媽喔！'},
+ {ask:[{t:'這讓我不舒服，我要告訴爸媽或老師。',ok:1,exp:'威脅、要求保密都是危險的訊號，勇敢說出來不是你的錯！'},
+       {t:'好怕……我還是不要說好了。',why:'讓你害怕的祕密不用替對方保守，勇敢說出來才能保護自己。'},
+       {t:'那我還是傳給你好了……',why:'被威脅時更不能照做，要找信任的大人幫忙。'}]},
+ {who:'媽媽',av:'👩',t:'謝謝你告訴我，你好勇敢！我們一起封鎖他。需要幫忙時，也可以打 113 保護專線。'}]};
+
+
+const BOUND=[
+ {s:'好久不見的阿姨想抱你，你說：「我跟你擊掌就好！」',ok:true,exp:'你的身體你決定，可以用自己舒服的方式打招呼。',why:'這樣做是對的！就算是親戚，你也可以選擇自己舒服的方式。'},
+ {s:'同學說「不要再推我了」，小明還繼續推，說：「我只是開玩笑！」',ok:false,exp:'對方說不要，就應該立刻停止。',why:'對方已經說「不要」，就要立刻停下來，不能用「開玩笑」當理由。'},
+ {s:'想拍拍同學的肩膀前，先問：「我可以拍你的肩膀嗎？」',ok:true,exp:'碰觸別人之前先問，就是尊重身體界線。',why:'先詢問、尊重對方的感受，就是在尊重身體界線喔！'},
+ {s:'昨天好朋友讓我抱，所以今天不用問，也可以直接抱他。',ok:false,exp:'昨天可以，不代表今天也可以。',why:'昨天可以，不代表今天也可以，每次都要尊重對方現在的決定。'},
+ {s:'有人想碰你泳衣遮住的地方，你大聲說：「不要！」',ok:true,exp:'泳衣遮住的地方是要特別保護的私密部位，不可以隨意碰觸、觀看或拍攝。',why:'大聲說「不要」是對的！泳衣遮住的地方不能讓別人隨意碰。'},
+ {s:'因為是家人，所以不管我舒不舒服，都一定要讓他抱。',ok:false,exp:'關係親近，不代表界線會消失。',why:'就算是家人，你不舒服也可以說，關係親近不代表界線會消失。'},
+ {s:'一開始答應和同學一起拍照，後來不想了，說：「我現在不想拍了。」',ok:true,exp:'一開始答應了，後來不舒服，也可以說「不要了」。',why:'你可以隨時改變決定，這樣做是對的。'},
+ {s:'同學在換衣服，小華從門縫偷看。',ok:false,exp:'換衣服時不被看見是每個人的權利。',why:'偷看別人換衣服侵犯了身體隱私，是不對的。'},
+ {s:'有人說「這是我們的祕密，不可以告訴別人」，你覺得不舒服，還是告訴了媽媽。',ok:true,exp:'讓你害怕、不舒服的祕密，不用替對方保守！',why:'讓你不舒服的祕密不用保守，告訴信任的大人是對的。'},
+ {s:'拿同學的身材開玩笑，大家都笑了，所以沒關係。',ok:false,exp:'好玩應該是大家都覺得好玩，被笑的人不舒服就不是玩笑。',why:'拿別人的身材開玩笑會讓人難過，這不是玩笑。'}];
+
 
 const BOSS=[
  {q:'「隱私」是什麼？',opts:['不希望被別人隨便看到或知道的事','做壞事時要藏起來的事','全班都知道的事'],hint:'隱私不是做壞事，是每個人都需要的私人空間。',explain:'隱私是不希望被隨便看到或知道的事，我們有權決定隱私的範圍。'},
@@ -647,48 +817,49 @@ const BOSS=[
  {q:'有人跨過你的身體界線，讓你不舒服，這是誰的錯？',opts:['不是你的錯','是你的錯','是大家的錯'],hint:'簡報裡的溫暖提醒。',explain:'有人跨過你的界線，這絕對不是你的錯！法律、老師和家人都會保護你。'},
  {q:'每個人的性別、膚色、身材、學習快慢都不同，我們應該？',opts:['保持尊重與理解，避免歧視','笑他跟我們不一樣','只跟和自己一樣的人玩'],hint:'每個人都有平等的權利。',explain:'面對差異要保持尊重與理解，避免讓對方不舒服或難過。'}];
 
+
 /* ======================= 世界 ======================= */
 async function w1(ctx){
-  ctx.N=PRIV.length+6;
-  await intro(ctx,'第一關 A','🔒 隱私分類站：哪些是「隱私」，要好好保護？哪些是大家都知道的事？把卡片放到正確的箱子！');if(!ctx.alive())return;
-  await sortGame(ctx,{tag:'第一關 A　隱私分類',title:'這是隱私嗎？',items:PRIV,
-    zones:[{k:'yes',label:'🔒 是隱私',bg:'linear-gradient(#9B7DE8,#6A4BC8)'},{k:'no',label:'📢 不是隱私',bg:'linear-gradient(#5BC0EB,#2F8FC4)'}],
-    okMsg:'和自己有關的資訊、不希望被別人知道的事、祕密、私密空間，都是隱私。'});if(!ctx.alive())return;
-  await intro(ctx,'第一關 B','💬 隱私對話站：三段 LINE 對話，輪到你的時候，選出最好的回覆！');if(!ctx.alive())return;
-  for(const [i,c] of [CHAT_DIARY,CHAT_FORM,CHAT_ROOM].entries()){if(!ctx.alive())return;await chatGame(ctx,{tag:'第一關 B　對話 '+(i+1)+' / 3',...c})}
+  ctx.N=Object.keys(BODY_R).length;
+  await intro(ctx,'第一關','🖍️ 身體紅綠燈：拿起紅、黃、綠三支蠟筆，幫人物的正面和背面塗出身體界線！<br>🔴 紅燈：停止！泳衣遮住的私密部位<br>🟡 黃燈：先問我！我同意才可以碰<br>🟢 綠燈：可以！一般打招呼會碰到的地方');if(!ctx.alive())return;
+  await colorGame(ctx,{tag:'第一關　身體紅綠燈',title:'用蠟筆塗出你的身體紅綠燈',svg:BODY_SVG,regions:BODY_R,
+    okMsg:'這是「我的」身體紅綠燈。每個人的界線可能不一樣，就算是綠燈，不舒服也可以說「不要」！'});
 }
 async function w2(ctx){
-  const BQ=shuffle(BOUND).slice(0,6);
-  ctx.N=LIGHT.length+BQ.length+SAFE_STEPS.length+2;
-  await intro(ctx,'第二關 A','🚦 我的身體紅綠燈：紅燈停止、黃燈先問我、綠燈可以。把身體部位和打招呼方式放進對的燈號！');if(!ctx.alive())return;
-  await sortGame(ctx,{tag:'第二關 A　身體紅綠燈',title:'紅燈停止、黃燈先問我、綠燈可以：這是哪一種燈號？',items:LIGHT,
-    zones:[{k:'red',label:'🔴 紅燈',bg:'linear-gradient(#F38A7A,#D9483A)'},{k:'yellow',label:'🟡 黃燈',bg:'linear-gradient(#F6CB5A,#D9A41E)'},{k:'green',label:'🟢 綠燈',bg:'linear-gradient(#6CCB8A,#2E9E5B)'}],
-    okMsg:'這是「我的」身體紅綠燈。每個人的界線可能不一樣，就算是綠燈，不舒服也可以說「不要」！'});if(!ctx.alive())return;
-  await intro(ctx,'第二關 B','🧭 界線判斷：每題 20 秒，這樣做有沒有尊重身體界線？有 ○，沒有 ×。');if(!ctx.alive())return;
-  await oxGame(ctx,{tag:'第二關 B　界線判斷',ask:'這樣做，有尊重身體界線嗎？',items:BQ,secs:20});if(!ctx.alive())return;
-  await intro(ctx,'第二關 C','🛡️ 啟動防護罩：有人跨過你的界線時，記住三個步驟！再陪主角面對一個奇怪的網友。');if(!ctx.alive())return;
-  await orderGame(ctx,{tag:'第二關 C　叫、跑、說',title:'有人碰觸你，讓你不舒服，要怎麼做？排出正確順序！',steps:SAFE_STEPS,traps:SAFE_TRAPS,okMsg:'叫、跑、說！記住了，你並不孤單。'});if(!ctx.alive())return;
-  await chatGame(ctx,{tag:'第二關 C　網路對話',...CHAT_NET});
+  ctx.N=COMIC.length+2+SAFE_STEPS.length;
+  await intro(ctx,'第二關','💬 可以不可以：看漫畫，判斷這種親近方式是「可以」、「看情況」還是「不可以」。看情況和不可以的，你都有權利拒絕！');if(!ctx.alive())return;
+  await comicGame(ctx,{tag:'第二關　可以不可以',ask:'這樣的親近方式，可以嗎？',items:COMIC});if(!ctx.alive())return;
+  await intro(ctx,'第二關','🛡️ 練習有禮貌的拒絕：過年遇到熱情的阿姨和表哥，你會怎麼回？');if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第二關　拒絕練習',...CHAT_AUNT});if(!ctx.alive())return;
+  await orderGame(ctx,{tag:'第二關　叫、跑、說',title:'有人跨過你的界線，讓你不舒服、害怕，要怎麼做？排出正確順序！',steps:SAFE_STEPS,traps:SAFE_TRAPS,okMsg:'叫、跑、說！這絕對不是你的錯，你並不孤單。'});
 }
 async function w3(ctx){
-  ctx.N=BULLY.length+JOKE.length+3;
-  await intro(ctx,'第三關 A','🗂️ 霸凌類型分類：把 10 種行為分到言語、關係、肢體、網路四種霸凌。');if(!ctx.alive())return;
-  await sortGame(ctx,{tag:'第三關 A　霸凌分類',title:'這是哪一種霸凌？',items:BULLY,
-    zones:[{k:'talk',label:'🗯️ 言語霸凌',bg:'linear-gradient(#F59A7B,#E0623F)'},{k:'rel',label:'🚫 關係霸凌',bg:'linear-gradient(#B9A0E8,#8B6CD6)'},{k:'body',label:'👊 肢體霸凌',bg:'linear-gradient(#F2B84B,#D38C12)'},{k:'net',label:'📱 網路霸凌',bg:'linear-gradient(#5BC0EB,#2F8FC4)'}],
-    okMsg:'不管是哪一種霸凌，都會讓人受傷。'});if(!ctx.alive())return;
-  await intro(ctx,'第三關 B','😄 玩笑還是霸凌？每題 20 秒：這樣的玩笑可以嗎？可以 ○，不可以 ×。');if(!ctx.alive())return;
-  await oxGame(ctx,{tag:'第三關 B　玩笑界線',ask:'這樣的玩笑，可以嗎？',items:JOKE,secs:20});if(!ctx.alive())return;
-  await intro(ctx,'第三關 C','🤝 友善小隊出動：班上來了新同學，你會怎麼做？');if(!ctx.alive())return;
-  await chatGame(ctx,{tag:'第三關 C　友善小隊',...CHAT_NEW});
+  ctx.N=JOKE.length+2;
+  await intro(ctx,'第三關','😄 不好笑的笑話：每題 20 秒，看圖判斷這種玩笑可以開嗎？可以 ○，不可以 ×。<br>記住：雙方都覺得開心，才是真正的玩笑！');if(!ctx.alive())return;
+  await oxGame(ctx,{tag:'第三關　不好笑的笑話',ask:'這種玩笑，可以開嗎？',items:JOKE,secs:20});if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第三關　我只是開玩笑？',...CHAT_JOKE});
 }
 async function w4(ctx){
-  const Q=shuffle(BOSS).slice(0,10);ctx.N=Q.length;
-  await intro(ctx,'魔王關','👾 越界怪最喜歡偷看別人的隱私、跨過別人的界線！答對 1 題就打掉牠一格血。答錯會有提示，可以再答一次。');if(!ctx.alive())return;
+  const B=shuffle(BULLY2).slice(0,5);
+  ctx.N=B.length*2+3;
+  await intro(ctx,'第四關','🦸 反霸凌：每個情境要做兩件事——① 分出是言語、關係、肢體還是網路霸凌；② 選出最好的處理方式。');if(!ctx.alive())return;
+  await bullyGame(ctx,{tag:'第四關　反霸凌',items:B});if(!ctx.alive())return;
+  await intro(ctx,'第四關','🤝 友善小隊出動：班上來了新同學，你會怎麼做？');if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第四關　友善小隊',...CHAT_NEW});
+}
+async function w5(ctx){
+  const chat=shuffle([CHAT_DIARY,CHAT_FORM,CHAT_ROOM,CHAT_NET])[0];
+  const Q=[...shuffle(BOSS).slice(0,6),
+    ...shuffle(PRIV).slice(0,3).map(p=>({q:'「<b>'+p.n+'</b>」是隱私嗎？',opts:p.z==='yes'?['是隱私，要保護','不是隱私']:['不是隱私','是隱私，要保護'],hint:'隱私是和自己有關、不希望被隨便知道的事。',explain:p.why})),
+    ...shuffle(BOUND).slice(0,3).map(b=>({q:'這樣做，有尊重身體界線嗎？<br>'+b.s,opts:b.ok?['○ 有尊重','× 沒有尊重']:['× 沒有尊重','○ 有尊重'],hint:'想想對方舒不舒服、有沒有先問。',explain:b.exp}))];
+  const QQ=shuffle(Q);ctx.N=2+QQ.length;
+  await intro(ctx,'第五關','🛡️ 守護你我他：先在一段對話裡守護隱私，再打倒越界怪！越界怪會出各種題型，答對 1 題就打掉牠一格血，答錯會有提示。');if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第五關　守護隱私',...chat});if(!ctx.alive())return;
   const S=ctx.stage;S.innerHTML='';const hp=el('i',{style:'width:100%'});
-  S.append(el('div',{class:'boss-row',html:'<svg viewBox="0 0 64 64">'+WORLDS[3].ico+'</svg>'},el('div',{class:'hp'},hp)));
+  S.append(el('div',{class:'boss-row',html:'<svg viewBox="0 0 64 64">'+WORLDS[4].ico+'</svg>'},el('div',{class:'hp'},hp)));
   let hit=0;
-  for(const q of Q){if(!ctx.alive())return;
-    const g=await pick(S,{...q,ans:0});ctx.tick(g,10);if(g>0){hit++;hp.style.width=(100-hit/Q.length*100)+'%'}}
+  for(const q of QQ){if(!ctx.alive())return;
+    const g=await pick(S,{...q,ans:0});ctx.tick(g,10);if(g>0){hit++;hp.style.width=(100-hit/QQ.length*100)+'%'}}
 }
 
 if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
