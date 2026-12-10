@@ -312,11 +312,11 @@ function card(g, i){
   const v = g.ver && (VER[g.ver] || '#6C5CE7');
   return `
     <a class="card" href="${hrefOf(g)}"${g.lock?' data-lock="1"':''} style="--c:${SUBJECTS[g.subject]||'var(--moss)'};--i:${i}${v?';--v:'+v:''}">
-      <div class="no"><span>No. ${String(GAMES.indexOf(g)+1).padStart(3,'0')}</span><span>${g.grade?(CN[g.grade]||g.grade)+g.term+'・':''}${g.subject}</span>${v?`<span class="ver-p">${g.ver}</span>`:''}</div>
+      <div class="no"><span>No. ${String(GAMES.indexOf(g)+1).padStart(3,'0')}</span><span>${g.grade?(CN[g.grade]||g.grade)+g.term+'・':''}${g.subject}</span></div>
       <div class="art" aria-hidden="true">${ART[g.art]||''}</div>
       <div class="body">
         <h2>${g.title}${v?`<span class="ver-t">${g.ver}版</span>`:''}</h2>
-        ${v?`<p class="lesson">${g.exam?`<b class="exam${g.exam.startsWith('期末')?' end':''}">${g.exam}範圍</b>`:''}${g.unit}</p>`:`<p class="latin">${g.en}</p>`}
+        ${v?`<p class="lesson">${g.exam?`<b class="exam${g.exam.startsWith('期末')?' end':''}">${g.exam}範圍</b>`:''}${g.unit.replace(g.ver,'')}</p>`:`<p class="latin">${g.en}</p>`}
         <p class="desc">${g.desc}</p>
       </div>
       <div class="foot">
