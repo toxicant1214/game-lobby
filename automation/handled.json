@@ -3,5 +3,5 @@
   {"key": "四|超級節慶大冒險", "row": 11, "started": "2026-12-02", "branch": "game/festival-adventure"},
   {"key": "三|認識動物大冒險", "row": 17, "started": "2026-12-10", "branch": "game/animal-adventure", "status": "素材 2026-12-10 補上，已做成 PR"},
   {"key": "三|身體紅綠燈", "row": 10, "started": "2026-12-10", "branch": "game/body-shield", "old_key": "三|三版性平、霸凌、隱私權", "status": "PR 25 已上線；老師 12-10 把 D 欄改名、補 E 欄，依 E 欄改版中"},
-  {"key": "三|揭開「溶解」的神秘面紗", "row": 18, "started": "2026-12-10", "branch": "game/dissolve-lab"}
+  {"key": "三|揭開「溶解」的神秘面紗", "row": 18, "started": "2026-12-10", "branch": "game/dissolve-lab", "status": "PR 29 已上線（2026-12-10）"}
 ] }
