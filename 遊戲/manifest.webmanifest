@@ -1,0 +1,13 @@
+{
+  "name": "倍思學院 遊戲書房",
+  "short_name": "遊戲書房",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF7E8",
+  "theme_color": "#6C5CE7",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
