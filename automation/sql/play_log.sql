@@ -46,7 +46,8 @@ insert into public.game_levels(game, title, levels) values
   ('twtime',   '台灣時光探險隊（五年級社會）',      41),  -- 每完成一章記一筆
   ('festival', '超級節慶大冒險（四上社會）',        7),
   ('animal',   '認識動物大冒險（三上自然）',        4),
-  ('shield',   '魔法防護罩大冒險（三上社會）',      45)
+  ('shield',   '魔法防護罩大冒險（三上社會）',      45),
+  ('dissolve', '溶解實驗室（三上自然）',            5)
 on conflict (game) do update set title = excluded.title, levels = excluded.levels;
 
 -- 排行榜上的名字只顯示部分（王小明 → 王○明），和大廳的 maskName() 一樣

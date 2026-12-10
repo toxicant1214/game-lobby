@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>溶解實驗室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/* 版面：實驗室青綠＋紫色；上方題目，下方操作區 */
+:root{
+  --bg:#E3F3F5; --panel:#FFFFFF; --panel2:#EEF8F9; --ink:#1F3A4A; --soft:#5E7A86; --line:#C3E2E6;
+  --leaf:#1FA2A8; --leaf-d:#12777C; --sun:#FFC83D; --sun-d:#C99512; --sky:#4FB3EA; --coral:#F0644F; --coral-d:#B4412F;
+  --soil:#C98A4B; --water:#3D9BE0; --air:#9AD5F5;
+  --display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px;
+  background-image:radial-gradient(circle at 10% 8%,#E6DEFA 0 60px,transparent 61px),radial-gradient(ellipse at 50% 110%,#BDE6EA,transparent 60%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+b{color:var(--leaf-d);font-weight:700}
+button{font-family:var(--display);font-size:18px;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;background:var(--sun);color:#3A2A00;box-shadow:0 3px 0 var(--sun-d);transition:transform .08s;min-height:48px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sun-d)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 #A9CDD3;border:2px solid var(--line)}
+button.warn{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral-d)}
+button:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:28px;color:var(--leaf-d)}
+.chip{font-family:var(--display);background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:16px}
+.panel{background:var(--panel);border-radius:20px;padding:18px;border:2px solid var(--line);box-shadow:0 4px 0 #BCDDE2}
+.hero{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:center;background:linear-gradient(135deg,#FFFFFF 55%,#FFF4C9)}
+.hero>*,.world>*,.stage>*,.gamehead>*{min-width:0}
+.hero p{margin:4px 0 0;color:var(--soft)}
+.namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.namerow input{flex:1 1 200px;width:100%;min-width:0;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--body)}
+.players{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.players button{font-size:15px;padding:4px 12px;min-height:36px;box-shadow:none;background:var(--panel2);color:var(--ink)}
+.players button.on{background:var(--sun)}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.worlds .boss{grid-column:1/-1}
+@media (max-width:520px){.worlds{grid-template-columns:1fr}.hero{grid-template-columns:1fr 90px}.namerow button{flex:1 1 100%}.logo h1{font-size:24px}.world{grid-template-columns:56px 1fr}.world .ico{width:56px;height:56px}.world .ico svg{width:44px;height:44px}}
+.world{position:relative;text-align:left;background:#fff;color:var(--ink);box-shadow:0 4px 0 #A9CDD3;border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.world.boss{border-color:#E7B74A;background:linear-gradient(120deg,#FFFFFF,#FFF1C4)}
+.world .ico{width:72px;height:72px;border-radius:16px;display:grid;place-items:center}
+.world h3{font-size:21px}
+.world .sub{font-family:var(--body);font-size:14px;color:var(--soft);line-height:1.4}
+.world .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.stars{color:#F2A900;letter-spacing:2px}
+.stars .off{color:#D3E3E6}
+.world.locked{opacity:.55}
+.world .lock{font-family:var(--body);font-size:14px;color:var(--coral)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.gamehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gamehead h2{font-size:23px;flex:1 1 auto}
+.score{font-family:var(--display);font-size:20px;color:var(--leaf-d);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#CFE8EC;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);width:0;transition:width .3s}
+.stage{background:var(--panel);border-radius:20px;border:2px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 0 #BCDDE2}
+.sub-h{font-family:var(--display);font-size:15px;color:#fff;background:var(--leaf);border-radius:999px;padding:2px 12px;align-self:flex-start}
+.tag{font-family:var(--display);color:var(--soft);font-size:15px}
+.q{font-family:var(--display);font-size:21px;line-height:1.5}
+.qbox{display:flex;flex-direction:column;gap:10px}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 #A9CDD3;border:2px solid var(--line);text-align:left;font-size:18px}
+.opts button.ok,.ok-b{background:var(--leaf)!important;color:#fff!important;box-shadow:0 3px 0 var(--leaf-d)!important;opacity:1}
+.opts button.bad{background:var(--coral)!important;color:#fff!important;box-shadow:0 3px 0 var(--coral-d)!important}
+.fb{border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.55}
+.fb.ok{background:#E2F6E9;color:#1C5E3A;border:2px solid #8FD3AC}
+.fb.bad{background:#FFE9E4;color:#8A2E20;border:2px solid #F3A797}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-size:22px;padding:14px 26px}
+.small{font-size:14px;color:var(--soft)}
+/* 物質圖卡 */
+.ac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:86px;min-height:92px;padding:6px 4px;border-radius:16px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #A9CDD3;font-family:var(--display);font-size:15px;line-height:1.2;color:var(--ink);text-align:center;user-select:none;-webkit-user-select:none}
+.ac .em{font-size:38px;line-height:1.1;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBEA,#FFE9A8)}
+.ac .em img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.emj,.hero-art text{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.em svg,.e svg{width:96%;height:96%}
+.e svg{width:30px;height:30px;vertical-align:middle}
+.ac.drag{cursor:grab;touch-action:none}
+.ac.sel{outline:4px solid var(--sky);outline-offset:1px;transform:translateY(-3px)}
+.ac.lift{opacity:.35}
+.ac.placed{box-shadow:none;cursor:default;width:72px;min-height:78px;font-size:13px}
+.ac.placed .em{width:42px;height:42px;font-size:28px}
+.ac.missed{border-color:var(--coral);border-style:dashed}
+.dragghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;opacity:.95;transform-origin:center}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:16px;background:var(--panel2);border:2px dashed var(--line);min-height:60px}
+.zones{display:grid;gap:8px}
+.zones.z3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zones.z2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zone{border-radius:16px;padding:8px;min-height:150px;border:3px solid transparent;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s}
+.zone.hot{border-color:var(--sun)}
+.zone .zh{font-family:var(--display);font-size:19px;text-align:center;color:#fff;text-shadow:0 1px 2px #0005}
+.zone .zin{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+@media (max-width:520px){.zone .zh{font-size:16px}.ac{width:76px;font-size:14px}.ac .em{width:46px;height:46px;font-size:32px}.ac.placed{width:62px}}
+.cd{font-family:var(--display);font-size:20px;color:var(--coral);font-variant-numeric:tabular-nums}
+/* 配對卡 */
+.pairbox{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.target{border:3px dashed var(--sun);border-radius:18px;padding:10px 14px;min-height:64px;flex:1 1 240px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft);font-family:var(--display);background:#FFFBEA}
+.target.hot{background:#FFF0B8}
+.texts{display:grid;gap:8px}
+.tcard{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #A9CDD3;text-align:left;font-family:var(--body);font-size:17px;touch-action:none}
+.tcard.lift{opacity:.35}
+.tcard.bad{background:#FFE9E4;border-color:var(--coral)}
+.ac.big{width:120px;min-height:130px;font-size:19px}
+.ac.big .em{width:80px;height:80px;font-size:56px}
+.ac.big .em img{width:80px;height:80px}
+/* 跑道 */
+.track{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:linear-gradient(90deg,#C98A4B 0,#D9A066 100%)}
+.lane{position:relative;height:74px;border-radius:10px;background:repeating-linear-gradient(90deg,#E8B983 0 28px,#E1AE74 28px 56px);border:2px solid #B3773C}
+.lane::after{content:"🏁";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:26px}
+.runner{position:absolute;left:4px;top:4px;height:62px;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;border-radius:999px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #A9CDD3;font-family:var(--display);font-size:16px;transition:left 1.1s cubic-bezier(.4,1.4,.6,1);min-height:0;color:var(--ink)}
+.runner .em{font-size:34px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBEA,#FFE9A8)}
+.runner .em img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.runner:disabled{opacity:1}
+.runner.no{opacity:.75}
+.runner.win{left:calc(100% - 150px);background:var(--leaf);color:#fff;box-shadow:0 3px 0 var(--leaf-d)}
+.runner.no{background:#FFE9E4;border-color:var(--coral)}
+/* 連連看 */
+.link{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 60px;touch-action:none}
+.link svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.link .col{display:flex;flex-direction:column;gap:10px}
+.link button{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #A9CDD3;font-size:17px;text-align:left;padding:8px 10px;touch-action:none}
+.link button .e{font-size:28px}
+.link button.sel{outline:4px solid var(--sky)}
+.link button.done{background:#E2F6E9;border-color:var(--leaf)}
+@media (max-width:520px){.link{gap:10px 34px}.link button{font-size:15px;padding:6px 8px}.link button .e{font-size:22px}}
+/* ○× */
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{font-size:48px;padding:14px;line-height:1}
+.ox .o{background:var(--leaf);color:#fff;box-shadow:0 4px 0 var(--leaf-d)}
+.ox .x{background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coral-d)}
+.scene{font-family:var(--display);font-size:22px;line-height:1.5;background:#FFFBEA;border:2px solid #F2D78A;border-radius:18px;padding:16px}
+.tbar{height:8px;border-radius:99px;background:#F7D9D2;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--coral);width:100%}
+/* 魔王 */
+.boss-row{display:flex;align-items:center;gap:12px}
+.boss-row svg{width:72px;height:72px;flex:none}
+.hp{flex:1;height:18px;border-radius:99px;background:#F5E2EC;overflow:hidden;border:2px solid #C8669A}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#F07A6A,#C94E8A);transition:width .4s}
+.result{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.result .bigstars{font-size:56px;color:#F2A900;letter-spacing:6px}
+.result .bigstars .off{color:#D3E3E6}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:6px 12px;min-height:40px;background:var(--panel2);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.tabs button.on{background:var(--sun)}
+table.lb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lb td,.lb th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.lb th{font-family:var(--display);font-weight:400;color:var(--soft)}
+.lb td.n{text-align:right;font-family:var(--display);font-size:19px}
+.lb tr.me td{background:#FFF4C9}
+.card{border:3px dashed var(--sun);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;background:#FFFBEA}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 實驗台 */
+.bk6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bk{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #A9CDD3;padding:6px;display:flex;justify-content:center}
+.bk.ok-b{background:#E2F6E9!important}
+ol.steps{margin:0;padding-left:28px;font-family:var(--display);font-size:18px;color:var(--leaf-d);display:flex;flex-direction:column;gap:4px}
+.stirbox{position:relative;display:flex;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:radial-gradient(circle at 50% 60%,#FFFFFF,#EEF8F9);border-radius:18px;padding:8px}
+.stirbox svg{pointer-events:none}
+.rod{position:absolute;left:50%;top:40%;width:8px;height:120px;margin:-110px 0 0 -4px;border-radius:6px;background:linear-gradient(90deg,#BFE6FA,#7CC4EE);border:1.5px solid #3D7FA6;pointer-events:none;transform:rotate(12deg)}
+.cnt{font-family:var(--display);font-size:22px;color:var(--leaf-d);font-variant-numeric:tabular-nums;text-align:center}
+.sat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.satcol{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel2);border-radius:16px;padding:10px;border:2px solid var(--line)}
+.satcol button{font-size:16px;width:100%}
+.zh2{font-family:var(--display);font-size:17px;color:var(--leaf-d);text-align:center}
+.opts button.pickd{background:#FFF0B8;border-color:var(--sun);box-shadow:0 3px 0 var(--sun-d)}
+@media (max-width:520px){.bk6{grid-template-columns:repeat(2,minmax(0,1fr))}.cnt{font-size:19px}}
+.foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
+</style>
+</head><body style="margin:0">
+<a class="bz-back"  href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
+<script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
+<script class="bz-session">(function(){var U="https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/ping_code",K="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function kick(m){try{["bz_code","bz_name","yb_name"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("bz_msg",m)}catch(e){}location.replace("../index.html")}function ping(){var c=g("bz_code"),s=g("bz_sid");if(!c||!s||document.hidden)return;fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_code:c,p_sid:s})}).then(function(r){return r.ok?r.json():null}).then(function(r){if(!r)return;if(r.ok===false)kick("這組代碼已停用，請向老師確認。");else if(r.mine===false)kick("這組代碼已經在其他裝置登入，這台裝置先登出了。")}).catch(function(){})}setTimeout(ping,2000);setInterval(ping,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()})})();</script>
+<script src="../bz-stats.js"></script>
+<div class="wrap" id="app"></div>
+<footer class="foot">© 倍思學院 版權所有</footer>
+
+<script>
+(()=>{
+/* ---------- 工具 ---------- */
+const app=document.getElementById('app');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AUTOTEST=location.hash==='#autotest';
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+let actx=null;
+function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+const ptsFor=(pts,wrong)=>[pts,Math.round(pts*.6),Math.round(pts*.3)][wrong]||0;
+
+/* ---------- 圖示（全部內嵌 SVG） ---------- */
+const pile=(c,d,extra='')=>`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="50" rx="24" ry="7" fill="#0001"/><path d="M8 50Q14 24 32 22Q50 24 56 50Z" fill="${c}"/>${d}${extra}</svg>`;
+const dots=(c,pts,r=2)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+const GR=[[20,44],[28,36],[36,40],[44,46],[30,46],[40,32],[24,40],[34,30],[48,42],[16,48]];
+const cubes=(c,s)=>GR.map(([x,y])=>`<rect x="${x-2}" y="${y-2}" width="${s}" height="${s}" fill="${c}" transform="rotate(${(x*7)%40} ${x} ${y})"/>`).join('');
+const ICON={
+  黑胡椒粒:pile('#3B3330',dots('#1A1412',GR,3)),
+  細沙:pile('#9C8466',dots('#5E4A35',GR,1.6)+dots('#C9B48F',GR.map(([x,y])=>[x+3,y-2]),1.4)),
+  麵粉:pile('#FBF8F0',dots('#E6E0D0',GR,2.5),'<path d="M8 50Q14 24 32 22Q50 24 56 50Z" fill="none" stroke="#D9D2C0" stroke-width="2"/>'),
+  奶粉:pile('#F6E7C4',dots('#E8D3A0',GR,2.5)),
+  砂糖:pile('#E2B970',cubes('#C9963E',4)),
+  食鹽:pile('#FFFFFF',cubes('#C9D6E0',4),'<path d="M8 50Q14 24 32 22Q50 24 56 50Z" fill="none" stroke="#C9D6E0" stroke-width="2"/>'),
+  冰糖:'<svg viewBox="0 0 64 64"><path d="M14 40l10-16 14 4-4 18z" fill="#F4F1E6" stroke="#C9C2A8" stroke-width="2"/><path d="M34 46l6-20 14 6-4 16z" fill="#FBF8EE" stroke="#C9C2A8" stroke-width="2"/><path d="M22 54l8-8 10 6-8 6z" fill="#EFE9D6" stroke="#C9C2A8" stroke-width="2"/></svg>',
+  黑糖:pile('#6B3E1E',cubes('#4A2810',4)),
+  維他命C錠:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="22" ry="10" fill="#E8A21C"/><ellipse cx="32" cy="34" rx="22" ry="10" fill="#FFC83D"/><path d="M20 34h24" stroke="#E8A21C" stroke-width="3"/><circle cx="50" cy="16" r="3" fill="#9AD5F5"/><circle cx="44" cy="10" r="2" fill="#9AD5F5"/></svg>',
+  小石頭:'<svg viewBox="0 0 64 64"><path d="M10 46q0-14 14-16 12-2 16 6 12-2 14 8 0 8-10 8H16q-6 0-6-6z" fill="#9AA0A6"/><path d="M22 36q6-2 10 2" stroke="#6E747A" stroke-width="2" fill="none"/></svg>',
+  木屑:'<svg viewBox="0 0 64 64"><path d="M10 40l14-6 4 6-14 6z" fill="#C98A4B"/><path d="M30 46l16-4 2 6-16 4z" fill="#B3773C"/><path d="M24 26l12 2-2 6-12-2z" fill="#D9A066"/><path d="M40 30l10-6 3 5-10 6z" fill="#C98A4B"/></svg>',
+  燒杯:'<svg viewBox="0 0 64 64"><path d="M14 8h36v46q0 4-4 4H18q-4 0-4-4z" fill="#E8F6FC" stroke="#3D7FA6" stroke-width="3"/><path d="M14 30h36v24q0 4-4 4H18q-4 0-4-4z" fill="#9AD5F5"/><path d="M10 8h44" stroke="#3D7FA6" stroke-width="3" stroke-linecap="round"/><path d="M42 18h8M42 26h8M42 34h8" stroke="#3D7FA6" stroke-width="2"/></svg>',
+  量筒:'<svg viewBox="0 0 64 64"><path d="M24 4h16v50H24z" fill="#E8F6FC" stroke="#3D7FA6" stroke-width="3"/><path d="M24 26h16v28H24z" fill="#9AD5F5"/><path d="M14 58h36" stroke="#3D7FA6" stroke-width="5" stroke-linecap="round"/><path d="M34 10h6M34 18h6M34 26h6M34 34h6M34 42h6" stroke="#3D7FA6" stroke-width="2"/></svg>',
+  量匙:'<svg viewBox="0 0 64 64"><path d="M30 34L58 10" stroke="#F0644F" stroke-width="7" stroke-linecap="round"/><ellipse cx="20" cy="42" rx="14" ry="10" fill="#F0644F"/><ellipse cx="20" cy="40" rx="10" ry="6" fill="#FFF"/></svg>',
+  玻棒:'<svg viewBox="0 0 64 64"><path d="M14 58L50 6" stroke="#9AD5F5" stroke-width="7" stroke-linecap="round"/><path d="M14 58L50 6" stroke="#3D7FA6" stroke-width="2" stroke-linecap="round"/></svg>',
+  水:'<svg viewBox="0 0 64 64"><path d="M32 6Q16 30 16 40a16 16 0 0 0 32 0Q48 30 32 6z" fill="#4FB3EA"/><path d="M24 40a8 8 0 0 0 8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  粉末:'<svg viewBox="0 0 64 64"><rect x="6" y="30" width="16" height="22" rx="3" fill="#3B3330"/><rect x="24" y="30" width="16" height="22" rx="3" fill="#F6E7C4"/><rect x="42" y="30" width="16" height="22" rx="3" fill="#E2B970"/><rect x="6" y="24" width="16" height="6" fill="#999"/><rect x="24" y="24" width="16" height="6" fill="#999"/><rect x="42" y="24" width="16" height="6" fill="#999"/></svg>',
+  剪刀:'<svg viewBox="0 0 64 64"><circle cx="18" cy="48" r="8" fill="none" stroke="#F0644F" stroke-width="4"/><circle cx="40" cy="52" r="8" fill="none" stroke="#F0644F" stroke-width="4"/><path d="M22 42L52 8M36 46L30 6" stroke="#7A8691" stroke-width="5" stroke-linecap="round"/></svg>',
+  鐵鎚:'<svg viewBox="0 0 64 64"><rect x="12" y="8" width="34" height="14" rx="3" fill="#6E747A"/><path d="M30 22v36" stroke="#C98A4B" stroke-width="7" stroke-linecap="round"/></svg>',
+  磁鐵:'<svg viewBox="0 0 64 64"><path d="M12 10v24a20 20 0 0 0 40 0V10H40v24a8 8 0 0 1-16 0V10z" fill="#E03C31"/><rect x="12" y="6" width="12" height="10" fill="#C9D6E0"/><rect x="40" y="6" width="12" height="10" fill="#C9D6E0"/></svg>',
+  釘書機:'<svg viewBox="0 0 64 64"><rect x="6" y="40" width="52" height="10" rx="4" fill="#3D7FA6"/><path d="M8 38q0-14 14-14h32q4 0 4 4v8H8z" fill="#4FB3EA"/><circle cx="14" cy="44" r="3" fill="#fff"/></svg>',
+  溫度計:'<svg viewBox="0 0 64 64"><rect x="26" y="4" width="12" height="44" rx="6" fill="#fff" stroke="#7A8691" stroke-width="3"/><circle cx="32" cy="50" r="10" fill="#E03C31"/><rect x="30" y="20" width="4" height="30" fill="#E03C31"/></svg>'
+};
+const ALIAS={水量:'量筒',糖的量:'量匙',攪拌的速度:'玻棒',燒杯的大小:'燒杯',水的溫度:'溫度計',糖的種類:'砂糖'};
+const face=n=>ICON[n]||ICON[ALIAS[n]]||'<span class="emj">🧪</span>';
+function acard(n,cls=''){return el('div',{class:'ac '+cls},el('span',{class:'em',html:face(n)}),el('span',{class:'nm'},n))}
+
+/* ---------- 燒杯（實驗台） ----------
+   st：water 清水、pile 粉末還沒攪、float 懸浮、sink 沉底、cloudy 混濁＋沉澱、milky 乳白、brown 淺褐透明、clear 透明
+   lv：水量 0~1；sed：杯底沉澱顆粒數；pc：粉末顏色 */
+const PCOL={黑胡椒粒:'#2A211E',細沙:'#7A6248',麵粉:'#F4EFE2',奶粉:'#F1DDB0',砂糖:'#D9A75A',食鹽:'#FFFFFF'};
+const AFTER={黑胡椒粒:'float',細沙:'sink',麵粉:'cloudy',奶粉:'milky',砂糖:'brown',食鹽:'clear'};
+function beaker({lv=.6,st='water',pc='#fff',sed=0,label='',w=110,warm=0}={}){
+  const top=96-lv*78;const H=96-top;let wc='#BFE6FA',op=.75,ex='';
+  if(st==='cloudy'){wc='#E9E4D6';op=.95}else if(st==='milky'){wc='#F6EBD3';op=.97}else if(st==='brown'){wc='#E6C489';op=.8}
+  if(warm)wc=warm>0?'#F7C6B3':'#BFD9FA';
+  const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  if(st==='pile')ex=`<path d="M30 96 Q40 ${84} 50 82 Q62 84 70 96Z" fill="${pc}" stroke="#0002"/>`;
+  if(st==='float')ex=R(26,i=>`<circle cx="${24+(i*37)%54}" cy="${top+3+((i*23)%Math.max(8,H-10))}" r="1.8" fill="${PCOL.黑胡椒粒}"/>`)+R(10,i=>`<circle cx="${22+i*6}" cy="${top+1.5}" r="2" fill="${PCOL.黑胡椒粒}"/>`);
+  if(st==='sink')ex=`<path d="M20 96 Q50 86 80 96Z" fill="${PCOL.細沙}"/>`+R(14,i=>`<circle cx="${24+(i*13)%52}" cy="${93-(i%3)*2}" r="1.6" fill="#4E3C2A"/>`);
+  if(st==='cloudy')ex=`<path d="M20 96 Q50 88 80 96Z" fill="#FFFFFF" stroke="#D9D2C0"/>`;
+  if(sed>0)ex+=R(Math.min(sed*6,30),i=>`<rect x="${24+(i*11)%52}" y="${92-Math.floor(i/9)*2.4}" width="3" height="3" fill="${pc}" stroke="#0003" stroke-width=".5"/>`);
+  return `<svg viewBox="0 0 100 110" width="${w}" style="max-width:100%;height:auto" aria-hidden="true">
+    <path d="M18 ${top}h64v${H-4}q0 4-4 4H22q-4 0-4-4z" fill="${wc}" opacity="${op}"/>${ex}
+    <path d="M18 ${top} q32 4 64 0" stroke="#3D7FA6" stroke-width="1.2" fill="none" opacity=".6"/>
+    <path d="M14 10h72M18 10v82q0 6 6 6h52q6 0 6-6V10" fill="none" stroke="#3D7FA6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M70 30h8M70 46h8M70 62h8M70 78h8" stroke="#3D7FA6" stroke-width="1.5"/>
+    ${label?`<text x="50" y="108" text-anchor="middle" font-size="11" fill="#1F3A4A" font-family="Huninn,sans-serif">${label}</text>`:''}</svg>`;
+}
+
+/* 拖曳（手指或滑鼠）；放開時回傳座標。也支援「先點卡片再點位置」 */
+function dragable(node,onDrop,onHover){
+  node.addEventListener('pointerdown',e=>{
+    if(node.classList.contains('placed')||node.disabled)return;
+    const r=node.getBoundingClientRect();const sx=e.clientX,sy=e.clientY;let moved=false,ghost=null;
+    const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;
+      if(!moved){moved=true;ghost=node.cloneNode(true);ghost.classList.add('dragghost');ghost.classList.remove('sel');ghost.style.width=r.width+'px';document.body.append(ghost);node.classList.add('lift')}
+      ghost.style.transform=`translate(${ev.clientX-r.width/2}px,${ev.clientY-r.height/2}px) scale(1.05)`;if(onHover)onHover(ev.clientX,ev.clientY);ev.preventDefault()};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+      if(moved){ghost.remove();node.classList.remove('lift');node._dragged=true;setTimeout(()=>node._dragged=false,60);if(onHover)onHover(-1,-1);if(ev.type==='pointerup')onDrop(ev.clientX,ev.clientY)}};
+    addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  });
+}
+const under=(x,y,sel)=>{const t=x<0?null:document.elementFromPoint(x,y);return t&&t.closest(sel)};
+
+/* ---------- 紀錄 ---------- */
+const GAME='dissolve';
+const KEY='dissolve_v1',NW=5;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let DB=load();
+function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:Array(NW).fill(0),stars:Array(NW).fill(0),time:Array(NW).fill(0),plays:0};const p=DB.players[n];['best','stars','time'].forEach(k=>{while(p[k].length<NW)p[k].push(0)});return p}
+function better(s,t,os,ot){return s>os||(s===os&&s>0&&t>0&&(!ot||t<ot))}
+function fmt(sec){if(!sec)return '—';sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
+
+/* ====== Supabase（和其他遊戲同一個專案，資料存在 dissolve_scores 表） ====== */
+const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
+const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
+const WKEY=['w1','w2','w3','w4','boss'];
+const REMOTE=/*CLOUD_ON*/true;
+function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
+function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
+async function pullMine(){if(!REMOTE||!DB.current)return;try{
+  const rows=await sb('/rest/v1/dissolve_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,w4,boss)&select=world,score,secs,stars')||[];
+  const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
+    if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
+async function pushScore(i,secs){const p=player();const id=pid(DB.current);
+  const rank=await sb('/rest/v1/rpc/submit_dissolve',{p_world:WKEY[i],p_id:id,p_name:DB.current,p_score:p.best[i],p_secs:p.time[i]||secs,p_stars:p.stars[i]});
+  const tot=p.best.reduce((a,b)=>a+b,0),ts=p.time.reduce((a,b,k)=>a+(p.best[k]>0?(b||0):0),0)||secs;
+  await sb('/rest/v1/rpc/submit_dissolve',{p_world:'total',p_id:id,p_name:DB.current,p_score:tot,p_secs:ts,p_stars:p.stars.reduce((a,b)=>a+b,0)});
+  return rank}
+async function cloudBoard(world){const rows=await sb('/rest/v1/dissolve_scores?world=eq.'+world+'&select=name,score,secs&order=score.desc,secs.asc&limit=30')||[];return rows.map(r=>({n:r.name,v:r.score,t:r.secs}))}
+function starsFor(s,m){const r=s/m;return r>=.9?3:r>=.7?2:r>=.4?1:0}
+function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span></span>'}
+
+/* ---------- 世界 ---------- */
+const FLASK='<path d="M24 6h16v6h-2v14l14 24q3 8-6 8H18q-9 0-6-8l14-24V12h-2z" fill="#E8F6FC" stroke="#12777C" stroke-width="3" stroke-linejoin="round"/><path d="M17 42h30l6 10q2 4-4 4H15q-6 0-4-4z" fill="#7C5CD6"/><circle cx="28" cy="48" r="2.5" fill="#fff"/><circle cx="36" cy="44" r="1.8" fill="#fff"/>';
+const WORLDS=[
+ {name:'實驗前準備',sub:'找出要用的器材、量好一樣多的水，學會舀「一平匙」',color:'#D4F1F2',ico:'<path d="M18 8h28v44q0 4-4 4H22q-4 0-4-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="3"/><path d="M18 30h28v22q0 4-4 4H22q-4 0-4-4z" fill="#9AD5F5"/><path d="M36 12h8M36 20h8M36 28h8" stroke="#12777C" stroke-width="2"/><circle cx="52" cy="48" r="8" fill="#FFC83D"/><path d="M48 48l3 3 5-6" stroke="#fff" stroke-width="2.5" fill="none"/>',run:w1},
+ {name:'攪一攪，看一看',sub:'畫圈攪拌 6 杯粉末水，觀察誰溶解、誰沉底、誰浮著',color:'#E6DEFA',ico:'<path d="M14 12h36v40q0 4-4 4H18q-4 0-4-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="3"/><path d="M14 30h36v22q0 4-4 4H18q-4 0-4-4z" fill="#E6C489"/><path d="M40 4L26 44" stroke="#7C5CD6" stroke-width="4" stroke-linecap="round"/><path d="M20 40q12 8 24 0" stroke="#fff" stroke-width="2.5" fill="none"/>',run:w2},
+ {name:'溶解與飽和',sub:'一匙一匙加鹽和糖，直到杯底出現沉澱',color:'#FFE6B3',ico:'<path d="M8 14h22v36q0 4-4 4H12q-4 0-4-4z" fill="#BFE6FA" stroke="#12777C" stroke-width="2.5"/><path d="M34 14h22v36q0 4-4 4H38q-4 0-4-4z" fill="#E6C489" stroke="#12777C" stroke-width="2.5"/><rect x="12" y="48" width="4" height="4" fill="#fff" stroke="#999"/><rect x="18" y="48" width="4" height="4" fill="#fff" stroke="#999"/><rect x="40" y="48" width="4" height="4" fill="#C9963E"/>',run:w3},
+ {name:'加速溶解大挑戰',sub:'快攪還是慢攪？冷水還是熱水？先猜再做實驗',color:'#FFDCD3',ico:'<circle cx="32" cy="34" r="22" fill="#fff" stroke="#12777C" stroke-width="3"/><path d="M32 34V18M32 34l10 6" stroke="#F0644F" stroke-width="4" stroke-linecap="round"/><rect x="27" y="4" width="10" height="7" rx="2" fill="#12777C"/>',run:w4},
+ {name:'魔王關：混濁怪',sub:'混濁怪把溶解知識攪得一團亂！答對就能讓水變清澈',color:'#E9E4D6',ico:'<path d="M12 50 Q8 22 32 14 Q56 22 52 50 Z" fill="#B7AE96"/><circle cx="25" cy="32" r="5" fill="#fff"/><circle cx="40" cy="32" r="5" fill="#fff"/><circle cx="26" cy="33" r="2" fill="#1F3A4A"/><circle cx="39" cy="31" r="2" fill="#1F3A4A"/><path d="M24 44 q4 -4 8 0 q4 4 8 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="16" cy="18" r="3" fill="#B7AE96"/><circle cx="50" cy="16" r="4" fill="#B7AE96"/>',run:w5,boss:true}
+];
+
+/* ---------- 首頁 ---------- */
+function header(){const p=DB.current;
+  return el('div',{class:'top'},el('div',{class:'logo'},el('span',{html:'<svg width="40" height="40" viewBox="0 0 64 64">'+FLASK+'</svg>'}),el('h1',{},'溶解實驗室')),p?el('span',{class:'chip'},'玩家：'+p):null)}
+const HERO_ART='<svg class="hero-art" viewBox="0 0 150 130" style="width:100%;height:auto" aria-hidden="true"><rect width="150" height="130" rx="20" fill="#D4F1F2"/><rect x="0" y="96" width="150" height="34" fill="#A79BC8"/><path d="M20 40h34v52q0 6-6 6H26q-6 0-6-6z" fill="#fff" stroke="#12777C" stroke-width="3"/><path d="M20 62h34v30q0 6-6 6H26q-6 0-6-6z" fill="#E6C489"/><path d="M48 24L34 84" stroke="#7C5CD6" stroke-width="4" stroke-linecap="round"/><path d="M84 18h14v6h-2v20l16 28q3 8-6 8H76q-9 0-6-8l16-28V24h-2z" fill="#fff" stroke="#12777C" stroke-width="3" stroke-linejoin="round"/><path d="M74 64h36l6 10q2 4-4 4H72q-6 0-4-4z" fill="#7CC4EE"/><circle cx="90" cy="58" r="3" fill="#7CC4EE"/><circle cx="96" cy="48" r="2" fill="#7CC4EE"/><path d="M118 60h22v30H118z" fill="#fff" stroke="#12777C" stroke-width="2.5"/><path d="M118 78h22v12H118z" fill="#BFE6FA"/><circle cx="124" cy="20" r="10" fill="#FFC83D"/></svg>';
+function shakeInput(i){i.focus();shake(i)}
+function home(){
+  const bzN=(function(){try{return localStorage.getItem('bz_name')||''}catch(e){return ''}})();
+  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(()=>{if(!CUR)home()});}
+  CUR=null;app.innerHTML='';app.append(header());
+  const pl=player();
+  const input=el('input',{id:'nm',placeholder:'輸入你的名字',maxlength:'12',value:DB.current||''});if(bzN)input.readOnly=true;
+  const names=Object.keys(DB.players);
+  app.append(el('div',{class:'panel hero'},
+    el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期・三上自然：揭開「溶解」的神秘面紗'),
+      el('p',{},'當個小小科學家！量水、畫圈攪拌、一匙一匙加到飽和、比賽誰溶得快，最後打倒混濁怪。每關會計時，分數一樣時比誰的時間短。'),
+      el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(()=>{if(!CUR)home()})}},'就是我')),
+      names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
+    el('div',{html:HERO_ART})));
+  const grid=el('div',{class:'worlds'});
+  WORLDS.forEach((w,i)=>{
+    const unlocked=i===0||(pl&&pl.stars[i-1]>=1);
+    const b=el('button',{class:'world'+(w.boss?' boss':'')+(unlocked?'':' locked'),onclick:()=>{if(!pl)return shakeInput(input);if(unlocked)play(i)}},
+      el('div',{class:'ico',style:'background:'+w.color,html:'<svg width="56" height="56" viewBox="0 0 64 64">'+w.ico+'</svg>'}),
+      el('div',{},el('h3',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),el('div',{class:'sub'},w.sub),
+        el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(unlocked?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 上一關拿到 1 顆星就打開</span>')})));
+    if(!unlocked)b.setAttribute('aria-disabled','true');
+    grid.append(b)});
+  app.append(grid);
+  app.append(el('div',{class:'row'},el('button',{class:'ghost',onclick:()=>board(0)},'排行榜'),pl?el('button',{class:'ghost',onclick:card},'我的成績卡'):null));
+}
+
+/* ---------- 排行榜 ---------- */
+async function board(tab=0){
+  if(typeof tab!=='number')tab=0;
+  app.innerHTML='';app.append(header());
+  const tabs=['總分',...WORLDS.map(w=>w.boss?'魔王關':w.name)];
+  let rows=[],failed=false;
+  if(REMOTE){app.append(el('div',{class:'panel'},'正在讀取排行榜…'));try{rows=await cloudBoard(tab===0?'total':WKEY[tab-1])}catch(e){failed=true}if(window.bzStats)await bzStats(GAME);app.innerHTML='';app.append(header())}
+  else rows=Object.entries(DB.players).map(([n,p])=>{const tm=p.time||[];const b=p.best;return tab===0?{n,v:b.reduce((a,c)=>a+c,0),t:tm.reduce((a,c,i)=>a+(b[i]>0?(c||0):0),0)}:{n,v:b[tab-1]||0,t:tm[tab-1]}}).filter(r=>r.v>0).sort(cmpRow);
+  const tbl=el('table',{class:'lb'},el('tr',{},el('th',{},'名次'),el('th',{},'名字'),REMOTE?el('th',{style:'text-align:right'},'次數'):null,el('th',{style:'text-align:right'},'時間'),el('th',{style:'text-align:right'},'分數')));
+  rows.forEach((r,i)=>tbl.append(el('tr',{class:r.n===DB.current?'me':''},el('td',{},i<3?['🥇','🥈','🥉'][i]:String(i+1)),el('td',{},r.n+(REMOTE&&window.bzTag?bzTag(GAME,r.n):'')),REMOTE?el('td',{style:'text-align:right'},String(window.bzPlays?bzPlays(GAME,r.n):0)):null,el('td',{style:'text-align:right'},fmt(r.t)),el('td',{class:'n'},String(r.v)))));
+  let armed=false;
+  const clr=el('button',{class:'ghost',onclick:()=>{if(!armed){armed=true;clr.textContent='再按一次確定清除';clr.className='warn';return}DB={players:{},current:''};save();home()}},'清除這台裝置的紀錄');
+  app.append(el('div',{class:'panel',style:'display:flex;flex-direction:column;gap:12px'},
+    el('h2',{style:'font-size:24px'},REMOTE?'全校排行榜（前 30 名）':'排行榜（這台裝置）'),
+    el('div',{class:'tabs'},tabs.map((t,i)=>el('button',{class:i===tab?'on':'',onclick:()=>board(i)},t))),
+    failed?el('p',{class:'small'},'排行榜暫時連不上，請確認網路後按「重新整理」。'):rows.length?el('div',{style:'overflow-x:auto'},tbl):el('p',{class:'small'},'還沒有人上榜。輸入名字開始玩，第一名就是你！'),
+    el('p',{class:'small'},'分數高的排前面；分數一樣，時間短的排前面。'+(REMOTE?'🏆 = 每一關都過關；次數 = 總共玩了幾關。':'這個版本的排行榜只記在這台裝置上。'))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖'),REMOTE?el('button',{class:'ghost',onclick:()=>board(tab)},'重新整理'):clr));
+}
+
+/* ---------- 成績卡 ---------- */
+function card(){
+  const p=player();if(!p)return home();
+  const total=p.best.reduce((a,b)=>a+b,0);
+  const d=new Date();const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  app.innerHTML='';app.append(header());
+  app.append(el('div',{class:'panel'},el('div',{class:'card'},
+    el('h2',{style:'font-size:24px'},'溶解實驗室 成績卡'),
+    el('div',{},'名字：'+DB.current+'　　日期：'+ds),
+    WORLDS.map((w,i)=>el('div',{html:(w.boss?'魔王關':'世界 '+(i+1)+' '+w.name)+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])})),
+    el('div',{style:'font-family:var(--display);font-size:22px'},'總分 '+total+'　星星 '+p.stars.reduce((a,b)=>a+b,0)+' / '+(NW*3)))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖')));
+}
+
+/* ---------- 遊戲框架 ---------- */
+let CUR=null;
+function play(i){
+  const w=WORLDS[i];app.innerHTML='';
+  const sc=el('span',{class:'score'},'0 分');const tm=el('span',{class:'score',style:'color:var(--ink)'},'⏱ 0:00');
+  const bar=el('i');const stage=el('div',{class:'stage'});const t0=Date.now();
+  const token={};CUR=token;
+  const timer=setInterval(()=>{if(CUR!==token){clearInterval(timer);return}tm.textContent='⏱ '+fmt((Date.now()-t0)/1000||0.4)},500);
+  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 地圖'),el('h2',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
+  const ctx={stage,score:0,max:0,step:0,N:1,alive:()=>CUR===token,
+    add(n){this.score+=n;sc.textContent=this.score+' 分'},
+    tick(got,pts){this.max+=pts;this.add(got);bar.style.width=(++this.step/this.N*100)+'%'}};
+  window.scrollTo(0,0);
+  w.run(ctx).then(()=>{if(CUR!==token)return;clearInterval(timer);finish(i,ctx.score,ctx.max,Math.max(1,Math.round((Date.now()-t0)/1000)))});
+}
+function finish(i,score,max,secs){
+  const p=player();score=Math.max(0,score);let st=starsFor(score,max||1);if(WORLDS[i].boss&&score<max)st=Math.min(st,2);
+  const isBest=better(score,secs,p.best[i],p.time[i]);
+  if(isBest){p.best[i]=score;p.time[i]=secs}
+  p.stars[i]=Math.max(p.stars[i],st);p.plays++;save();
+  CUR=null;app.innerHTML='';app.append(header());
+  const msg=st===3?'太厲害了，你是溶解小博士！':st===2?'很棒！再挑戰一次拿三顆星？':st===1?(i<NW-1?'過關了！下一關已經打開。':'過關了！混濁怪被打倒，水變清澈了！'):'再練習一次，拿到 1 顆星就能過關。';
+  const up=REMOTE?el('div',{class:'small'},'成績上傳中…'):null;
+  if(REMOTE&&window.bzLog)bzLog(GAME,WKEY[i],score,st>=1);
+  if(REMOTE)pushScore(i,secs).then(r=>{up.textContent='已登記到全校排行榜！這一關你目前第 '+r+' 名。'}).catch(()=>{up.textContent='連線失敗，成績先存在這台裝置，下次玩完會一起上傳。'});
+  app.append(el('div',{class:'panel result'},
+    el('h2',{style:'font-size:26px'},WORLDS[i].name+' 完成'),
+    el('div',{class:'bigstars',html:'★'.repeat(st)+'<span class="off">'+'★'.repeat(3-st)+'</span>'}),
+    el('div',{style:'font-family:var(--display);font-size:30px;color:var(--leaf-d)'},score+' / '+max+' 分'),
+    el('div',{style:'font-family:var(--display);font-size:20px'},'用時 '+fmt(secs)+(p.time[i]&&!isBest?'　（最佳 '+p.best[i]+' 分・'+fmt(p.time[i])+'）':'')),
+    isBest&&score>0?el('div',{class:'chip'},'新紀錄！'):null,up,el('p',{},msg),
+    el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<NW-1&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一關'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
+  sfx(st>0);
+}
+function waitBtn(parent,label){return new Promise(r=>{const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();r()};parent.append(b);b.focus({preventScroll:true})})}
+function intro(ctx,tag,text){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:text}));return waitBtn(S,'開始 →')}
+
+/* ====== 玩法 1：拖曳分類（可限時） ======
+   zones:[{k,label,bg}]  items:[{n,z,why}]  答錯：卡片回到原處，說明為什麼 */
+function sortGame(ctx,{tag,title,zones,items,limit=0,pts=10,okMsg}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';
+    const cd=limit?el('span',{class:'cd'}):null;
+    S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),cd),el('div',{class:'q'},title),
+      el('div',{class:'small'},'把卡片拖到正確的地方；也可以先點卡片，再點地方。'));
+    const zw=el('div',{class:'zones z'+zones.length});const ZE={};
+    zones.forEach(z=>{const d=el('div',{class:'zone',style:'background:'+z.bg,'data-z':z.k},el('div',{class:'zh'},z.label),el('div',{class:'zin'}));ZE[z.k]=d;zw.append(d);
+      d.addEventListener('click',()=>{if(sel)drop(sel,z.k)})});
+    const tray=el('div',{class:'tray'});const fb=el('div',{class:'fb',hidden:''});
+    S.append(zw,tray,fb);
+    let sel=null,left=items.length,done=false,tid=0;const W=new Map();
+    const zl=k=>zones.find(z=>z.k===k).label;
+    shuffle(items).forEach(it=>{const c=acard(it.n,'drag');if(AUTOTEST)c.dataset.ans=it.z;it.el=c;tray.append(c);
+      c.addEventListener('click',e=>{if(c.classList.contains('placed'))return;e.stopPropagation();if(done||c._dragged)return;if(sel)sel.el.classList.remove('sel');if(sel===it){sel=null;return}sel=it;c.classList.add('sel')});
+      dragable(c,(x,y)=>{const z=under(x,y,'.zone');if(z)drop(it,z.dataset.z)},(x,y)=>{const z=under(x,y,'.zone');Object.values(ZE).forEach(d=>d.classList.toggle('hot',d===z))})});
+    function drop(it,k){if(done||it.el.classList.contains('placed'))return;it.el.classList.remove('sel');sel=null;
+      if(it.z===k){const p=ptsFor(pts,W.get(it)||0);ctx.tick(p,pts);sfx(true);it.el.classList.add('placed','pop');ZE[k].querySelector('.zin').append(it.el);
+        fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+it.n+' 放對了！'+(it.ok||'');if(--left===0)end()}
+      else{W.set(it,(W.get(it)||0)+1);sfx(false);shake(it.el);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+it.n+' 不是放在「'+zl(k)+'」。'+it.why}}
+    function end(timeout){if(done)return;done=true;clearInterval(tid);
+      if(timeout){const rest=items.filter(it=>!it.el.classList.contains('placed'));rest.forEach(it=>{ctx.tick(0,pts);it.el.classList.add('placed','missed');ZE[it.z].querySelector('.zin').append(it.el)});
+        fb.hidden=false;fb.className='fb bad';fb.innerHTML='⏰ 時間到！虛線框的卡片是你還沒放的，看看它們應該在哪一邊。'}
+      else if(okMsg){fb.hidden=false;fb.className='fb ok';fb.innerHTML='🎉 全部放好了！'+okMsg}
+      waitBtn(S,'下一步 →').then(res)}
+    if(limit){const t0=Date.now();const upd=()=>{if(!ctx.alive()){clearInterval(tid);return}const r=Math.max(0,limit-Math.floor((Date.now()-t0)/1000));cd.textContent='⏳ 剩 '+r+' 秒';if(r<=0)end(true)};upd();tid=setInterval(upd,250)}
+  });
+}
+
+/* ====== 玩法 5：○× 快問快答（每題限時） ====== */
+function oxGame(ctx,{tag,items,secs=15,pts=10,ask='這句話對嗎？'}){
+  return new Promise(async res=>{
+    const S=ctx.stage;
+    for(const [i,it] of shuffle(items).entries()){
+      if(!ctx.alive())return;
+      await new Promise(next=>{
+        S.innerHTML='';const bar=el('i');
+        S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'第 '+(i+1)+' / '+items.length+' 題')),
+          el('div',{class:'tbar'},bar),el('div',{class:'q'},ask),el('div',{class:'scene'},it.s));
+        const fb=el('div',{class:'fb',hidden:''});let done=false;const t0=Date.now();
+        const o=el('button',{class:'o','aria-label':'正確'},'○'),x=el('button',{class:'x','aria-label':'錯誤'},'×');
+        if(AUTOTEST)(it.ok?o:x).dataset.ans='1';
+        const ans=v=>{if(done)return;done=true;clearInterval(tid);o.disabled=x.disabled=true;
+          if(v===it.ok){sfx(true);ctx.tick(pts,pts);fb.className='fb ok';fb.innerHTML='✔ 答對了！'+it.exp}
+          else{sfx(false);ctx.tick(0,pts);fb.className='fb bad';fb.innerHTML=(v===null?'⏰ 時間到！':'✘ ')+it.why}
+          fb.hidden=false;(it.ok?o:x).style.outline='5px solid var(--sun)';waitBtn(S,'下一題 →').then(next)};
+        o.onclick=()=>ans(true);x.onclick=()=>ans(false);
+        const tid=setInterval(()=>{if(!ctx.alive()){clearInterval(tid);return}const r=1-(Date.now()-t0)/1000/secs;bar.style.width=Math.max(0,r*100)+'%';if(r<=0)ans(null)},100);
+        S.append(el('div',{class:'ox'},o,x),fb);
+      });
+    }
+    res();
+  });
+}
+
+/* ====== 一般選擇題（魔王關用）：答錯給提示可重答，第 3 次才揭曉 ====== */
+function pick(parent,{q,opts,ans=0,hint,explain,pts=10}){
+  return new Promise(res=>{
+    const box=el('div',{class:'qbox'});box.append(el('div',{class:'q',html:q}));
+    const wrap=el('div',{class:'opts'});const fb=el('div',{class:'fb',hidden:''});const btns=[];let done=false,wrong=0;
+    const end=got=>{done=true;btns.forEach(b=>b.disabled=true);btns[ans].classList.add('ok');btns[ans].disabled=false;
+      const nx=el('button',{},'下一題 →');nx.onclick=()=>{box.remove();res(got)};box.append(el('div',{class:'ctrl'},nx));nx.focus({preventScroll:true})};
+    shuffle(opts.map((_,i)=>i)).forEach(i=>{const o=opts[i];
+      const b=el('button',{},o);if(AUTOTEST&&i===ans)b.dataset.ans='1';
+      b.onclick=()=>{if(done||b.disabled)return;
+        if(i===ans){b.classList.add('ok');sfx(true);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 答對了！'+explain;end(ptsFor(pts,wrong))}
+        else{wrong++;b.classList.add('bad');b.disabled=true;sfx(false);fb.hidden=false;fb.className='fb bad';
+          if(wrong>=2){fb.innerHTML='答案是「'+opts[ans]+'」。'+explain;end(0)}else fb.innerHTML='✘ 💡 提示：'+hint+' 再試一次！'}};
+      btns[i]=b;wrap.append(b)});
+    box.append(wrap,fb);parent.append(box);
+  });
+}
+
+/* ====== 單題步驟：清空舞台、標籤＋一題選擇題 ====== */
+async function qStep(ctx,tag,q,pts=10){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag));const g=await pick(S,{...q,pts});ctx.tick(g,pts);return g}
+
+/* ====== 量筒量水：倒到指定刻度（錯了給提示，重新量） ====== */
+function cylSVG(v){const y=v2y(v);let t='';for(let m=0;m<=100;m+=2){const yy=v2y(m),big=m%10===0;t+=`<path d="M60 ${yy}h${big?-16:-8}" stroke="#12777C" stroke-width="${big?2:1}"/>`+(big?`<text x="64" y="${yy+4}" font-size="11" fill="#1F3A4A">${m}</text>`:'')}
+  return `<svg viewBox="0 0 120 270" width="130" aria-hidden="true">${v>0?`<path d="M30 ${y-4}q15 8 30 0V246H30z" fill="#7CC4EE" opacity=".85"/><path d="M30 ${y-4}q15 8 30 0" stroke="#1F5F9E" stroke-width="1.5" fill="none"/>`:''}${t}<path d="M26 12h4M60 12h4M30 12v234h30V12" fill="none" stroke="#12777C" stroke-width="3"/><path d="M14 252h62" stroke="#12777C" stroke-width="7" stroke-linecap="round"/><text x="2" y="10" font-size="10" fill="#5E7A86">毫升</text></svg>`}
+function v2y(v){return 246-v*2.2}
+function measureGame(ctx,{tag,target,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';let v=0,wrong=0;
+    const pic=el('div',{style:'display:flex;justify-content:center'});const now=el('div',{class:'small',style:'text-align:center'});
+    const fb=el('div',{class:'fb',hidden:''});
+    const draw=()=>{pic.innerHTML=cylSVG(v);now.textContent='看刻度：眼睛平視水面最低處';if(AUTOTEST)pic.dataset.v=v};
+    const add=d=>{v=Math.max(0,Math.min(100,v+d));draw()};
+    const btns=el('div',{class:'ctrl',style:'justify-content:center'},
+      el('button',{class:'ghost',onclick:()=>add(10)},'大口倒 +10'),el('button',{class:'ghost',onclick:()=>add(2)},'小口倒 +2'),el('button',{class:'ghost',onclick:()=>add(-2)},'倒掉一點 −2'));
+    const ok=el('button',{},'量好了！');
+    ok.onclick=()=>{if(v===target){sfx(true);ctx.tick(ptsFor(pts,wrong),pts);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 剛好 '+target+' 毫升！量筒可以量出比較精準的水量，每一杯都要用同樣的方法量。';btns.remove();ok.remove();waitBtn(S,'下一步 →').then(res)}
+      else{wrong++;sfx(false);shake(pic);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 小提示：'+(v<target?'水還不夠喔':'水太多了')+'！眼睛和水面一樣高，看水面<b>最低處</b>對到哪一條刻度線，每一小格是 2 毫升。再調整一次。'}};
+    if(AUTOTEST)ok.dataset.target=target;
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:'用量筒量出 <b>'+target+' 毫升</b> 的水。'}),pic,now,btns,el('div',{class:'ctrl',style:'justify-content:center'},ok),fb);draw();
+  });
+}
+
+/* ====== 找出水量不一樣的燒杯 ====== */
+const SIX=['黑胡椒粒','細沙','麵粉','奶粉','砂糖','食鹽'];
+function oddGame(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';const odd=Math.random()*6|0;const d=Math.random()<.5?-.16:.16;let wrong=0,done=false;
+    const fb=el('div',{class:'fb',hidden:''});const row=el('div',{class:'bk6'});
+    SIX.forEach((n,i)=>{const b=el('button',{class:'bk',html:beaker({lv:.55+(i===odd?d:0),label:n,w:90})});if(AUTOTEST&&i===odd)b.dataset.ans='1';
+      b.onclick=()=>{if(done||b.disabled)return;
+        if(i===odd){done=true;sfx(true);b.classList.add('ok-b');ctx.tick(ptsFor(pts,wrong),pts);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 抓到了！「'+n+'」那杯的水'+(d>0?'太多':'太少')+'。水量不一樣，就不能公平比較 6 種粉末的溶解情形，要重新量。';waitBtn(S,'下一步 →').then(res)}
+        else{wrong++;sfx(false);shake(b);b.disabled=true;fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 小提示：這杯的水面和旁邊的一樣高。看看每杯水面對到哪一條刻度線。'}};
+      row.append(b)});
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},'實驗前檢查：哪一杯的水量和別人不一樣？'),row,fb);
+  });
+}
+
+/* ====== 排順序：依序點步驟 ====== */
+function orderGame(ctx,{tag,title,steps,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';let k=0,wrong=0;
+    const done=el('ol',{class:'steps'});const box=el('div',{class:'opts'});const fb=el('div',{class:'fb',hidden:''});
+    shuffle(steps.map((s,i)=>({s,i}))).forEach(o=>{const b=el('button',{},o.s);if(AUTOTEST)b.dataset.ord=o.i;
+      b.onclick=()=>{if(b.disabled)return;
+        if(o.i===k){sfx(true);k++;b.remove();done.append(el('li',{class:'pop'},o.s));fb.hidden=true;
+          if(k===steps.length){ctx.tick(Math.max(0,pts-3*wrong),pts);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 順序全對！';waitBtn(S,'下一步 →').then(res)}}
+        else{wrong++;sfx(false);shake(b);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 小提示：'+steps.hint[k]}};
+      box.append(b)});
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},title),done,box,fb);
+  });
+}
+
+/* ====== 畫圈攪拌：手指在燒杯上畫圈，次數要剛好 ====== */
+function stirOne(ctx,{tag,name,target,idx,total,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';let acc=0,last=null,wrong=0,warned=false,done=false,dir=0,back=0;
+    const pic=el('div',{class:'stirbox'});const rod=el('div',{class:'rod'});
+    const cnt=el('div',{class:'cnt'},'0 / '+target+' 圈');const fb=el('div',{class:'fb',hidden:''});
+    const turns=()=>Math.floor(Math.abs(acc)/(2*Math.PI));
+    const draw=st=>{pic.innerHTML=beaker({lv:.6,st,pc:PCOL[name],w:220});pic.append(rod)};draw('pile');
+    const upd=()=>{cnt.textContent=turns()+' / '+target+' 圈'};
+    pic.addEventListener('pointerdown',e=>{if(done)return;pic.setPointerCapture(e.pointerId);last=ang(e)});
+    pic.addEventListener('pointermove',e=>{if(done||last===null)return;e.preventDefault();const a=ang(e);let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;last=a;
+      if(!dir&&Math.abs(acc)>1)dir=Math.sign(acc);
+      if(dir&&Math.sign(d)===-dir){back+=Math.abs(d);if(back>2&&!warned){warned=true;fb.hidden=false;fb.className='fb bad';fb.innerHTML='💡 要朝<b>同一個方向</b>輕輕攪拌，不要忽左忽右喔！'}return}
+      back=0;acc+=d;const r=pic.getBoundingClientRect();rod.style.left=(e.clientX-r.left)+'px';rod.style.top=(e.clientY-r.top)+'px';upd()});
+    const stop=()=>{last=null};pic.addEventListener('pointerup',stop);pic.addEventListener('pointercancel',stop);
+    function ang(e){const r=pic.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height*.62),e.clientX-(r.left+r.width/2))}
+    const tap=el('button',{class:'ghost'},'點一下＝攪一圈');tap.onclick=()=>{if(done)return;acc+=2*Math.PI*(dir||1)+.01*(dir||1);if(!dir)dir=1;upd()};
+    const ok=el('button',{},'攪好了！');if(AUTOTEST)ok.dataset.target=target;
+    ok.onclick=()=>{if(done)return;const n=turns();
+      if(n===target){done=true;sfx(true);ctx.tick(ptsFor(pts,wrong),pts);draw(AFTER[name]);tap.remove();ok.remove();
+        fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 剛好 '+target+' 圈！看看這杯「'+name+'」變成什麼樣子了？先記在心裡，等一下要回答喔。';waitBtn(S,idx<total-1?'下一杯 →':'去觀察結果 →').then(res)}
+      else{wrong++;sfx(false);shake(pic);acc=0;dir=0;warned=false;upd();fb.hidden=false;fb.className='fb bad';
+        fb.innerHTML='✘ 💡 小提示：你攪了 '+n+' 圈，規定是 <b>'+target+' 圈</b>。每杯攪拌的次數要一樣，比較才公平！這杯重來一次。'}};
+    S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'第 '+(idx+1)+' / '+total+' 杯')),
+      el('div',{class:'q',html:'在燒杯上<b>用手指畫圈</b>攪拌「'+name+'」，剛好 <b>'+target+' 圈</b>就按「攪好了」。'}),pic,el('div',{class:'ctrl',style:'justify-content:center'},cnt,tap,ok),fb);
+  });
+}
+
+/* ====== 飽和實驗：一匙一匙加，出現沉澱就停 ====== */
+function satGame(ctx,{tag,L,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';const fb=el('div',{class:'fb',hidden:''});
+    const K=[{n:'食鹽',c:'#FFFFFF',st:'clear',L:L.salt},{n:'砂糖',c:'#D9A75A',st:'brown',L:L.sugar}];
+    const fin=el('button',{disabled:''},'兩杯都做完了 →');let wrong=0;
+    const box=el('div',{class:'sat'});
+    K.forEach(k=>{k.a=0;k.pic=el('div');k.lab=el('div',{class:'cnt'},'已加入 0 平匙');
+      k.btn=el('button',{},'加一平匙'+k.n+'並攪拌');if(AUTOTEST)k.btn.dataset.l=k.L;
+      const draw=()=>{k.pic.innerHTML=beaker({lv:.45,st:k.a?k.st:'water',pc:k.c,sed:Math.max(0,k.a-k.L),w:150})};draw();
+      k.btn.onclick=()=>{if(k.a>k.L){wrong++;sfx(false);shake(k.pic);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 杯底已經出現沉澱了，代表'+k.n+'不能再溶解，這時就要<b>停止加入、停止記錄</b>。';return}
+        k.a++;draw();k.lab.textContent='已加入 '+k.a+' 平匙';
+        if(k.a>k.L){sfx(true);k.done=true;k.btn.classList.add('ghost');fb.hidden=false;fb.className='fb ok';fb.innerHTML='👀 加到第 '+k.a+' 匙，'+k.n+'杯底出現<b>沉澱</b>了！攪拌後也不會消失。';if(K.every(x=>x.done))fin.disabled=false}
+        else{fb.hidden=false;fb.className='fb ok';fb.innerHTML='第 '+k.a+' 匙'+k.n+'攪拌後完全溶解了，繼續加。'}};
+      box.append(el('div',{class:'satcol'},el('div',{class:'zh2'},k.n+'＋10 毫升水'),k.pic,k.lab,k.btn))});
+    fin.onclick=()=>{ctx.tick(Math.max(0,pts-3*wrong),pts);res(K.map(k=>k.L))};
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:'兩杯都是 <b>10 毫升</b>的水。每次加入<b>一平匙</b>，攪拌到溶解後再加下一匙，直到杯底出現沉澱。'}),box,fb,el('div',{class:'ctrl'},fin));
+  });
+}
+
+/* ====== 全部選出來（多選） ====== */
+function multiGame(ctx,{tag,q,items,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';let wrong=0;const fb=el('div',{class:'fb',hidden:''});const box=el('div',{class:'opts'});
+    const sel=new Set();
+    items.forEach(it=>{const b=el('button',{},it.t);it.b=b;if(AUTOTEST&&it.ok)b.dataset.ans='1';b.onclick=()=>{if(sel.has(it)){sel.delete(it);b.classList.remove('pickd')}else{sel.add(it);b.classList.add('pickd')}};box.append(b)});
+    const ok=el('button',{},'選好了！');
+    ok.onclick=()=>{const miss=items.filter(i=>i.ok&&!sel.has(i)),bad=items.filter(i=>!i.ok&&sel.has(i));
+      if(!miss.length&&!bad.length){sfx(true);ctx.tick(ptsFor(pts,wrong),pts);items.forEach(i=>{i.b.disabled=true;if(i.ok)i.b.classList.add('ok')});ok.remove();fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 全部選對了！'+(q.ok||'');waitBtn(S,'下一步 →').then(res)}
+      else{wrong++;sfx(false);shake(box);fb.hidden=false;fb.className='fb bad';
+        fb.innerHTML='✘ '+(bad.length?'「'+bad[0].t+'」不對：'+bad[0].why:'還有'+miss.length+'個對的沒選到喔！💡 '+(miss[0].hint||''))+(wrong>=3?'':' 再試一次！');
+        if(wrong>=3){ctx.tick(0,pts);items.forEach(i=>{i.b.disabled=true;i.b.classList.toggle('ok',!!i.ok);i.b.classList.remove('pickd')});ok.remove();fb.innerHTML+=' 綠色的是正確答案。';waitBtn(S,'下一步 →').then(res)}}};
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:q.q}),el('div',{class:'small'},'對的不只一個，全部選出來再按「選好了」。'),box,el('div',{class:'ctrl'},ok),fb);
+  });
+}
+
+/* ====== 對照實驗：先猜，再看計時結果 ====== */
+function raceExp(ctx,{tag,title,A,B,win,concl}){
+  if(Math.random()<.5){[A,B]=[B,A];win=win==='A'?'B':'A'}
+  return new Promise(async res=>{
+    const S=ctx.stage;S.innerHTML='';
+    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:title}));
+    const mk=(o)=>{const p=el('div');const t=el('div',{class:'cnt'},'⏱ 0 秒');return {o,p,t,draw(f){p.innerHTML=beaker({lv:.55,st:f>=1?'brown':'water',pc:'#D9A75A',sed:f>=1?0:Math.ceil((1-f)*5),w:140,warm:o.warm||0})}}};
+    const a=mk(A),b=mk(B);a.draw(0);b.draw(0);
+    S.append(el('div',{class:'sat'},...[a,b].map(x=>el('div',{class:'satcol'},el('div',{class:'zh2'},x.o.n),x.p,el('div',{class:'small'},x.o.d),x.t))));
+    const guess=el('div',{class:'qbox'},el('div',{class:'q'},'🤔 先猜猜看：哪一杯的糖會先完全溶解？'));const g=el('div',{class:'opts'});guess.append(g);S.append(guess);
+    const choice=await new Promise(r=>[[A.n,'A'],[B.n,'B'],['一樣快','=']].forEach(([t,k])=>{const bt=el('button',{},t);if(AUTOTEST&&k===win)bt.dataset.ans='1';bt.onclick=()=>r(k);g.append(bt)}));
+    guess.remove();if(!ctx.alive())return;
+    const fb=el('div',{class:'fb'},'實驗開始！（時間快轉中）');S.append(fb);
+    const T=REDUCE||AUTOTEST?300:3200;const t0=Date.now();
+    await new Promise(r=>{const tick=()=>{if(!ctx.alive())return r();const f=Math.min(1,(Date.now()-t0)/T);
+      [a,b].forEach(x=>{const fx=Math.min(1,f*x.o.max/x.o.sec);x.draw(fx);x.t.textContent='⏱ '+Math.round(Math.min(x.o.sec,f*x.o.max))+' 秒'+(fx>=1?' 溶解完！':'')});
+      if(f<1)requestAnimationFrame(tick);else r()};tick()});
+    if(!ctx.alive())return;
+    const right=choice===win;fb.className='fb '+(right?'ok':'bad');
+    fb.innerHTML=(right?'🎯 你猜對了！':'你猜的和結果不一樣，沒關係，實驗就是要用結果來證明！')+'「'+(win==='A'?A.n:B.n)+'」只花了 '+(win==='A'?A.sec:B.sec)+' 秒，另一杯花了 '+(win==='A'?B.sec:A.sec)+' 秒。';
+    ctx.tick(right?5:0,5);
+    await waitBtn(S,'寫結論 →');if(!ctx.alive())return;
+    S.innerHTML='';S.append(el('div',{class:'sub-h'},tag));const gg=await pick(S,concl);ctx.tick(gg,10);res();
+  });
+}
+
+/* ======================= 題目資料（依老師構想＋翰林三上第 4 單元） ======================= */
+const TOOLS=[
+ {n:'燒杯',z:'need',why:'燒杯用來盛裝水和要溶解的物質，透明的才方便觀察。'},
+ {n:'量筒',z:'need',why:'量筒可以量取比較精準的水量，讓每杯的水一樣多。'},
+ {n:'量匙',z:'need',why:'量匙用來量取粉末，控制每次加入的量。'},
+ {n:'玻棒',z:'need',why:'玻棒用來攪拌加入水中的物質。'},
+ {n:'水',z:'need',why:'溶解實驗就是把粉末放進水裡，一定要有水。'},
+ {n:'粉末',z:'need',why:'要觀察 6 種粉末在水中的情形，當然要準備粉末。'},
+ {n:'剪刀',z:'no',why:'這個實驗不需要剪東西。'},
+ {n:'鐵鎚',z:'no',why:'鐵鎚會敲破燒杯，很危險，實驗用不到。'},
+ {n:'磁鐵',z:'no',why:'磁鐵是用來吸鐵製品的，和溶解實驗沒有關係。'},
+ {n:'釘書機',z:'no',why:'實驗不需要釘東西。'}
+];
+const EYE={q:'讀量筒刻度時，眼睛要在哪裡？'+'<div style="display:flex;justify-content:center"><svg viewBox="0 0 220 150" width="260"><path d="M90 10v130h40V10" fill="none" stroke="#12777C" stroke-width="3"/><path d="M90 74q20 8 40 0V140H90z" fill="#7CC4EE"/><path d="M130 30h-10M130 50h-10M130 70h-10M130 90h-10M130 110h-10" stroke="#12777C" stroke-width="1.5"/><g font-size="22"><text x="10" y="40">👁️</text><text x="10" y="86">👁️</text><text x="10" y="132">👁️</text></g><g font-size="14" fill="#1F3A4A" font-family="Huninn,sans-serif"><text x="44" y="36">甲</text><text x="44" y="82">乙</text><text x="44" y="128">丙</text></g><path d="M40 30L88 74M40 78H88M40 124L88 82" stroke="#F0644F" stroke-dasharray="4 4"/></svg></div>',
+  opts:['乙：眼睛和水面一樣高，看水面最低處','甲：從上面往下看','丙：從下面往上看'],hint:'從上面或下面看，看到的刻度都會偏掉。',explain:'讀量筒時要<b>平視水面最低處</b>，讀到的水量才準確。'};
+const SPOON_STEPS=['用量匙舀滿一匙粉末','用玻棒或直尺把多出來的粉末刮掉','剩下和量匙口一樣平的，就是「一平匙」','把一平匙粉末倒進燒杯'];
+SPOON_STEPS.hint=['要先有粉末，才能刮平喔！','舀滿以後，下一步是把多的刮掉。','刮平以後，就得到「一平匙」了。','最後才把粉末倒進燒杯。'];
+const SPOON_Q=[
+ {q:'剛剛舀完<b>食鹽</b>的量匙，可以直接拿去舀<b>砂糖</b>嗎？',opts:['不行，每種粉末用自己的量匙，或洗乾淨擦乾再用','可以，反正都是白白的粉末','可以，甩一甩就好'],hint:'量匙上會不會還沾著上一種粉末？',explain:'量匙上會沾到上一種粉末，兩種混在一起，就看不出每種物質自己的溶解情形，結果就不準了。'},
+ {q:'6 杯水要各加入多少粉末？',opts:['每杯都加入一樣多：一平匙','食鹽多加一點，比較快看到結果','想加多少就加多少'],hint:'要比較不同的粉末，哪些條件要一樣？',explain:'要公平比較，只有「粉末的種類」不一樣，水量和加入的量都要一樣。'}
+];
+const OBS={
+ 黑胡椒粒:{t:'不能溶解，黑色顆粒浮在水面和水中（懸浮）',h:'黑黑的顆粒還看得見，而且沒有沉下去。'},
+ 細沙:{t:'不能溶解，沙子沉在杯底',h:'沙子比較重，攪完後會跑到哪裡？'},
+ 麵粉:{t:'不能完全溶解，水變白白混濁，杯底有沉澱',h:'水變白了，但杯底還留著一層白色的東西。'},
+ 奶粉:{t:'會溶解，看不到粉末，水變成乳白色',h:'看不到一顆一顆的粉末了，但水的顏色變了。'},
+ 砂糖:{t:'會溶解，看不到顆粒，水變成透明的淺褐色',h:'顆粒不見了，水還是透明的，只是有一點顏色。'},
+ 食鹽:{t:'會溶解，看不到顆粒，水還是透明無色',h:'顆粒不見了，水看起來跟原本一樣。'}
+};
+const SOLV=[
+ {n:'食鹽',z:'yes',why:'食鹽攪拌後完全看不見，可以完全溶解在水中。'},
+ {n:'砂糖',z:'yes',why:'砂糖攪拌後顆粒漸漸變小、消失，是溶解。'},
+ {n:'奶粉',z:'yes',why:'奶粉攪拌後看不到粉末，會溶解（水會變乳白色）。'},
+ {n:'黑糖',z:'yes',why:'黑糖加進薑茶裡攪一攪就溶解了。'},
+ {n:'冰糖',z:'yes',why:'冰糖也是糖，在水中會溶解，只是塊大要比較久。'},
+ {n:'維他命C錠',z:'yes',why:'把維他命 C 錠放進開水，它會溶解在水中。'},
+ {n:'黑胡椒粒',z:'no',why:'黑胡椒粒攪拌後還是一顆顆浮在水中，不能溶解。'},
+ {n:'細沙',z:'no',why:'細沙攪拌後會沉在杯底，不能溶解。'},
+ {n:'麵粉',z:'no',why:'麵粉讓水變混濁，杯底還有沉澱，不能完全溶解。'},
+ {n:'小石頭',z:'no',why:'小石頭放進水裡會沉在杯底，不會溶解。'}
+];
+const MORE={q:'杯底的砂糖已經沉澱了。想讓它<b>繼續溶解</b>，可以怎麼做？',ok:'水量愈多、水溫愈高，砂糖溶解的量就愈多。',items:[
+ {t:'再加入一些水，攪拌',ok:1,hint:'水變多了，能溶解的量會怎樣？'},
+ {t:'把燒杯放進熱水盆裡，提高水溫，再攪拌',ok:1,hint:'想想熱水泡茶時，糖是不是溶得比較多？'},
+ {t:'再多加幾匙砂糖',why:'已經溶不下了，再加只會讓沉澱更多。'},
+ {t:'把燒杯放進冰箱',why:'水溫變低，能溶解的量反而會變少。'},
+ {t:'只要一直用力攪拌就好',why:'攪拌能讓溶解變<b>快</b>，但不能增加溶解的<b>量</b>。'}]};
+const SATOX=[
+ {s:'在一定的水量中，物質可以溶解的量是有限的。',ok:true,exp:'加到一定的量就會出現沉澱，溶不下了。'},
+ {s:'攪拌得愈久，砂糖就能溶解得愈多。',ok:false,exp:'攪拌只能加快溶解，不能增加溶解的量。'},
+ {s:'水量愈多，砂糖可以溶解的量愈多。',ok:true,exp:'水愈多，能溶解的砂糖就愈多。'},
+ {s:'同樣 10 毫升的水，食鹽溶解的量比砂糖多。',ok:false,exp:'實驗中食鹽很快就出現沉澱，食鹽比砂糖不容易溶解。'},
+ {s:'杯底出現沉澱時，就要停止加入、停止記錄。',ok:true,exp:'出現沉澱代表已經溶不下了。'},
+ {s:'用玻棒攪拌時，要朝同一個方向輕輕攪，避免撞擊燒杯。',ok:true,exp:'這樣液體不會濺出來，燒杯也不會破。'}
+];
+const VARS=[
+ {n:'水量',z:'same',why:'水量不一樣，就不知道是水溫還是水量造成的差別。'},
+ {n:'糖的量',z:'same',why:'糖多糖少會影響溶解時間，要一樣多。'},
+ {n:'攪拌的速度',z:'same',why:'攪拌快慢也會影響溶解快慢，所以兩杯要一樣。'},
+ {n:'燒杯的大小',z:'same',why:'器材要一樣，比較才公平。'},
+ {n:'糖的種類',z:'same',why:'兩杯要用同一種糖。'},
+ {n:'水的溫度',z:'diff',why:'這次要比較的就是冷水和熱水，所以只有水溫要不一樣。'}
+];
+const LIFE={q:'下面哪些是生活中<b>利用溶解</b>的例子？',ok:'飲食、清潔都常常用到溶解！',items:[
+ {t:'在飲料中加砂糖',ok:1,hint:'喝起來甜甜的，卻看不到糖。'},
+ {t:'在湯裡加食鹽調味',ok:1,hint:'湯變鹹了，鹽到哪裡去了？'},
+ {t:'洗衣粉溶在水中清潔衣服',ok:1,hint:'洗衣服時洗衣粉跑到哪裡了？'},
+ {t:'小蘇打粉溶在水中去除汙漬',ok:1,hint:'清潔水槽時也會用到。'},
+ {t:'用磁鐵吸起迴紋針',why:'這是磁力，不是溶解。'},
+ {t:'用放大鏡觀察沙子',why:'這是在觀察物質的外觀，沒有溶解。'}]};
+const BOSS=[
+ {q:'要聞一聞物質的味道，正確的做法是？',opts:['用手把氣味搧向鼻子','鼻子靠近直接用力吸','用嘴巴嚐嚐看比較準'],hint:'有些物質聞了、吃了會傷害身體。',explain:'不可以直接用鼻子聞，更不可以用嘴巴嚐，要用手搧聞。'},
+ {q:'哪一種物質「大小一致、白色結晶，摸起來有稜有角，沒有味道」？',opts:['食鹽','二砂','細沙'],hint:'二砂是黃色的，細沙是黑、灰、棕色。',explain:'食鹽的顆粒大小一致，白色、有稜有角。'},
+ {q:'「有大有小、黃色結晶，有淡淡的香甜味」的是？',opts:['二砂','食鹽','細沙'],hint:'哪一種是黃色、甜甜的？',explain:'二砂是黃色的糖，有淡淡的香甜味。'},
+ {q:'想把物質的外觀看得更清楚，可以用什麼？',opts:['放大鏡','量筒','溫度計'],hint:'哪一個工具可以把東西放大？',explain:'用放大鏡可以更清楚地觀察物質的外觀。'},
+ {q:'砂糖加進水中，攪拌後顆粒變小、消失，和水均勻混合，這叫做？',opts:['溶解','沉澱','蒸發'],hint:'這個單元的名字！',explain:'這就是溶解現象。'},
+ {q:'糖水裡，被溶解的「砂糖」叫做什麼？',opts:['溶質','溶劑','水溶液'],hint:'被溶解的東西是「質」。',explain:'被溶解的砂糖是溶質，水是溶劑，糖水是水溶液。'},
+ {q:'糖水裡的「水」叫做什麼？',opts:['溶劑','溶質','沉澱'],hint:'用來溶解別人的是「劑」。',explain:'水是溶劑，可以把砂糖溶解。'},
+ {q:'細沙放進水中攪拌後會怎樣？',opts:['沉在杯底，不能溶解','完全溶解看不見','變成透明的沙水'],hint:'想想第二關的實驗。',explain:'細沙不能溶解，攪拌後會沉在水底。'},
+ {q:'在同一杯水裡一直加砂糖，最後會怎樣？',opts:['杯底出現沉澱，溶不下了','砂糖永遠都會溶解','水會變多'],hint:'溶解的量是有限的。',explain:'溶解的量有限，加太多就會沉澱。'},
+ {q:'攪拌對溶解有什麼影響？',opts:['讓溶解變快，但不能增加溶解的量','可以增加溶解的量','完全沒有影響'],hint:'快和多是不一樣的事。',explain:'攪拌能加快溶解，但不能增加溶解的量。'},
+ {q:'讀量筒刻度時，眼睛要怎麼看？',opts:['平視水面最低處','從上面往下看','從下面往上看'],hint:'眼睛和水面一樣高。',explain:'平視水面最低處，讀到的刻度才準。'},
+ {q:'量匙的用途是什麼？',opts:['量取物質，控制每次加入的量','量水的溫度','攪拌溶液'],hint:'「一平匙」用的就是它。',explain:'量匙用來量取物質，控制每次加入的量。'},
+ {q:'水量相同時，想讓更多砂糖溶解，可以怎麼做？',opts:['提高水溫','把水放進冰箱','換一個比較小的燒杯'],hint:'熱水和冷水哪一個能溶比較多？',explain:'水溫愈高，砂糖溶解的量愈多。'},
+ {q:'哪一個「不是」利用溶解？',opts:['用磁鐵把鐵釘吸起來','把洗衣粉溶在水中洗衣服','在湯裡加鹽調味'],hint:'哪一個和水沒有關係？',explain:'磁鐵吸鐵釘是磁力，不是溶解。'},
+ {q:'同樣 10 毫升的水，食鹽和砂糖哪一種比較不容易溶解？',opts:['食鹽','砂糖','一樣多'],hint:'第三關哪一杯先出現沉澱？',explain:'食鹽很快就出現沉澱，比砂糖不容易溶解。'},
+ {q:'實驗前為什麼每杯的水量要一樣？',opts:['這樣比較才公平','因為燒杯只能裝這麼多','水少比較好攪'],hint:'要比較的是粉末，不是水。',explain:'水量一樣，才能公平比較不同粉末的溶解情形。'},
+ {q:'冷水和熱水各溶解一平匙砂糖，哪一杯會先溶解完？',opts:['熱水','冷水','一樣快'],hint:'想想第四關的計時結果。',explain:'水溫愈高，砂糖溶解得愈快。'},
+ {q:'奶粉加進水中攪拌後，看到什麼？',opts:['看不到粉末，水變乳白色','奶粉全部沉在杯底','奶粉浮在水面上'],hint:'沖泡牛奶時的樣子。',explain:'奶粉會溶解，水會變成乳白色。'}
+];
+
+/* ======================= 世界 ======================= */
+async function w1(ctx){
+  ctx.N=TOOLS.length+5+SPOON_Q.length;
+  await intro(ctx,'第一關 A','🧰 實驗前先檢查工具！把這次「溶解實驗」要用到的器材放上實驗桌，用不到的收進櫃子。');if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第一關 A　器材檢查',title:'這個實驗要用到它嗎？',items:TOOLS,
+    zones:[{k:'need',label:'🧪 實驗桌',bg:'linear-gradient(#2BB3B9,#12777C)'},{k:'no',label:'🗄️ 收進櫃子',bg:'linear-gradient(#A79BC8,#7C6CB0)'}],okMsg:'燒杯、量筒、量匙、玻棒都準備好了！'});if(!ctx.alive())return;
+  await intro(ctx,'第一關 B','💧 量水大挑戰：6 個燒杯的水量要<b>一樣多</b>，比較才公平。先用量筒量水！');if(!ctx.alive())return;
+  await measureGame(ctx,{tag:'第一關 B　量水',target:shuffle([30,40,46,50,54,60])[0]});if(!ctx.alive())return;
+  await qStep(ctx,'第一關 B　眼睛看哪裡',EYE);if(!ctx.alive())return;
+  for(let r=0;r<2;r++){await oddGame(ctx,{tag:'第一關 B　水量檢查 '+(r+1)+'/2'});if(!ctx.alive())return}
+  await intro(ctx,'第一關 C','🥄 加入粉末：每杯都要加<b>一平匙</b>。你知道怎麼舀出「一平匙」嗎？');if(!ctx.alive())return;
+  await orderGame(ctx,{tag:'第一關 C　一平匙',title:'依照順序點出步驟：',steps:SPOON_STEPS});if(!ctx.alive())return;
+  for(const q of SPOON_Q){await qStep(ctx,'第一關 C　量匙檢查',q);if(!ctx.alive())return}
+}
+async function w2(ctx){
+  const order=shuffle(SIX),T=shuffle([4,5,6])[0];ctx.N=6+6+SOLV.length;
+  await intro(ctx,'第二關 A','🌀 6 個燒杯都加好粉末了！每杯都要攪拌<b>'+T+' 圈</b>——次數一樣，比較才公平。用手指在燒杯上畫圈（也可以按「點一下＝攪一圈」）。');if(!ctx.alive())return;
+  for(const [i,n] of order.entries()){await stirOne(ctx,{tag:'第二關 A　攪拌',name:n,target:T,idx:i,total:6});if(!ctx.alive())return}
+  await intro(ctx,'第二關 B','🔍 觀察時間！看看每杯攪拌後的樣子，選出正確的觀察紀錄。');if(!ctx.alive())return;
+  for(const n of shuffle(SIX)){const o=OBS[n];const others=shuffle(SIX.filter(x=>x!==n)).slice(0,3).map(x=>OBS[x].t);
+    await qStep(ctx,'第二關 B　觀察紀錄',{q:'<div style="display:flex;justify-content:center">'+beaker({lv:.6,st:AFTER[n],pc:PCOL[n],w:170})+'</div>這杯是<b>'+n+'</b>，攪拌後的樣子是？',opts:[o.t,...others],hint:o.h,explain:n+'：'+o.t+'。'});if(!ctx.alive())return}
+  await intro(ctx,'第二關 C','🗂️ 整理結果：把物質分成「會溶解」和「不能完全溶解」。還多了幾個生活中的東西喔！');if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第二關 C　分類',title:'放進水中攪拌後，它會溶解嗎？',items:SOLV,
+    zones:[{k:'yes',label:'💧 會溶解',bg:'linear-gradient(#4FB3EA,#2E86C9)'},{k:'no',label:'🪨 不能完全溶解',bg:'linear-gradient(#C9A26B,#9C7A4A)'}],okMsg:'利用物質會不會溶解在水中，可以幫我們區分物質。'});
+}
+async function w3(ctx){
+  const L={salt:2+(Math.random()*2|0),sugar:8+(Math.random()*3|0)};ctx.N=1+3+1+SATOX.length;
+  await intro(ctx,'第三關 A','⚖️ 溶解與飽和：食鹽和砂糖，在一樣多的水裡，誰能溶解得比較多？動手加加看！');if(!ctx.alive())return;
+  await satGame(ctx,{tag:'第三關 A　加一平匙',L});if(!ctx.alive())return;
+  const rec=(n,k)=>({q:'記錄：10 毫升的水，'+n+'溶解了幾平匙？（出現沉澱的那一匙不算）',opts:[String(k),String(k+1),String(k-1>0?k-1:k+2),String(k+3)],hint:'加到第 '+(k+1)+' 匙才出現沉澱，那一匙沒有溶解完喔。',explain:'第 '+(k+1)+' 匙出現沉澱，所以'+n+'溶解了 <b>'+k+' 平匙</b>。'});
+  await qStep(ctx,'第三關 B　實驗紀錄',rec('食鹽',L.salt));if(!ctx.alive())return;
+  await qStep(ctx,'第三關 B　實驗紀錄',rec('砂糖',L.sugar));if(!ctx.alive())return;
+  await qStep(ctx,'第三關 B　結論',{q:'食鹽溶解了 '+L.salt+' 平匙，砂糖溶解了 '+L.sugar+' 平匙。結論是？',opts:['同樣的水量，食鹽比砂糖不容易溶解','同樣的水量，食鹽比砂糖容易溶解','兩種溶解的量一樣多'],hint:'溶解的平匙數愈少，代表愈不容易溶解。',explain:'在相同的水中，食鹽溶解的量比砂糖少，<b>食鹽比較不容易溶解</b>；而且溶解的量是<b>有限</b>的。'});if(!ctx.alive())return;
+  await multiGame(ctx,{tag:'第三關 C　讓沉澱消失',q:MORE,items:shuffle(MORE.items)});if(!ctx.alive())return;
+  await intro(ctx,'第三關 D','⚡ 快問快答：每題 12 秒，判斷這句話對（○）還是錯（×）。');if(!ctx.alive())return;
+  await oxGame(ctx,{tag:'第三關 D　快問快答',items:SATOX,secs:12,ask:'這句話對嗎？'});
+}
+async function w4(ctx){
+  ctx.N=2+2+VARS.length+1;
+  await intro(ctx,'第四關 A','🌀 實驗一：攪拌的快慢會不會影響溶解？兩杯一樣多的水、一樣多的砂糖，一杯慢慢攪、一杯快快攪。');if(!ctx.alive())return;
+  await raceExp(ctx,{tag:'第四關 A　攪拌快慢',title:'兩杯都是 50 毫升冷水，各加入一平匙砂糖。',win:'B',
+    A:{n:'慢速攪拌',d:'慢慢地攪',sec:58,max:60},B:{n:'快速攪拌',d:'快快地攪（不撞到燒杯）',sec:24,max:60},
+    concl:{q:'從實驗一可以知道什麼？',opts:['攪拌得愈快，砂糖溶解得愈快','攪拌得愈快，砂糖溶解得愈慢','攪拌快慢沒有影響'],hint:'看看哪一杯的計時比較短。',explain:'攪拌可以<b>加快</b>溶解（但不能增加溶解的量）。'}});if(!ctx.alive())return;
+  await intro(ctx,'第四關 B','🔥 實驗二：冷水和熱水，哪一杯溶解得比較快？');if(!ctx.alive())return;
+  await raceExp(ctx,{tag:'第四關 B　冷水熱水',title:'兩杯都是 50 毫升的水，各加入一平匙砂糖，用一樣的速度攪拌。',win:'B',
+    A:{n:'冷水',d:'冷冷的水',sec:52,max:60,warm:-1},B:{n:'熱水',d:'溫熱的水（小心燙）',sec:18,max:60,warm:1},
+    concl:{q:'從實驗二可以知道什麼？',opts:['水溫愈高，砂糖溶解得愈快','水溫愈低，砂糖溶解得愈快','水溫沒有影響'],hint:'看看熱水那杯的計時。',explain:'<b>提高水溫</b>可以讓砂糖溶解得更快，而且也能溶解更多。'}});if(!ctx.alive())return;
+  await intro(ctx,'第四關 C','⚖️ 公平小法官：做「冷水和熱水」實驗時，哪些條件兩杯要一樣，哪一個要故意不一樣？');if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第四關 C　公平小法官',title:'冷水熱水實驗：這個條件要怎麼安排？',items:VARS,
+    zones:[{k:'same',label:'🟰 兩杯要一樣',bg:'linear-gradient(#2BB3B9,#12777C)'},{k:'diff',label:'🔀 要故意不一樣',bg:'linear-gradient(#F59A7A,#E0603C)'}],okMsg:'一次只改變一個條件（水溫），其他都一樣，才知道是誰造成的差別！'});if(!ctx.alive())return;
+  await multiGame(ctx,{tag:'第四關 D　生活中的溶解',q:LIFE,items:shuffle(LIFE.items)});
+}
+async function w5(ctx){
+  const Q=shuffle(BOSS).slice(0,10);ctx.N=Q.length;
+  await intro(ctx,'魔王關','😵 混濁怪把溶解知識攪得一團亂！答對 1 題，水就變清澈一點。答錯會有提示，可以再答一次。');if(!ctx.alive())return;
+  const S=ctx.stage;S.innerHTML='';const hp=el('i',{style:'width:100%'});
+  S.append(el('div',{class:'boss-row',html:'<svg viewBox="0 0 64 64">'+WORLDS[4].ico+'</svg>'},el('div',{class:'hp'},hp)));
+  let hit=0;
+  for(const q of Q){if(!ctx.alive())return;
+    const g=await pick(S,{...q,ans:0});ctx.tick(g,10);if(g>0){hit++;hp.style.width=(100-hit/Q.length*100)+'%'}}
+}
+
+if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
+home();
+})();
+</script>
+</body></html>
