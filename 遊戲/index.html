@@ -55,8 +55,18 @@ h1{font-weight:400;font-size:clamp(44px,8vw,80px);line-height:1.05;margin:0;lett
 h1 .brand{display:table;font-size:.3em;letter-spacing:.3em;margin-bottom:12px;padding:4px 14px 4px 18px;border-radius:999px;
   background:rgba(255,255,255,.22);text-shadow:none}
 h1 small{display:block;font-size:.22em;letter-spacing:.32em;margin-top:14px;color:#FFE9A8;text-shadow:none;font-family:system-ui,sans-serif;font-weight:700}
-.stamp{position:relative;width:132px;height:132px;display:grid;place-items:center;animation:bob 3.2s ease-in-out infinite}
-.stamp svg{width:100%;height:100%;filter:drop-shadow(0 6px 0 rgba(43,30,120,.3))}
+.stamp{position:relative;z-index:1;width:min(400px,38vw);margin:-14px -10px -30px 0}
+.stamp svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 8px 0 rgba(43,30,120,.22))}
+.s-float{animation:bob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.s-float.d1{animation-delay:-.9s}.s-float.d2{animation-delay:-1.8s}.s-float.d3{animation-delay:-2.5s}
+.s-twinkle path{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.s-twinkle path:nth-child(2){animation-delay:-.7s}.s-twinkle path:nth-child(3){animation-delay:-1.4s}.s-twinkle path:nth-child(4){animation-delay:-2s}
+.s-glow{animation:glow 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+header>div:first-child{position:relative;z-index:1}
+header .waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:90px;pointer-events:none}
+header::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.35) 1.2px,transparent 1.6px) 0 0/20px 20px;
+  -webkit-mask-image:linear-gradient(100deg,transparent 30%,#000 75%);mask-image:linear-gradient(100deg,transparent 30%,#000 75%)}
 .intro{max-width:34em;margin:18px 0 0;font-size:19px;color:#fff;opacity:.95}
 
 /* ── 篩選 ── */
@@ -114,15 +124,33 @@ h2{font-weight:400;font-size:26px;margin:0;letter-spacing:.04em;line-height:1.3}
 footer{margin-top:56px;padding:16px 22px;border-radius:999px;background:rgba(255,255,255,.7);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
   font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
 
+
+/* ── 年級分區 ── */
+.sec{margin:0 0 44px}
+.sec-h{display:flex;align-items:center;gap:14px;margin:0 0 20px;font-weight:400;font-size:28px;letter-spacing:.08em}
+.sec-h .n{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;color:#fff;font-size:26px;background:var(--sc,#6C5CE7);box-shadow:0 4px 0 color-mix(in srgb,var(--sc,#6C5CE7) 65%,#000)}
+.sec-h small{font-size:15px;color:var(--ink-soft);letter-spacing:.06em}
+.sec-h::after{content:"";flex:1;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--sc,#6C5CE7) 40%,transparent) 0 10px,transparent 10px 18px)}
+/* ── 教科書版本標籤（同名遊戲一眼分辨） ── */
+.no{gap:6px}
+.no span:nth-child(2){margin-left:auto}
+.exam{display:inline-block;margin-right:8px;padding:0 9px;border-radius:6px;font-weight:400;font-size:14px;color:#fff;background:#F29C1F;vertical-align:1px}
+.exam.end{background:#E0475B}
+.no span.ver-p{background:var(--v);color:#fff;letter-spacing:.12em}
+h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999px;font-size:17px;vertical-align:4px;color:#fff;background:var(--v)}
+.lesson{margin:2px 0 8px;font-size:16px;color:color-mix(in srgb,var(--c) 85%,#000)}
+@media (max-width:560px){ .sec-h{font-size:24px} .sec-h .n{width:44px;height:44px;font-size:22px} }
+
 @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes glow{50%{transform:scale(1.08);opacity:.8}}
 @keyframes twinkle{50%{opacity:.25;transform:scale(.7) rotate(20deg)}}
 
 @media (max-width:560px){
   .wrap{padding-block:16px 56px}
   header{grid-template-columns:1fr;padding:28px 24px;border-radius:24px}
-  .stamp{position:absolute;right:12px;top:auto;bottom:10px;width:58px;height:58px}
-  .intro{padding-right:52px;font-size:17px}
+  .stamp{width:min(240px,72%);margin:0 auto -18px}
+  .intro{font-size:17px}
   .grid{grid-template-columns:1fr;gap:24px}
   .filters{gap:8px}
   .filters .lbl{width:100%;margin:0}
@@ -157,14 +185,74 @@ footer{margin-top:56px;padding:16px 22px;border-radius:999px;background:rgba(255
       <h1><span class="brand">倍思學院</span>遊戲書房<small>A LITTLE LIBRARY OF LEARNING GAMES</small></h1>
       <p class="intro">挑一個遊戲，開始闖關拿星星！⭐</p>
     </div>
-    <div class="stamp" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 6 L74 42 L112 44 L82 68 L93 106 L60 84 L27 106 L38 68 L8 44 L46 42Z" fill="#FFC83D" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="48" cy="60" r="5" fill="#2B2A4A"/><circle cx="72" cy="60" r="5" fill="#2B2A4A"/><path d="M50 74 q10 9 20 0" fill="none" stroke="#2B2A4A" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="70" r="5" fill="#FF8FB1" opacity=".7"/><circle cx="80" cy="70" r="5" fill="#FF8FB1" opacity=".7"/></svg></div>
+    <div class="stamp" aria-hidden="true"><svg viewBox="0 0 420 270" role="img" aria-label="">
+  <defs>
+    <linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1ECFF"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- 光暈 -->
+  <circle cx="214" cy="92" r="96" fill="url(#glow)" class="s-glow"/>
+  <!-- 地面陰影 -->
+  <ellipse cx="214" cy="252" rx="150" ry="12" fill="#2B1E78" opacity=".25"/>
+  <!-- 疊起來的書（科目色） -->
+  <g>
+    <rect x="112" y="214" width="208" height="34" rx="6" fill="#3B8BEB"/><rect x="112" y="214" width="208" height="8" rx="4" fill="#fff" opacity=".25"/>
+    <rect x="296" y="218" width="16" height="26" rx="3" fill="#fff" opacity=".9"/><path d="M128 231h120" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <rect x="130" y="182" width="190" height="34" rx="6" fill="#2EAF6B" transform="rotate(-3 225 199)"/>
+    <path d="M150 198h96" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55" transform="rotate(-3 225 199)"/>
+    <rect x="120" y="150" width="190" height="34" rx="6" fill="#F29C1F" transform="rotate(2 215 167)"/>
+    <path d="M140 167h80 M232 167h10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" transform="rotate(2 215 167)"/>
+  </g>
+  <!-- 打開的書 -->
+  <g>
+    <path d="M214 150 C186 136 150 134 122 140 L126 100 C154 94 190 98 214 112Z" fill="url(#pg)" stroke="#2B2A4A" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M214 150 C242 136 278 134 306 140 L302 100 C274 94 238 98 214 112Z" fill="url(#pg)" stroke="#2B2A4A" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M214 112 V150" stroke="#2B2A4A" stroke-width="3"/>
+    <path d="M140 116c20-4 40-2 58 4 M142 128c18-3 36-1 54 4 M232 120c18-6 38-8 56-4 M234 132c16-5 34-6 52-4" stroke="#B8AEE0" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- 從書裡飛出來的東西 -->
+  <g class="s-float">
+    <path d="M214 30 l9 18 20 3 -14 14 3 20 -18 -9 -18 9 3 -20 -14 -14 20 -3Z" fill="#FFC83D" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <g class="s-float d1">
+    <rect x="112" y="40" width="50" height="50" rx="14" fill="#F0644F" transform="rotate(-12 137 65)"/>
+    <text x="137" y="76" font-size="28" text-anchor="middle" fill="#fff" font-family="Huninn,sans-serif" transform="rotate(-12 137 65)">字</text>
+  </g>
+  <g class="s-float d2">
+    <rect x="272" y="34" width="50" height="50" rx="14" fill="#3B8BEB" transform="rotate(10 297 59)"/>
+    <path d="M285 59h24 M297 47v24" stroke="#fff" stroke-width="6" stroke-linecap="round" transform="rotate(10 297 59)"/>
+  </g>
+  <g class="s-float d3">
+    <circle cx="66" cy="120" r="24" fill="#2EAF6B"/>
+    <path d="M66 136 V110 M66 120 c-10-2-14-10-12-18 10 0 14 8 12 18 M66 116 c8-2 12-8 12-14 -8 0 -12 6 -12 14" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="s-float d1">
+    <circle cx="366" cy="118" r="24" fill="#18A9B5"/>
+    <circle cx="362" cy="114" r="9" stroke="#fff" stroke-width="3.5" fill="none"/><path d="M369 121l9 9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- 小火花 -->
+  <g fill="#fff" class="s-twinkle">
+    <path d="M186 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M252 96l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+    <path d="M90 62l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M344 70l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>
+  </g>
+  <!-- 鉛筆 -->
+  <g transform="rotate(28 352 206)">
+    <rect x="340" y="150" width="20" height="78" rx="3" fill="#FFC83D" stroke="#2B2A4A" stroke-width="3"/>
+    <rect x="340" y="150" width="20" height="12" fill="#FF8FB1" stroke="#2B2A4A" stroke-width="3"/>
+    <path d="M340 228 l10 22 10 -22Z" fill="#FBE3C4" stroke="#2B2A4A" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <!-- 旗子 -->
+  <path d="M136 150 V112" stroke="#2B2A4A" stroke-width="3" stroke-linecap="round" transform="rotate(-8 136 150)"/>
+  <path d="M136 112 l26 8 -26 9Z" fill="#FF7A45" transform="rotate(-8 136 150)"/>
+</svg></div>
+    <svg class="waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C200 30 360 110 600 70 S1000 30 1200 70 V120 H0Z" fill="#fff" opacity=".10"/><path d="M0 95 C240 65 420 120 660 92 S1020 70 1200 96 V120 H0Z" fill="#fff" opacity=".14"/></svg>
     <div class="sparkles" aria-hidden="true"><i style="left:46%;top:14%;font-size:18px">✦</i><i style="left:62%;top:70%;font-size:14px;animation-delay:.8s">✦</i><i style="left:78%;top:22%;font-size:22px;animation-delay:1.4s">★</i><i style="left:6%;top:12%;font-size:12px;animation-delay:.4s">✦</i></div>
   </header>
 
   <nav class="filters" id="f-subject" aria-label="依科目篩選"></nav>
   <nav class="filters filters-2" id="f-grade" aria-label="依年級篩選"></nav>
 
-  <main class="grid" id="grid"></main>
+  <main id="grid"></main>
 
   <div class="gate" id="gate" hidden>
     <form class="gate-card" id="gateForm">
@@ -221,16 +309,16 @@ const GAMES = [
     title:"除法估商王", en:"DIVISIO REGIA", unit:"整數的除法", levels:"5 個世界＋魔王關",
     desc:"把除數想成整十來估商、一格一格完成直式、抓出同學的錯，每次題目都不一樣。", art:"divide" },
   { folder:"G4上國語:成語大冒險小遊戲", file:"index.html", grade:4, term:"上", subject:"國語",
-    title:"成語大冒險", en:"VERBA ANTIQUA", unit:"115上 康軒第 1～6 課", levels:"4 個世界",
+    title:"成語大冒險", en:"VERBA ANTIQUA", ver:"康軒", exam:"期中考", unit:"115上 康軒第 1～6 課", levels:"4 個世界",
     desc:"24 個成語配對、拼字、抓錯字，還要和同學 LINE 聊天時選對成語回話。", art:"idiom" },
   { folder:"G4上國語:南一成語大冒險小遊戲", file:"index.html", grade:4, term:"上", subject:"國語",
-    title:"成語大冒險", en:"PROVERBIA", unit:"115上 南一第 1～6 課", levels:"4 個世界",
+    title:"成語大冒險", en:"PROVERBIA", ver:"南一", exam:"期中考", unit:"115上 南一第 1～6 課", levels:"4 個世界",
     desc:"南一版 24 個成語：配對、拼字、抓錯字，再和同學聊天，選對成語接話。", art:"chat" },
   { folder:"G4上國語:翰林成語大冒險小遊戲", file:"index.html", grade:4, term:"上", subject:"國語",
-    title:"成語大冒險", en:"SENTENTIAE", unit:"115上 翰林第 1～6 課", levels:"4 個世界",
+    title:"成語大冒險", en:"SENTENTIAE", ver:"翰林", exam:"期中考", unit:"115上 翰林第 1～6 課", levels:"4 個世界",
     desc:"翰林版 24 個成語：配對、拼字、抓錯字，再跟同學 LINE 聊天選對成語。", art:"brush" },
   { folder:"G3上國語:南一成語大冒險小遊戲", file:"index.html", grade:3, term:"上", subject:"國語",
-    title:"成語大冒險", en:"FABULAE PICTAE", unit:"115上 南一第 7～12 課", levels:"5 個世界",
+    title:"成語大冒險", en:"FABULAE PICTAE", ver:"南一", exam:"期末考", unit:"115上 南一第 7～12 課", levels:"5 個世界",
     desc:"30 個成語：看圖猜、連環漫畫、拉線連連看、修錯字，再當文章小偵探抓錯。", art:"comic" },
   { folder:"G5上下社會:台灣時光探險隊小遊戲", file:"index.html", grade:5, term:"上下", subject:"社會",
     title:"台灣時光探險隊", en:"CHRONICA FORMOSAE", unit:"臺灣歷史", levels:"8 個時代・41 章",
@@ -270,6 +358,10 @@ const ART = {
 /* ===== 科目設定：新科目在這裡加一個顏色 ===== */
 const SUBJECTS = { "自然":"#2EAF6B", "數學":"#3B8BEB", "國語":"#F0644F", "英文":"#9B6BEB", "社會":"#F29C1F", "邏輯":"#18A9B5" };
 const CN = ["零","一","二","三","四","五","六"];
+/* 教科書版本顏色：同一個遊戲有不同版本時，用 ver:"康軒" 之類標出來 */
+const VER = { "康軒":"#2F7DE1", "南一":"#1E9E63", "翰林":"#8B5CF6" };
+const GRADE_C = { 1:"#FF8A3D", 2:"#F5B700", 3:"#2EAF6B", 4:"#3B8BEB", 5:"#8B5CF6", 6:"#F0644F", 0:"#18A9B5" };
+const SUBJ_ORDER = ["國語","數學","自然","社會","英文","邏輯"];
 
 const grid = document.getElementById('grid');
 const hrefOf = g => './' + encodeURIComponent(g.folder) + '/' + g.file;
@@ -287,22 +379,36 @@ function buildFilters(){
   chips(document.getElementById('f-subject'), '科目', 'subject', subs, v=>v);
   chips(document.getElementById('f-grade'), '年級', 'grade', grades, v=>(CN[v]||v)+'年級');
 }
-function render(){
-  const list = GAMES.filter(g => (state.subject==='all'||g.subject===state.subject) && (state.grade==='all'||!g.grade||String(g.grade)===state.grade));
-  grid.innerHTML = list.length ? list.map((g,i)=>`
-    <a class="card" href="${hrefOf(g)}"${g.lock?' data-lock="1"':''} style="--c:${SUBJECTS[g.subject]||'var(--moss)'};--i:${i}">
+function card(g, i){
+  const v = g.ver && (VER[g.ver] || '#6C5CE7');
+  return `
+    <a class="card" href="${hrefOf(g)}"${g.lock?' data-lock="1"':''} style="--c:${SUBJECTS[g.subject]||'var(--moss)'};--i:${i}${v?';--v:'+v:''}">
       <div class="no"><span>No. ${String(GAMES.indexOf(g)+1).padStart(3,'0')}</span><span>${g.grade?(CN[g.grade]||g.grade)+g.term+'・':''}${g.subject}</span></div>
       <div class="art" aria-hidden="true">${ART[g.art]||''}</div>
       <div class="body">
-        <h2>${g.title}</h2>
-        <p class="latin">${g.en}</p>
+        <h2>${g.title}${v?`<span class="ver-t">${g.ver}版</span>`:''}</h2>
+        ${v?`<p class="lesson">${g.exam?`<b class="exam${g.exam.startsWith('期末')?' end':''}">${g.exam}範圍</b>`:''}${g.unit.replace(g.ver,'')}</p>`:`<p class="latin">${g.en}</p>`}
         <p class="desc">${g.desc}</p>
       </div>
       <div class="foot">
-        <span class="tags"><span class="tag">${g.unit}</span><span class="tag">${g.levels}</span>${g.lock?'<span class="tag">上鎖・老師開</span>':''}</span>
+        <span class="tags">${v?'':`<span class="tag">${g.unit}</span>`}<span class="tag">${g.levels}</span>${g.lock?'<span class="tag">上鎖・老師開</span>':''}</span>
         <span class="go">開始玩</span>
       </div>
-    </a>`).join('') : '<p class="empty">這裡的遊戲還在準備中。</p>';
+    </a>`;
+}
+/* 依年級分區，區內依科目排（國語→數學→自然→社會…），同科目照加入順序 */
+function render(){
+  const list = GAMES.filter(g => (state.subject==='all'||g.subject===state.subject) && (state.grade==='all'||!g.grade||String(g.grade)===state.grade));
+  const so = s => { const k = SUBJ_ORDER.indexOf(s); return k < 0 ? 99 : k; };
+  const grades = [...new Set(list.map(g=>g.grade))].sort((a,b)=>(a||99)-(b||99));
+  let i = 0;
+  grid.innerHTML = list.length ? grades.map(gr => {
+    const gs = list.filter(g=>g.grade===gr).sort((a,b)=> so(a.subject)-so(b.subject) || GAMES.indexOf(a)-GAMES.indexOf(b));
+    const name = gr ? (CN[gr]||gr) + '年級' : '不分年級';
+    return `<section class="sec" style="--sc:${GRADE_C[gr]||'#6C5CE7'}">
+      <h2 class="sec-h"><span class="n">${gr ? (CN[gr]||gr) : '★'}</span>${name}<small>${gs.length} 個遊戲</small></h2>
+      <div class="grid">${gs.map(g=>card(g, i++)).join('')}</div></section>`;
+  }).join('') : '<p class="empty">這裡的遊戲還在準備中。</p>';
   document.getElementById('count').textContent = `目前收錄 ${GAMES.length} 個遊戲`;
 }
 document.querySelector('.wrap').addEventListener('click', e=>{
