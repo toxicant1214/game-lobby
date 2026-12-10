@@ -214,6 +214,10 @@ h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999p
 .gate-card button:disabled{opacity:.5}
 .gate-card input:focus-visible,.gate-card button:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
 .gate-card input.name-in{font-family:var(--round);letter-spacing:.1em;text-transform:none;font-size:22px}
+.grade-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grade-pick button{font:inherit;font-size:20px;letter-spacing:.06em;padding:14px 6px;border:0;border-radius:16px;color:#fff;cursor:pointer;background:var(--gc);box-shadow:0 4px 0 color-mix(in srgb,var(--gc) 65%,#000)}
+.grade-pick button:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--gc) 65%,#000)}
+.grade-pick button.all{grid-column:1/-1;font-size:15px;padding:10px;background:#F1EEFA;color:var(--ink-soft);box-shadow:none}
 .gate-msg{min-height:1.5em;color:var(--rust)!important;font-weight:700;text-align:center}
 .who{font-size:13px;color:var(--ink-soft)}
 .who button{font:inherit;font-size:13px;background:none;border:0;color:var(--rust);cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
@@ -305,6 +309,7 @@ h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999p
       <p id="gateHint">代碼由老師發給每位同學，5 個英文或數字。</p>
       <input id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="學生代碼">
       <input id="nameIn" class="name-in" maxlength="12" autocomplete="off" aria-label="你的名字" hidden>
+      <div class="grade-pick" id="gradePick" hidden></div>
       <button type="submit" id="codeBtn">進入書房</button>
       <p class="gate-msg" id="gateMsg" aria-live="polite"></p>
       <a class="teacher-link" href="./teacher.html">老師查看學生紀錄 →</a>
@@ -422,7 +427,9 @@ const SUBJ_ORDER = ["國語","數學","自然","社會","英文","邏輯"];
 const grid = document.getElementById('grid');
 const hrefOf = g => './' + encodeURIComponent(g.folder) + '/' + g.file;
 const LS = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}} };
-const state = { subject:'all', grade: LS.get('bz_grade') || 'all' };
+/* 年級跟著學生代碼記（不是跟著手機）：兄弟姊妹用同一支手機，各自登入就看到各自的年級 */
+const gkey = () => 'bz_grade_' + (LS.get('bz_code') || '');
+const state = { subject:'all', grade: LS.get(gkey()) || 'all' };
 
 function chips(el, label, key, values, fmt){
   el.innerHTML = `<span class="lbl">${label}</span>` +
@@ -469,10 +476,14 @@ function render(){
 }
 document.querySelector('.wrap').addEventListener('click', e=>{
   const b = e.target.closest('.chip'); if(!b) return;
-  state[b.dataset.k] = b.dataset.v; if(b.dataset.k==='grade') LS.set('bz_grade', b.dataset.v); buildFilters(); render();
+  state[b.dataset.k] = b.dataset.v; if(b.dataset.k==='grade') LS.set(gkey(), b.dataset.v); buildFilters(); render();
 });
-if(!GAMES.some(g=>String(g.grade)===state.grade)) state.grade='all';
-buildFilters(); render();
+function applyGrade(){
+  state.grade = LS.get(gkey()) || 'all';
+  if(!GAMES.some(g=>String(g.grade)===state.grade)) state.grade='all';
+  buildFilters(); render();
+}
+applyGrade();
 
 /* ===== 學生代碼 ===== */
 const SUPABASE_URL = "https://wbxpqyrkgdaqvtsmijoe.supabase.co";
@@ -520,13 +531,33 @@ function showWho(code, name){
 function setStep(s){
   step = s;
   codeIn.hidden = s !== 'code'; nameIn.hidden = s !== 'name';
+  $id('gradePick').hidden = s !== 'grade'; $id('codeBtn').hidden = s === 'grade';
+  if(s === 'grade'){
+    $id('gateTitle').textContent = '你讀幾年級？';
+    $id('gateHint').textContent = '選好之後，書房會先顯示你這個年級的遊戲。之後在上方「年級」可以隨時切換。';
+    return;
+  }
   $id('gateTitle').textContent = s === 'code' ? '請輸入學生代碼' : '你叫什麼名字？';
   $id('gateHint').textContent = s === 'code' ? '代碼由老師發給每位同學，5 個英文或數字。' : '請寫完整姓名，老師才認得出你。排行榜上只會顯示部分名字，例如「王○明」。填好之後不能自己改喔。';
   $id('codeBtn').textContent = s === 'code' ? '下一步' : '進入書房';
   setTimeout(()=> (s==='code'?codeIn:nameIn).focus(), 50);
 }
 function openGate(msg){ gate.hidden = false; codeIn.value = ''; nameIn.value = ''; setStep('code'); gateMsg.textContent = msg || ''; }
-function enter(code, name){ LS.set('bz_code', code); rememberName(name); gate.hidden = true; showWho(code, name); }
+function enter(code, name){
+  LS.set('bz_code', code); rememberName(name); showWho(code, name); applyGrade();
+  if(LS.get(gkey())) gate.hidden = true; else askGrade();
+}
+function askGrade(){ gate.hidden = false; gateMsg.textContent = ''; setStep('grade'); }
+(function buildGradePick(){
+  const gs = [...new Set(GAMES.map(g=>g.grade))].filter(v=>v>0).sort((a,b)=>a-b);
+  $id('gradePick').innerHTML = gs.map(v=>`<button type="button" data-g="${v}" style="--gc:${GRADE_C[v]||'#6C5CE7'}">${CN[v]||v}年級</button>`).join('')
+    + '<button type="button" class="all" data-g="all">我想看全部的遊戲</button>';
+  $id('gradePick').addEventListener('click', e=>{
+    const b = e.target.closest('button[data-g]'); if(!b) return;
+    LS.set(gkey(), b.dataset.g); applyGrade(); gate.hidden = true;
+    window.scrollTo({top:0});
+  });
+})();
 
 $id('gateForm').addEventListener('submit', async e=>{
   e.preventDefault();
@@ -556,6 +587,7 @@ $id('gateForm').addEventListener('submit', async e=>{
   const kicked = LS.get('bz_msg'); if(kicked) LS.set('bz_msg', null);
   if(!saved){ openGate(kicked || ''); return; }
   showWho(saved, LS.get('bz_name'));
+  if(!LS.get(gkey())) askGrade();
   try{
     const r = await claim(saved);
     if(!r.ok){ ['bz_code','bz_name'].forEach(k=>LS.set(k,null)); showWho(''); openGate('這組代碼已停用，請向老師確認。'); }
