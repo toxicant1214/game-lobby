@@ -3,7 +3,7 @@
 -- ============================================================
 create table if not exists public.shield_scores (
   player_id  text not null,
-  world      text not null,            -- w1~w3、boss、total 總分
+  world      text not null,            -- w1~w4、boss、total 總分
   name       text not null,
   score      int  not null default 0,
   secs       int  not null default 0,
@@ -19,7 +19,7 @@ create or replace function public.submit_shield(p_world text, p_id text, p_name 
 returns int language plpgsql security definer set search_path = public as $$
 declare r int;
 begin
-  if p_world !~ '^(w[1-3]|boss|total)$' then return null; end if;
+  if p_world !~ '^(w[1-4]|boss|total)$' then return null; end if;  -- 5 關：w1~w4＋boss
   if p_score < 0 or p_score > 2000 or p_secs < 0 or p_secs > 36000 then return null; end if;
   if length(trim(p_name)) = 0 or length(p_name) > 12 then return null; end if;
   insert into shield_scores(player_id, world, name, score, secs, stars, updated_at)
@@ -94,8 +94,8 @@ begin
 end $$;
 grant execute on function public.admin_reset_game(text, text) to anon;
 
--- 遊玩次數／全破（老師查看頁）：魔法防護罩大冒險共 4 關
-insert into public.game_levels(game, title, levels) values ('shield', '魔法防護罩大冒險（三上社會）', 4)
+-- 遊玩次數／全破（老師查看頁）：魔法防護罩大冒險共 5 關
+insert into public.game_levels(game, title, levels) values ('shield', '魔法防護罩大冒險（三上社會）', 5)
 on conflict (game) do update set title = excluded.title, levels = excluded.levels;
 
 notify pgrst, 'reload schema';
