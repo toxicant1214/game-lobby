@@ -3,7 +3,7 @@
 -- ============================================================
 create table if not exists public.dissolve_scores (
   player_id  text not null,
-  world      text not null,            -- w1~w4、boss、total 總分
+  world      text not null,            -- w1~w5、boss、total 總分
   name       text not null,
   score      int  not null default 0,
   secs       int  not null default 0,
@@ -19,7 +19,7 @@ create or replace function public.submit_dissolve(p_world text, p_id text, p_nam
 returns int language plpgsql security definer set search_path = public as $$
 declare r int;
 begin
-  if p_world !~ '^(w[1-4]|boss|total)$' then return null; end if;
+  if p_world !~ '^(w[1-5]|boss|total)$' then return null; end if;
   if p_score < 0 or p_score > 2000 or p_secs < 0 or p_secs > 36000 then return null; end if;
   if length(trim(p_name)) = 0 or length(p_name) > 12 then return null; end if;
   insert into dissolve_scores(player_id, world, name, score, secs, stars, updated_at)
@@ -95,8 +95,8 @@ begin
 end $$;
 grant execute on function public.admin_reset_game(text, text) to anon;
 
--- 遊玩次數／全破（老師查看頁）：溶解實驗室共 5 關
-insert into public.game_levels(game, title, levels) values ('dissolve', '溶解實驗室（三上自然）', 5)
+-- 遊玩次數／全破（老師查看頁）：溶解實驗室共 6 關
+insert into public.game_levels(game, title, levels) values ('dissolve', '溶解實驗室（三上自然）', 6)
 on conflict (game) do update set title = excluded.title, levels = excluded.levels;
 
 notify pgrst, 'reload schema';
