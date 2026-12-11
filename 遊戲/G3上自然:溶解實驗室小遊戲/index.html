@@ -173,6 +173,41 @@ ol.steps{margin:0;padding-left:28px;font-family:var(--display);font-size:18px;co
 .zh2{font-family:var(--display);font-size:17px;color:var(--leaf-d);text-align:center}
 .opts button.pickd{background:#FFF0B8;border-color:var(--sun);box-shadow:0 3px 0 var(--sun-d)}
 @media (max-width:520px){.bk6{grid-template-columns:repeat(2,minmax(0,1fr))}.cnt{font-size:19px}}
+/* v2 實驗台 */
+.guide{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}
+.guide img{width:84px;height:100px;object-fit:contain}
+.guide img.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-10px)}}
+.tip{font-family:var(--display);font-size:18px;line-height:1.55;background:#FFFBEA;border:2px solid #F2D78A;border-radius:16px;padding:10px 14px}
+.tip.bad{background:#FFE9E4;border-color:#F3A797;color:#8A2E20}.tip.ok{background:#E2F6E9;border-color:#8FD3AC;color:#1C5E3A}
+.labwrap{position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--line)}
+.labcv{display:block;width:100%;height:auto;touch-action:none;cursor:grab;max-height:62vh;object-fit:contain;background:#EEF8F9}
+.lensb{position:absolute;left:8px;bottom:8px;font-size:15px;min-height:40px;padding:4px 10px}
+.lensb.on{background:var(--leaf);color:#fff}
+.mcyl{display:flex;justify-content:center;background:#fff;border-radius:16px;border:2px solid var(--line);padding:6px}
+.spscene{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;background:linear-gradient(#EEF8F9 70%,#C9BEE6 70%);border-radius:18px;padding:14px;border:2px solid var(--line)}
+.spjar{justify-self:center;width:120px;height:130px;border:4px solid #7A8691;border-radius:14px 14px 20px 20px;background:#fff;position:relative;display:flex;align-items:flex-end;overflow:hidden}
+.spjar .jp{width:100%;height:60%;border-top:3px dashed #0002;background-image:radial-gradient(#0002 1.5px,transparent 2px)!important;background-size:9px 9px!important}.spjar .jl{position:absolute;top:6px;left:0;right:0;text-align:center;font-family:var(--display);font-size:18px}
+.spbk{justify-self:center}
+.sptray{grid-column:1/-1;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding-top:8px}
+.spoon,.sprod{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;font-family:var(--display);font-size:14px}
+.spoon.sel,.sprod.sel{outline:4px solid var(--sky)}
+.spoon.lift,.sprod.lift{opacity:.35}
+.bk7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cup{background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-height:150px}
+.cup.ref{background:#F3F7F8;border-style:dashed}
+.cup.hot{border-color:var(--sun);background:#FFF8DC}.cup.done{border-color:var(--leaf);background:#E2F6E9}
+.ltag{font-family:var(--display);font-size:13px;color:var(--leaf-d);text-align:center}
+.lchip{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #A9CDD3;font-size:16px;touch-action:none}
+.lchip.sel{outline:4px solid var(--sky)}
+@media (max-width:520px){.bk7{grid-template-columns:repeat(3,minmax(0,1fr))}.guide{grid-template-columns:64px 1fr}.guide img{width:64px;height:78px}.tip{font-size:16px}}
+.chart{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.crow{display:grid;grid-template-columns:70px 1fr 70px;gap:8px;align-items:center;font-family:var(--display)}
+.cbar{height:26px;background:#EEF8F9;border-radius:99px;overflow:hidden}.cbar i{display:block;height:100%;border-radius:99px;transition:width .8s}
+.tank{position:relative;height:210px;border-radius:20px;border:4px solid #3D7FA6;overflow:hidden;background:#EEF8F9}
+.murkw{position:absolute;left:0;right:0;bottom:0;height:78%;background:rgb(138,114,84);transition:background .8s}
+.murk{position:absolute;left:50%;bottom:6px;height:180px;margin-left:-90px;transition:transform .8s}
+.pour{position:absolute;top:0;left:20%;width:26px;height:100%;background:linear-gradient(#4FB3EA,#BFE6FA);border-radius:13px;animation:pourA .9s forwards;opacity:.9}
+@keyframes pourA{0%{transform:translateY(-100%)}60%{transform:translateY(0)}100%{transform:translateY(0);opacity:0}}
 .foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
 </style>
 </head><body style="margin:0">
@@ -302,11 +337,11 @@ function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="
 /* ---------- 世界 ---------- */
 const FLASK='<path d="M24 6h16v6h-2v14l14 24q3 8-6 8H18q-9 0-6-8l14-24V12h-2z" fill="#E8F6FC" stroke="#12777C" stroke-width="3" stroke-linejoin="round"/><path d="M17 42h30l6 10q2 4-4 4H15q-6 0-4-4z" fill="#7C5CD6"/><circle cx="28" cy="48" r="2.5" fill="#fff"/><circle cx="36" cy="44" r="1.8" fill="#fff"/>';
 const WORLDS=[
- {name:'實驗前準備',sub:'找出要用的器材、量好一樣多的水，學會舀「一平匙」',color:'#D4F1F2',ico:'<path d="M18 8h28v44q0 4-4 4H22q-4 0-4-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="3"/><path d="M18 30h28v22q0 4-4 4H22q-4 0-4-4z" fill="#9AD5F5"/><path d="M36 12h8M36 20h8M36 28h8" stroke="#12777C" stroke-width="2"/><circle cx="52" cy="48" r="8" fill="#FFC83D"/><path d="M48 48l3 3 5-6" stroke="#fff" stroke-width="2.5" fill="none"/>',run:w1},
- {name:'攪一攪，看一看',sub:'畫圈攪拌 6 杯粉末水，觀察誰溶解、誰沉底、誰浮著',color:'#E6DEFA',ico:'<path d="M14 12h36v40q0 4-4 4H18q-4 0-4-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="3"/><path d="M14 30h36v22q0 4-4 4H18q-4 0-4-4z" fill="#E6C489"/><path d="M40 4L26 44" stroke="#7C5CD6" stroke-width="4" stroke-linecap="round"/><path d="M20 40q12 8 24 0" stroke="#fff" stroke-width="2.5" fill="none"/>',run:w2},
- {name:'溶解與飽和',sub:'一匙一匙加鹽和糖，直到杯底出現沉澱',color:'#FFE6B3',ico:'<path d="M8 14h22v36q0 4-4 4H12q-4 0-4-4z" fill="#BFE6FA" stroke="#12777C" stroke-width="2.5"/><path d="M34 14h22v36q0 4-4 4H38q-4 0-4-4z" fill="#E6C489" stroke="#12777C" stroke-width="2.5"/><rect x="12" y="48" width="4" height="4" fill="#fff" stroke="#999"/><rect x="18" y="48" width="4" height="4" fill="#fff" stroke="#999"/><rect x="40" y="48" width="4" height="4" fill="#C9963E"/>',run:w3},
- {name:'加速溶解大挑戰',sub:'快攪還是慢攪？冷水還是熱水？先猜再做實驗',color:'#FFDCD3',ico:'<circle cx="32" cy="34" r="22" fill="#fff" stroke="#12777C" stroke-width="3"/><path d="M32 34V18M32 34l10 6" stroke="#F0644F" stroke-width="4" stroke-linecap="round"/><rect x="27" y="4" width="10" height="7" rx="2" fill="#12777C"/>',run:w4},
- {name:'魔王關：混濁怪',sub:'混濁怪把溶解知識攪得一團亂！答對就能讓水變清澈',color:'#E9E4D6',ico:'<path d="M12 50 Q8 22 32 14 Q56 22 52 50 Z" fill="#B7AE96"/><circle cx="25" cy="32" r="5" fill="#fff"/><circle cx="40" cy="32" r="5" fill="#fff"/><circle cx="26" cy="33" r="2" fill="#1F3A4A"/><circle cx="39" cy="31" r="2" fill="#1F3A4A"/><path d="M24 44 q4 -4 8 0 q4 4 8 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="16" cy="18" r="3" fill="#B7AE96"/><circle cx="50" cy="16" r="4" fill="#B7AE96"/>',run:w5,boss:true}
+ {name:'實驗前準備',sub:'按住倒水、移動眼睛讀刻度，舀一平匙還要刮平',color:'#D4F1F2',ico:'<path d="M18 8h28v44q0 4-4 4H22q-4 0-4-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="3"/><path d="M18 30h28v22q0 4-4 4H22q-4 0-4-4z" fill="#9AD5F5"/><path d="M36 12h8M36 20h8M36 28h8" stroke="#12777C" stroke-width="2"/><circle cx="52" cy="48" r="8" fill="#FFC83D"/><path d="M48 48l3 3 5-6" stroke="#fff" stroke-width="2.5" fill="none"/>',run:w1},
+ {name:'攪一攪，看一看',sub:'拖著玻棒真的攪拌 6 杯，看誰消失、誰沉底、誰浮著',color:'#E6DEFA',ico:'<path d="M14 12h36v40q0 4-4 4H18q-4 0-4-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="3"/><path d="M14 30h36v22q0 4-4 4H18q-4 0-4-4z" fill="#E6C489"/><path d="M40 4L26 44" stroke="#7C5CD6" stroke-width="4" stroke-linecap="round"/><path d="M20 40q12 8 24 0" stroke="#fff" stroke-width="2.5" fill="none"/>',run:w2},
+ {name:'溶解與飽和',sub:'一匙一匙加，自己判斷什麼時候溶不下了',color:'#FFE6B3',ico:'<path d="M8 14h22v36q0 4-4 4H12q-4 0-4-4z" fill="#BFE6FA" stroke="#12777C" stroke-width="2.5"/><path d="M34 14h22v36q0 4-4 4H38q-4 0-4-4z" fill="#E6C489" stroke="#12777C" stroke-width="2.5"/><rect x="12" y="48" width="4" height="4" fill="#fff" stroke="#999"/><rect x="18" y="48" width="4" height="4" fill="#fff" stroke="#999"/><rect x="40" y="48" width="4" height="4" fill="#C9963E"/>',run:w3},
+ {name:'加速溶解大挑戰',sub:'慢攪快攪、冷水熱水，真的計時比一比',color:'#FFDCD3',ico:'<circle cx="32" cy="34" r="22" fill="#fff" stroke="#12777C" stroke-width="3"/><path d="M32 34V18M32 34l10 6" stroke="#F0644F" stroke-width="4" stroke-linecap="round"/><rect x="27" y="4" width="10" height="7" rx="2" fill="#12777C"/>',run:w4},
+ {name:'魔王關：混濁怪',sub:'答對一題倒一道清水，把混濁怪沖走！',color:'#E9E4D6',ico:'<path d="M12 50 Q8 22 32 14 Q56 22 52 50 Z" fill="#B7AE96"/><circle cx="25" cy="32" r="5" fill="#fff"/><circle cx="40" cy="32" r="5" fill="#fff"/><circle cx="26" cy="33" r="2" fill="#1F3A4A"/><circle cx="39" cy="31" r="2" fill="#1F3A4A"/><path d="M24 44 q4 -4 8 0 q4 4 8 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="16" cy="18" r="3" fill="#B7AE96"/><circle cx="50" cy="16" r="4" fill="#B7AE96"/>',run:w5,boss:true}
 ];
 
 /* ---------- 首頁 ---------- */
@@ -323,7 +358,7 @@ function home(){
   const names=Object.keys(DB.players);
   app.append(el('div',{class:'panel hero'},
     el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期・三上自然：揭開「溶解」的神秘面紗'),
-      el('p',{},'當個小小科學家！量水、畫圈攪拌、一匙一匙加到飽和、比賽誰溶得快，最後打倒混濁怪。每關會計時，分數一樣時比誰的時間短。'),
+      el('p',{},'跟著小科學家動手做實驗！量水、攪拌、加到飽和、比賽誰溶得快，最後把混濁怪沖走。每關會計時，分數一樣時比誰的時間短。'),
       el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(()=>{if(!CUR)home()})}},'就是我')),
       names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
     el('div',{html:HERO_ART})));
@@ -457,7 +492,7 @@ function oxGame(ctx,{tag,items,secs=15,pts=10,ask='這句話對嗎？'}){
         if(AUTOTEST)(it.ok?o:x).dataset.ans='1';
         const ans=v=>{if(done)return;done=true;clearInterval(tid);o.disabled=x.disabled=true;
           if(v===it.ok){sfx(true);ctx.tick(pts,pts);fb.className='fb ok';fb.innerHTML='✔ 答對了！'+it.exp}
-          else{sfx(false);ctx.tick(0,pts);fb.className='fb bad';fb.innerHTML=(v===null?'⏰ 時間到！':'✘ ')+it.why}
+          else{sfx(false);ctx.tick(0,pts);fb.className='fb bad';fb.innerHTML=(v===null?'⏰ 時間到！':'✘ ')+(it.why||it.exp||'')}
           fb.hidden=false;(it.ok?o:x).style.outline='5px solid var(--sun)';waitBtn(S,'下一題 →').then(next)};
         o.onclick=()=>ans(true);x.onclick=()=>ans(false);
         const tid=setInterval(()=>{if(!ctx.alive()){clearInterval(tid);return}const r=1-(Date.now()-t0)/1000/secs;bar.style.width=Math.max(0,r*100)+'%';if(r<=0)ans(null)},100);
@@ -486,108 +521,6 @@ function pick(parent,{q,opts,ans=0,hint,explain,pts=10}){
   });
 }
 
-/* ====== 單題步驟：清空舞台、標籤＋一題選擇題 ====== */
-async function qStep(ctx,tag,q,pts=10){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag));const g=await pick(S,{...q,pts});ctx.tick(g,pts);return g}
-
-/* ====== 量筒量水：倒到指定刻度（錯了給提示，重新量） ====== */
-function cylSVG(v){const y=v2y(v);let t='';for(let m=0;m<=100;m+=2){const yy=v2y(m),big=m%10===0;t+=`<path d="M60 ${yy}h${big?-16:-8}" stroke="#12777C" stroke-width="${big?2:1}"/>`+(big?`<text x="64" y="${yy+4}" font-size="11" fill="#1F3A4A">${m}</text>`:'')}
-  return `<svg viewBox="0 0 120 270" width="130" aria-hidden="true">${v>0?`<path d="M30 ${y-4}q15 8 30 0V246H30z" fill="#7CC4EE" opacity=".85"/><path d="M30 ${y-4}q15 8 30 0" stroke="#1F5F9E" stroke-width="1.5" fill="none"/>`:''}${t}<path d="M26 12h4M60 12h4M30 12v234h30V12" fill="none" stroke="#12777C" stroke-width="3"/><path d="M14 252h62" stroke="#12777C" stroke-width="7" stroke-linecap="round"/><text x="2" y="10" font-size="10" fill="#5E7A86">毫升</text></svg>`}
-function v2y(v){return 246-v*2.2}
-function measureGame(ctx,{tag,target,pts=10}){
-  return new Promise(res=>{
-    const S=ctx.stage;S.innerHTML='';let v=0,wrong=0;
-    const pic=el('div',{style:'display:flex;justify-content:center'});const now=el('div',{class:'small',style:'text-align:center'});
-    const fb=el('div',{class:'fb',hidden:''});
-    const draw=()=>{pic.innerHTML=cylSVG(v);now.textContent='看刻度：眼睛平視水面最低處';if(AUTOTEST)pic.dataset.v=v};
-    const add=d=>{v=Math.max(0,Math.min(100,v+d));draw()};
-    const btns=el('div',{class:'ctrl',style:'justify-content:center'},
-      el('button',{class:'ghost',onclick:()=>add(10)},'大口倒 +10'),el('button',{class:'ghost',onclick:()=>add(2)},'小口倒 +2'),el('button',{class:'ghost',onclick:()=>add(-2)},'倒掉一點 −2'));
-    const ok=el('button',{},'量好了！');
-    ok.onclick=()=>{if(v===target){sfx(true);ctx.tick(ptsFor(pts,wrong),pts);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 剛好 '+target+' 毫升！量筒可以量出比較精準的水量，每一杯都要用同樣的方法量。';btns.remove();ok.remove();waitBtn(S,'下一步 →').then(res)}
-      else{wrong++;sfx(false);shake(pic);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 小提示：'+(v<target?'水還不夠喔':'水太多了')+'！眼睛和水面一樣高，看水面<b>最低處</b>對到哪一條刻度線，每一小格是 2 毫升。再調整一次。'}};
-    if(AUTOTEST)ok.dataset.target=target;
-    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:'用量筒量出 <b>'+target+' 毫升</b> 的水。'}),pic,now,btns,el('div',{class:'ctrl',style:'justify-content:center'},ok),fb);draw();
-  });
-}
-
-/* ====== 找出水量不一樣的燒杯 ====== */
-const SIX=['黑胡椒粒','細沙','麵粉','奶粉','砂糖','食鹽'];
-function oddGame(ctx,{tag,pts=10}){
-  return new Promise(res=>{
-    const S=ctx.stage;S.innerHTML='';const odd=Math.random()*6|0;const d=Math.random()<.5?-.16:.16;let wrong=0,done=false;
-    const fb=el('div',{class:'fb',hidden:''});const row=el('div',{class:'bk6'});
-    SIX.forEach((n,i)=>{const b=el('button',{class:'bk',html:beaker({lv:.55+(i===odd?d:0),label:n,w:90})});if(AUTOTEST&&i===odd)b.dataset.ans='1';
-      b.onclick=()=>{if(done||b.disabled)return;
-        if(i===odd){done=true;sfx(true);b.classList.add('ok-b');ctx.tick(ptsFor(pts,wrong),pts);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 抓到了！「'+n+'」那杯的水'+(d>0?'太多':'太少')+'。水量不一樣，就不能公平比較 6 種粉末的溶解情形，要重新量。';waitBtn(S,'下一步 →').then(res)}
-        else{wrong++;sfx(false);shake(b);b.disabled=true;fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 小提示：這杯的水面和旁邊的一樣高。看看每杯水面對到哪一條刻度線。'}};
-      row.append(b)});
-    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},'實驗前檢查：哪一杯的水量和別人不一樣？'),row,fb);
-  });
-}
-
-/* ====== 排順序：依序點步驟 ====== */
-function orderGame(ctx,{tag,title,steps,pts=10}){
-  return new Promise(res=>{
-    const S=ctx.stage;S.innerHTML='';let k=0,wrong=0;
-    const done=el('ol',{class:'steps'});const box=el('div',{class:'opts'});const fb=el('div',{class:'fb',hidden:''});
-    shuffle(steps.map((s,i)=>({s,i}))).forEach(o=>{const b=el('button',{},o.s);if(AUTOTEST)b.dataset.ord=o.i;
-      b.onclick=()=>{if(b.disabled)return;
-        if(o.i===k){sfx(true);k++;b.remove();done.append(el('li',{class:'pop'},o.s));fb.hidden=true;
-          if(k===steps.length){ctx.tick(Math.max(0,pts-3*wrong),pts);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 順序全對！';waitBtn(S,'下一步 →').then(res)}}
-        else{wrong++;sfx(false);shake(b);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 小提示：'+steps.hint[k]}};
-      box.append(b)});
-    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q'},title),done,box,fb);
-  });
-}
-
-/* ====== 畫圈攪拌：手指在燒杯上畫圈，次數要剛好 ====== */
-function stirOne(ctx,{tag,name,target,idx,total,pts=10}){
-  return new Promise(res=>{
-    const S=ctx.stage;S.innerHTML='';let acc=0,last=null,wrong=0,warned=false,done=false,dir=0,back=0;
-    const pic=el('div',{class:'stirbox'});const rod=el('div',{class:'rod'});
-    const cnt=el('div',{class:'cnt'},'0 / '+target+' 圈');const fb=el('div',{class:'fb',hidden:''});
-    const turns=()=>Math.floor(Math.abs(acc)/(2*Math.PI));
-    const draw=st=>{pic.innerHTML=beaker({lv:.6,st,pc:PCOL[name],w:220});pic.append(rod)};draw('pile');
-    const upd=()=>{cnt.textContent=turns()+' / '+target+' 圈'};
-    pic.addEventListener('pointerdown',e=>{if(done)return;pic.setPointerCapture(e.pointerId);last=ang(e)});
-    pic.addEventListener('pointermove',e=>{if(done||last===null)return;e.preventDefault();const a=ang(e);let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;last=a;
-      if(!dir&&Math.abs(acc)>1)dir=Math.sign(acc);
-      if(dir&&Math.sign(d)===-dir){back+=Math.abs(d);if(back>2&&!warned){warned=true;fb.hidden=false;fb.className='fb bad';fb.innerHTML='💡 要朝<b>同一個方向</b>輕輕攪拌，不要忽左忽右喔！'}return}
-      back=0;acc+=d;const r=pic.getBoundingClientRect();rod.style.left=(e.clientX-r.left)+'px';rod.style.top=(e.clientY-r.top)+'px';upd()});
-    const stop=()=>{last=null};pic.addEventListener('pointerup',stop);pic.addEventListener('pointercancel',stop);
-    function ang(e){const r=pic.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height*.62),e.clientX-(r.left+r.width/2))}
-    const tap=el('button',{class:'ghost'},'點一下＝攪一圈');tap.onclick=()=>{if(done)return;acc+=2*Math.PI*(dir||1)+.01*(dir||1);if(!dir)dir=1;upd()};
-    const ok=el('button',{},'攪好了！');if(AUTOTEST)ok.dataset.target=target;
-    ok.onclick=()=>{if(done)return;const n=turns();
-      if(n===target){done=true;sfx(true);ctx.tick(ptsFor(pts,wrong),pts);draw(AFTER[name]);tap.remove();ok.remove();
-        fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 剛好 '+target+' 圈！看看這杯「'+name+'」變成什麼樣子了？先記在心裡，等一下要回答喔。';waitBtn(S,idx<total-1?'下一杯 →':'去觀察結果 →').then(res)}
-      else{wrong++;sfx(false);shake(pic);acc=0;dir=0;warned=false;upd();fb.hidden=false;fb.className='fb bad';
-        fb.innerHTML='✘ 💡 小提示：你攪了 '+n+' 圈，規定是 <b>'+target+' 圈</b>。每杯攪拌的次數要一樣，比較才公平！這杯重來一次。'}};
-    S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'第 '+(idx+1)+' / '+total+' 杯')),
-      el('div',{class:'q',html:'在燒杯上<b>用手指畫圈</b>攪拌「'+name+'」，剛好 <b>'+target+' 圈</b>就按「攪好了」。'}),pic,el('div',{class:'ctrl',style:'justify-content:center'},cnt,tap,ok),fb);
-  });
-}
-
-/* ====== 飽和實驗：一匙一匙加，出現沉澱就停 ====== */
-function satGame(ctx,{tag,L,pts=10}){
-  return new Promise(res=>{
-    const S=ctx.stage;S.innerHTML='';const fb=el('div',{class:'fb',hidden:''});
-    const K=[{n:'食鹽',c:'#FFFFFF',st:'clear',L:L.salt},{n:'砂糖',c:'#D9A75A',st:'brown',L:L.sugar}];
-    const fin=el('button',{disabled:''},'兩杯都做完了 →');let wrong=0;
-    const box=el('div',{class:'sat'});
-    K.forEach(k=>{k.a=0;k.pic=el('div');k.lab=el('div',{class:'cnt'},'已加入 0 平匙');
-      k.btn=el('button',{},'加一平匙'+k.n+'並攪拌');if(AUTOTEST)k.btn.dataset.l=k.L;
-      const draw=()=>{k.pic.innerHTML=beaker({lv:.45,st:k.a?k.st:'water',pc:k.c,sed:Math.max(0,k.a-k.L),w:150})};draw();
-      k.btn.onclick=()=>{if(k.a>k.L){wrong++;sfx(false);shake(k.pic);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 💡 杯底已經出現沉澱了，代表'+k.n+'不能再溶解，這時就要<b>停止加入、停止記錄</b>。';return}
-        k.a++;draw();k.lab.textContent='已加入 '+k.a+' 平匙';
-        if(k.a>k.L){sfx(true);k.done=true;k.btn.classList.add('ghost');fb.hidden=false;fb.className='fb ok';fb.innerHTML='👀 加到第 '+k.a+' 匙，'+k.n+'杯底出現<b>沉澱</b>了！攪拌後也不會消失。';if(K.every(x=>x.done))fin.disabled=false}
-        else{fb.hidden=false;fb.className='fb ok';fb.innerHTML='第 '+k.a+' 匙'+k.n+'攪拌後完全溶解了，繼續加。'}};
-      box.append(el('div',{class:'satcol'},el('div',{class:'zh2'},k.n+'＋10 毫升水'),k.pic,k.lab,k.btn))});
-    fin.onclick=()=>{ctx.tick(Math.max(0,pts-3*wrong),pts);res(K.map(k=>k.L))};
-    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:'兩杯都是 <b>10 毫升</b>的水。每次加入<b>一平匙</b>，攪拌到溶解後再加下一匙，直到杯底出現沉澱。'}),box,fb,el('div',{class:'ctrl'},fin));
-  });
-}
-
 /* ====== 全部選出來（多選） ====== */
 function multiGame(ctx,{tag,q,items,pts=10}){
   return new Promise(res=>{
@@ -601,32 +534,6 @@ function multiGame(ctx,{tag,q,items,pts=10}){
         fb.innerHTML='✘ '+(bad.length?'「'+bad[0].t+'」不對：'+bad[0].why:'還有'+miss.length+'個對的沒選到喔！💡 '+(miss[0].hint||''))+(wrong>=3?'':' 再試一次！');
         if(wrong>=3){ctx.tick(0,pts);items.forEach(i=>{i.b.disabled=true;i.b.classList.toggle('ok',!!i.ok);i.b.classList.remove('pickd')});ok.remove();fb.innerHTML+=' 綠色的是正確答案。';waitBtn(S,'下一步 →').then(res)}}};
     S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:q.q}),el('div',{class:'small'},'對的不只一個，全部選出來再按「選好了」。'),box,el('div',{class:'ctrl'},ok),fb);
-  });
-}
-
-/* ====== 對照實驗：先猜，再看計時結果 ====== */
-function raceExp(ctx,{tag,title,A,B,win,concl}){
-  if(Math.random()<.5){[A,B]=[B,A];win=win==='A'?'B':'A'}
-  return new Promise(async res=>{
-    const S=ctx.stage;S.innerHTML='';
-    S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:title}));
-    const mk=(o)=>{const p=el('div');const t=el('div',{class:'cnt'},'⏱ 0 秒');return {o,p,t,draw(f){p.innerHTML=beaker({lv:.55,st:f>=1?'brown':'water',pc:'#D9A75A',sed:f>=1?0:Math.ceil((1-f)*5),w:140,warm:o.warm||0})}}};
-    const a=mk(A),b=mk(B);a.draw(0);b.draw(0);
-    S.append(el('div',{class:'sat'},...[a,b].map(x=>el('div',{class:'satcol'},el('div',{class:'zh2'},x.o.n),x.p,el('div',{class:'small'},x.o.d),x.t))));
-    const guess=el('div',{class:'qbox'},el('div',{class:'q'},'🤔 先猜猜看：哪一杯的糖會先完全溶解？'));const g=el('div',{class:'opts'});guess.append(g);S.append(guess);
-    const choice=await new Promise(r=>[[A.n,'A'],[B.n,'B'],['一樣快','=']].forEach(([t,k])=>{const bt=el('button',{},t);if(AUTOTEST&&k===win)bt.dataset.ans='1';bt.onclick=()=>r(k);g.append(bt)}));
-    guess.remove();if(!ctx.alive())return;
-    const fb=el('div',{class:'fb'},'實驗開始！（時間快轉中）');S.append(fb);
-    const T=REDUCE||AUTOTEST?300:3200;const t0=Date.now();
-    await new Promise(r=>{const tick=()=>{if(!ctx.alive())return r();const f=Math.min(1,(Date.now()-t0)/T);
-      [a,b].forEach(x=>{const fx=Math.min(1,f*x.o.max/x.o.sec);x.draw(fx);x.t.textContent='⏱ '+Math.round(Math.min(x.o.sec,f*x.o.max))+' 秒'+(fx>=1?' 溶解完！':'')});
-      if(f<1)requestAnimationFrame(tick);else r()};tick()});
-    if(!ctx.alive())return;
-    const right=choice===win;fb.className='fb '+(right?'ok':'bad');
-    fb.innerHTML=(right?'🎯 你猜對了！':'你猜的和結果不一樣，沒關係，實驗就是要用結果來證明！')+'「'+(win==='A'?A.n:B.n)+'」只花了 '+(win==='A'?A.sec:B.sec)+' 秒，另一杯花了 '+(win==='A'?B.sec:A.sec)+' 秒。';
-    ctx.tick(right?5:0,5);
-    await waitBtn(S,'寫結論 →');if(!ctx.alive())return;
-    S.innerHTML='';S.append(el('div',{class:'sub-h'},tag));const gg=await pick(S,concl);ctx.tick(gg,10);res();
   });
 }
 
@@ -721,67 +628,375 @@ const BOSS=[
  {q:'奶粉加進水中攪拌後，看到什麼？',opts:['看不到粉末，水變乳白色','奶粉全部沉在杯底','奶粉浮在水面上'],hint:'沖泡牛奶時的樣子。',explain:'奶粉會溶解，水會變成乳白色。'}
 ];
 
-/* ======================= 世界 ======================= */
+/* ====================== 實驗台動畫引擎 ======================
+   makeLab(opts) 回傳 {el, add, addWater, setTemp, demo, ...}
+   粉末用「極座標」繞杯子中心轉：th 角度、rho 半徑、h 高度（0 杯底～1 水面） */
+const SIX=['黑胡椒粒','細沙','麵粉','奶粉','砂糖','食鹽'];
+const SUB={
+  食鹽:{c:'#FFFFFF',e:'#8FA8BA',n:16,s:[12,18],kind:'dis',rate:.55,tint:null},
+  砂糖:{c:'#E2B970',e:'#B07F2F',n:16,s:[12,18],kind:'dis',rate:.45,tint:[226,190,128]},
+  奶粉:{c:'#F6E7C4',e:'#C9AE72',n:22,s:[9,14],kind:'milk',rate:.9,tint:[248,240,222]},
+  麵粉:{c:'#FBF8F0',e:'#C9C2B0',n:22,s:[9,14],kind:'flour',rate:.8,tint:[236,232,220]},
+  細沙:{c:'#8A7254',e:'#4E3C2A',n:28,s:[8,12],kind:'sand',rate:0,tint:null},
+  黑胡椒粒:{c:'#2A211E',e:'#000',n:18,s:[9,13],kind:'pepper',rate:0,tint:null}
+};
+function makeLab({sub='砂糖',spoons=1,lv=.6,cap=Infinity,temp=1,mul=2.5,label=true,turns=true,lensBtn=true,meter=false}={}){
+  const W=720,H=720,BX0=150,BX1=570,BY0=150,BY1=640,CX=360;
+  const wrap=el('div',{class:'labwrap'});const cv=el('canvas',{width:W,height:H,class:'labcv'});wrap.append(cv);
+  const g=cv.getContext('2d');
+  const L={el:wrap,sub,lv,cap,temp,mul,P:[],om:0,acc:0,turns:0,dissolved:0,cloud:0,sed:0,splash:[],steam:[],
+    rod:{x:CX+80,y:BY1-120,on:false},demoT:0,lens:false,lensP:{x:CX,y:BY1-160},hint:null,speedS:0,alive:true,frozen:false,
+    onTick:null,onEvent:null};
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const WY=()=>BY1-L.lv*(BY1-BY0-30);
+  const CY=()=>(WY()+BY1)/2;
+  const S=()=>SUB[L.sub];
+  function spawn(n,drop){for(let i=0;i<n;i++)L.P.push({th:rnd(0,6.28),rho:drop?rnd(0,.25):Math.sqrt(Math.random())*.55,h:drop?rnd(1.1,1.5):(S().kind==='pepper'?1:rnd(0,.06)),s:rnd(S().s[0],S().s[1]),a:rnd(0,6.28),k:rnd(.6,1.4)})}
+  L.add=(k=1,drop=true)=>{spawn(S().n*k,drop);L.spoons=(L.spoons||0)+k};
+  L.reset=(s)=>{if(s)L.sub=s;L.P=[];L.om=0;L.acc=0;L.turns=0;L.dissolved=0;L.cloud=0;L.sed=0;L.spoons=0};
+  L.left=()=>L.P.filter(p=>!p.gone).length;
+  L.unit=()=>S().n; /* 一平匙的顆粒數 */
+  if(spoons)L.add(spoons,false);
+  /* ---- 拖玻棒 ---- */
+  let last=null,lastAng=null,warnT=0;
+  const pos=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+  cv.addEventListener('pointerdown',e=>{if(L.frozen)return;cv.setPointerCapture(e.pointerId);const p=pos(e);if(L.lens){L.lensP=p;return}L.rod.on=true;L.demoT=0;move(p)});
+  cv.addEventListener('pointermove',e=>{if(L.frozen)return;const p=pos(e);if(L.lens&&e.buttons){L.lensP=p;return}if(L.rod.on)move(p)});
+  const up=()=>{L.rod.on=false;last=null;lastAng=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  function move(p,auto){
+    const wy=WY(),x=Math.max(BX0+14,Math.min(BX1-14,p.x)),y=Math.max(wy+10,Math.min(BY1-14,p.y));
+    const hitWall=(p.x<BX0+10||p.x>BX1-10||p.y>BY1-8);const t=performance.now();
+    if(last&&!auto){const dt=Math.max(8,t-last.t),sp=Math.hypot(x-last.x,y-last.y)/dt*16;
+      if(hitWall&&sp>14&&t>warnT){warnT=t+1600;clink();L.onEvent&&L.onEvent('wall')}
+      if(sp>46){for(let i=0;i<5;i++)L.splash.push({x:rnd(BX0+30,BX1-30),y:wy-8,vx:rnd(-6,6),vy:rnd(-13,-6),l:40});if(t>warnT){warnT=t+1600;L.onEvent&&L.onEvent('splash')}}}
+    const cy=CY(),a=Math.atan2(p.y-cy,p.x-CX);
+    if(lastAng!==null){let d=a-lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const r=Math.hypot(p.x-CX,p.y-cy)/110;L.om+=d*Math.min(1,r)*.35;L.acc+=d;L.turns=Math.floor(Math.abs(L.acc)/(2*Math.PI))}
+    lastAng=a;last={x,y,t};L.rod.x=x;L.rod.y=y}
+  L.demo=(sec=4)=>{L.lens=false;L.demoT=performance.now();L.demoLen=sec;lastAng=null};
+  function clink(){try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),gg=A.createGain();o.frequency.value=1800;o.connect(gg);gg.connect(A.destination);gg.gain.setValueAtTime(.12,A.currentTime);gg.gain.exponentialRampToValueAtTime(.001,A.currentTime+.4);o.start();o.stop(A.currentTime+.4)}catch(e){}}
+  /* ---- 物理 ---- */
+  function step(){
+    const now=performance.now();
+    if(L.demoT){const k=(now-L.demoT)/1000;if(k>L.demoLen){L.demoT=0;lastAng=null;L.onEvent&&L.onEvent('demoEnd')}else{const a=k*4.2;move({x:CX+110*Math.cos(a),y:CY()+60*Math.sin(a)},true)}}
+    L.om*=L.rod.on||L.demoT?.985:.972;if(Math.abs(L.om)>.09)L.om=.09*Math.sign(L.om);
+    const sp=Math.abs(L.om);L.speedS+=(sp-L.speedS)*.08;L.still=sp<.004?(L.still||0)+1:0;
+    const wy=WY(),HW=(BX1-BX0)/2-14;const surf=x=>wy+Math.min(40,sp*600)*(1-Math.pow((x-CX)/((BX1-BX0)/2),2));L.surf=surf;
+    const capN=L.cap*S().n;const full=L.dissolved>=capN;
+    for(const p of L.P){if(p.gone)continue;
+      p.th+=L.om*(1.3-.6*p.rho)*p.k;
+      const lift=Math.min(1,sp*14*p.k),kk=(p.k-.6)/.8;
+      if(sp>.004)p.rho+=(Math.min(.95,.35+.6*lift*p.k)-p.rho)*.02;else p.rho+=(.2+.5*kk-p.rho)*.004;
+      let tgt=S().kind==='pepper'?1-.45*lift*kk:S().kind==='sand'?.55*lift*kk:.85*lift*kk;
+      if(p.h>1){p.h-=.02}else{const rate=tgt>p.h?.04:(S().kind==='pepper'?.03:.012);p.h+=(tgt-p.h)*rate}
+      p.a+=L.om*2;
+      p.x=CX+Math.cos(p.th)*p.rho*HW;const sy=surf(p.x)+p.s*.6,by=BY1-4-p.s*.5;p.y=by-(by-sy)*Math.min(1,p.h)-(p.h>1?(p.h-1)*300:0);p.z=Math.sin(p.th);
+      if(S().rate&&sp>.006&&p.h<=1&&!full){const d=S().rate*sp*.6*L.temp*L.mul;p.s-=d;if(S().kind==='milk'||S().kind==='flour')L.cloud=Math.min(1,L.cloud+.0009*S().rate);if(p.s<1){p.gone=true;L.dissolved++}}
+      else if(S().rate&&p.h<=1&&!full&&L.temp>1.2&&sp<.006){p.s-=.004*L.temp;if(p.s<1){p.gone=true;L.dissolved++}}
+    }
+    if(S().kind==='flour'&&L.still>30&&L.cloud>.05){L.cloud-=.003;L.sed=Math.min(1,L.sed+.003)}
+    L.splash=L.splash.filter(d=>(d.x+=d.vx,d.y+=d.vy,d.vy+=.8,--d.l>0));
+    if(L.temp>1.2&&Math.random()<.3)L.steam.push({x:rnd(BX0+40,BX1-40),y:wy-6,l:60});
+    L.steam=L.steam.filter(s=>(s.y-=1.4,s.x+=Math.sin(s.l/6),--s.l>0));
+    L.onTick&&L.onTick(L);
+  }
+  function draw(){
+    const wy=WY(),sp=Math.abs(L.om),surf=L.surf||(x=>wy);
+    g.clearRect(0,0,W,H);g.fillStyle='#EEF8F9';g.fillRect(0,0,W,H);
+    if(L.temp>1.2){g.fillStyle='#F6B79A';g.fillRect(BX0-50,BY1-60,BX1-BX0+100,100)}  /* 熱水盆 */
+    if(L.temp<.8){g.fillStyle='#CFE6FB';g.fillRect(BX0-50,BY1-60,BX1-BX0+100,100)}
+    g.fillStyle='#A79BC8';g.fillRect(0,BY1+30,W,H-BY1-30);
+    const base=L.temp>1.2?[214,236,250]:L.temp<.8?[200,226,252]:[191,230,250];let col=base;const T=S().tint;
+    const tint=S().kind==='milk'?Math.min(1,L.dissolved/(S().n*.9)):S().kind==='flour'?L.cloud*.8:Math.min(1,L.dissolved/(S().n*2.5));
+    if(T)col=base.map((v,i)=>Math.round(v+(T[i]-v)*tint));
+    g.beginPath();g.moveTo(BX0,surf(BX0));for(let x=BX0;x<=BX1;x+=10)g.lineTo(x,surf(x));g.lineTo(BX1,BY1-16);g.quadraticCurveTo(BX1,BY1,BX1-16,BY1);g.lineTo(BX0+16,BY1);g.quadraticCurveTo(BX0,BY1,BX0,BY1-16);g.closePath();
+    g.fillStyle=`rgba(${col},${.78+((S().kind==='milk'||S().kind==='flour')?.2*tint:0)})`;g.fill();
+    if(sp>.008){g.save();g.clip();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;const ph=performance.now()/1000*L.om*60;const cy=CY();
+      for(let k=0;k<4;k++){g.beginPath();g.ellipse(CX,cy-30+k*36,170-k*30,24-k*3,0,ph+k,ph+k+2.2);g.stroke()}g.restore()}
+    if(L.temp<.8){g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle='#9CC9EE';g.lineWidth=3;[[200,0],[300,8],[470,-4]].forEach(([x,o])=>{g.save();g.translate(x,surf(x)+4+o);g.rotate(.2);g.fillRect(-22,-18,44,36);g.strokeRect(-22,-18,44,36);g.restore()})}
+    if(L.sed>0){g.fillStyle='#FFFFFF';g.strokeStyle='#D9D2C0';g.beginPath();g.moveTo(BX0+8,BY1-2);g.quadraticCurveTo(CX,BY1-2-60*L.sed,BX1-8,BY1-2);g.closePath();g.fill();g.stroke()}
+    for(const p of [...L.P].sort((u,v)=>u.z-v.z)){if(p.gone)continue;g.save();g.globalAlpha=p.z<0?.55:1;g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=S().c;g.strokeStyle=S().e;g.lineWidth=1.2;
+      if(S().kind==='dis'){g.fillRect(-p.s/2,-p.s/2,p.s,p.s);g.strokeRect(-p.s/2,-p.s/2,p.s,p.s)}else{g.beginPath();g.arc(0,0,p.s/2+.5,0,6.28);g.fill();if(S().kind!=='flour')g.stroke()}g.restore()}
+    g.strokeStyle='rgba(30,95,158,.6)';g.lineWidth=3;g.beginPath();g.moveTo(BX0,surf(BX0));for(let x=BX0;x<=BX1;x+=10)g.lineTo(x,surf(x));g.stroke();
+    g.strokeStyle='#3D7FA6';g.lineWidth=10;g.lineCap='round';g.lineJoin='round';
+    g.beginPath();g.moveTo(BX0-30,BY0);g.lineTo(BX0,BY0);g.lineTo(BX0,BY1-20);g.quadraticCurveTo(BX0,BY1+8,BX0+28,BY1+8);g.lineTo(BX1-28,BY1+8);g.quadraticCurveTo(BX1,BY1+8,BX1,BY1-20);g.lineTo(BX1,BY0);g.lineTo(BX1+12,BY0);g.stroke();
+    g.lineWidth=4;for(let k=0;k<5;k++){g.beginPath();g.moveTo(BX1-50,230+k*80);g.lineTo(BX1-18,230+k*80);g.stroke()}
+    g.fillStyle='rgba(255,255,255,.35)';g.fillRect(BX0+18,BY0+20,16,BY1-BY0-60);
+    g.fillStyle='rgba(255,255,255,.8)';for(const s of L.steam){g.globalAlpha=s.l/60*.7;g.beginPath();g.arc(s.x,s.y,10,0,6.28);g.fill()}g.globalAlpha=1;
+    const tx=L.rod.x+(CX-L.rod.x)*.25+40,ty=40;g.strokeStyle='#3D7FA6';g.lineWidth=18;g.beginPath();g.moveTo(L.rod.x,L.rod.y);g.lineTo(tx,ty);g.stroke();
+    g.strokeStyle='#BFE6FA';g.lineWidth=12;g.beginPath();g.moveTo(L.rod.x,L.rod.y);g.lineTo(tx,ty);g.stroke();
+    if(!L.rod.on&&!L.demoT&&!L.lens&&!L.frozen){g.fillStyle='rgba(255,200,61,.9)';g.beginPath();g.arc(L.rod.x,L.rod.y,16+4*Math.sin(performance.now()/200),0,6.28);g.fill();g.fillStyle='#3A2A00';g.font='26px Huninn,sans-serif';g.fillText('拖我繞圈',L.rod.x+24,L.rod.y+9)}
+    if(L.demoT){g.font='64px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';g.fillText('✋',tx-30,ty+50)}
+    g.fillStyle='#4FB3EA';for(const d of L.splash){g.beginPath();g.arc(d.x,d.y,6,0,6.28);g.fill()}
+    g.textAlign='left';
+    if(label){g.fillStyle='#1F3A4A';g.font='30px Huninn,sans-serif';g.textAlign='center';g.fillText(L.sub+'＋水'+(L.temp>1.2?'（熱水）':L.temp<.8?'（冷水）':''),CX,BY1+62);g.textAlign='left'}
+    if(turns){g.fillStyle='#12777C';g.font='28px Huninn,sans-serif';g.fillText('已攪 '+L.turns+' 圈',22,44)}
+    if(meter){const v=Math.min(1,L.speedS/.06),X=130,Y=12,MW=440,MH=56;g.fillStyle='#fff';g.strokeStyle='#A9CDD3';g.lineWidth=3;g.fillRect(X,Y,MW,MH);
+      if(meter.band){g.fillStyle='rgba(46,175,107,.45)';g.fillRect(X+MW*meter.band[0],Y,MW*(meter.band[1]-meter.band[0]),MH)}
+      g.fillStyle=v>meter.band[1]||v<meter.band[0]?'#F0644F':'#1FA2A8';g.fillRect(X,Y+MH/2-9,MW*v,18);g.strokeRect(X,Y,MW,MH);g.fillStyle='#1F3A4A';g.font='34px Huninn,sans-serif';g.fillText('速度',X-110,Y+40);g.font='28px Huninn,sans-serif';g.fillText('慢',X+4,Y+MH+30);g.fillText('快',X+MW-30,Y+MH+30)}
+    if(L.lens)drawLens();
+  }
+  const MIC=Array.from({length:70},()=>({x:rnd(-1,1),y:rnd(-1,1),a:rnd(0,6.28)}));
+  function drawLens(){const R=110,{x,y}=L.lensP;g.save();g.beginPath();g.arc(x,y,R,0,6.28);g.clip();g.fillStyle='#E8F6FC';g.fillRect(x-R,y-R,2*R,2*R);
+    const t=performance.now()/1000,k=S().kind,tot=Math.max(1,L.P.length),left=L.left()/tot;
+    for(const m of MIC){m.a+=.03;g.fillStyle='#7CC4EE';g.beginPath();g.arc(x+(m.x+.06*Math.sin(t*3+m.a))*R,y+(m.y+.06*Math.cos(t*2.6+m.a))*R,6,0,6.28);g.fill()}
+    if(k==='dis'||k==='milk'){const n=Math.round((1-left)*40);for(let i=0;i<n;i++){const m=MIC[i];g.fillStyle=S().e;g.beginPath();g.arc(x+(-m.y+.08*Math.sin(t*2+i))*R,y+(m.x+.08*Math.cos(t*2.2+i))*R,4,0,6.28);g.fill()}
+      for(let i=0;i<Math.round(left*4);i++){g.fillStyle=S().c;g.strokeStyle=S().e;g.lineWidth=3;g.fillRect(x-80+i*45,y+40,40,40);g.strokeRect(x-80+i*45,y+40,40,40)}}
+    else{for(let i=0;i<4;i++){g.fillStyle=S().c;g.strokeStyle=S().e;g.lineWidth=3;g.beginPath();g.arc(x-60+i*42,y+20*Math.sin(i+t*(k==='pepper'?1:0)),22,0,6.28);g.fill();g.stroke()}}
+    g.restore();g.strokeStyle='#5A4A35';g.lineWidth=12;g.beginPath();g.arc(x,y,R,0,6.28);g.stroke();g.lineWidth=20;g.beginPath();g.moveTo(x+R*.72,y+R*.72);g.lineTo(x+R*1.25,y+R*1.25);g.stroke();
+    g.fillStyle='#1F3A4A';g.font='24px Huninn,sans-serif';g.textAlign='center';g.fillText(k==='dis'||k==='milk'?(left<.05?'變成看不見的小顆粒，散在水裡':'大顆粒正在變成小小顆粒'):'一顆一顆的，沒有變小',x,Math.max(30,y-R-14));g.textAlign='left'}
+  let acc0=0,lt=0;function loop(t){if(!L.alive||!document.body.contains(cv)){L.alive=false;return}if(!lt)lt=t;acc0=Math.min(acc0+(t-lt),70);lt=t;let n=0;while(acc0>=16.6&&n<4){step();acc0-=16.6;n++}draw();requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+  if(lensBtn){const b=el('button',{class:'ghost lensb'},'🔍 放大鏡');b.onclick=()=>{L.lens=!L.lens;b.classList.toggle('on',L.lens);L.onEvent&&L.onEvent(L.lens?'lensOn':'lensOff')};wrap.append(b)}
+  /* 自動測試：直接模擬攪拌 */
+  L.autoStir=(n=1)=>{for(let i=0;i<n;i++){L.acc+=2*Math.PI;L.om=.05;for(let j=0;j<120;j++)step()}L.turns=Math.floor(Math.abs(L.acc)/(2*Math.PI))};
+  return L;
+}
+
+/* 小科學家說話框 */
+function guide(pic,html,cls=''){const t=el('div',{class:'tip '+cls,html});const im=el('img',{src:'img/'+pic+'.webp',alt:'',class:'hop'});
+  const box=el('div',{class:'guide'},im,t);box.say=(h,c='',p)=>{t.className='tip '+c;t.innerHTML=h;if(p)im.src='img/'+p+'.webp';im.classList.remove('hop');void im.offsetWidth;im.classList.add('hop')};return box}
+
+/* ====== 共用：一般步驟 ====== */
+async function qStep(ctx,tag,q,pts=10){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag));const g=await pick(S,{...q,pts});ctx.tick(g,pts);return g}
+function head(S,tag,right){S.innerHTML='';S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),right||null))}
+function nextBtn(S,label,res){const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();res()};S.append(b);b.scrollIntoView&&b.scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'nearest'});return b}
+/* 開場：小科學家說明（＋可選的示範動畫） */
+function story(ctx,tag,pic,html){const S=ctx.stage;head(S,tag);S.append(guide(pic,html));return waitBtn(S,'開始 →')}
+
+/* ====== 1B 量水：按住倒水、移動眼睛讀刻度 ====== */
+function measureV2(ctx,{tag,target,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);let v=0,eye=80,wrong=0,done=false,tid=0;
+    const gd=guide('sci-hi','先<b>按住</b>「倒水」把水倒進量筒，目標 <b>'+target+' 毫升</b>。再把右邊的👁️<b>上下拖</b>到和水面一樣高，看清楚刻度。');
+    const box=el('div',{class:'mbox'});const svgw=el('div',{class:'mcyl'});box.append(svgw);
+    const read=el('div',{class:'cnt'});
+    const y2=v=>270-v*2.4;
+    function draw(){const y=y2(v);let t='';for(let m=0;m<=100;m+=2){const yy=y2(m),big=m%10===0;t+=`<path d="M150 ${yy}h${big?-16:-8}" stroke="#12777C" stroke-width="${big?2:1}"/>`+(big?`<text x="156" y="${yy+4}" font-size="12" fill="#1F3A4A">${m}</text>`:'')}
+      const al=Math.abs(eye-y)<5;
+      svgw.innerHTML=`<svg viewBox="0 0 300 300" width="100%" style="max-width:360px;touch-action:none"><rect x="0" y="0" width="300" height="300" fill="#fff"/>
+        ${v>0?`<path d="M112 ${y-4}q19 8 38 0V270H112z" fill="#7CC4EE" opacity=".85"/><path d="M112 ${y-4}q19 8 38 0" stroke="#1F5F9E" stroke-width="1.5" fill="none"/>`:''}${t}
+        <path d="M108 14h4M150 14h4M112 14v256h38V14" fill="none" stroke="#12777C" stroke-width="3"/><path d="M92 276h78" stroke="#12777C" stroke-width="7" stroke-linecap="round"/>
+        <path d="M250 ${eye}L131 ${v>0?y:eye}" stroke="${al?'#2EAF6B':'#F0644F'}" stroke-width="2" stroke-dasharray="5 5"/>
+        <g class="eye" transform="translate(250 ${eye})"><circle r="20" fill="${al?'#E2F6E9':'#FFF0B8'}" stroke="${al?'#2EAF6B':'#C99512'}" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22">👁️</text></g>
+        <text x="200" y="${Math.max(16,eye-28)}" font-size="13" fill="#5E7A86">上下拖動眼睛</text></svg>`;
+      const seen=Math.round(v-(eye-y)*.15);read.innerHTML=v>0?(al?'✓ 平視水面最低處：<b>'+Math.round(v)+' 毫升</b>':'你看到：大約 '+Math.max(0,seen)+' 毫升（眼睛沒有對齊，讀不準）'):'量筒還是空的'}
+    let drag=false;
+    svgw.addEventListener('pointerdown',e=>{const r=svgw.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*300;if(x>200){drag=true;svgw.setPointerCapture(e.pointerId);mv(e)}});
+    const mv=e=>{if(!drag)return;const r=svgw.getBoundingClientRect();eye=Math.max(20,Math.min(280,(e.clientY-r.top)/r.height*300));draw()};
+    svgw.addEventListener('pointermove',mv);svgw.addEventListener('pointerup',()=>drag=false);
+    const hold=(lab,d)=>{const b=el('button',{class:'ghost'},lab);const go=()=>{clearInterval(tid);tid=setInterval(()=>{if(!ctx.alive())return clearInterval(tid);v=Math.max(0,Math.min(100,v+d));draw()},40)};const stop=()=>clearInterval(tid);
+      b.addEventListener('pointerdown',e=>{e.preventDefault();go()});['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,stop));return b};
+    const ok=el('button',{},'量好了！');const fb=el('div',{class:'fb',hidden:''});
+    ok.onclick=()=>{if(done)return;const y=y2(v),al=Math.abs(eye-y)<5;
+      if(al&&Math.abs(v-target)<=1){done=true;clearInterval(tid);sfx(true);ctx.tick(ptsFor(pts,wrong),pts);gd.say('🎉 剛好 '+target+' 毫升！眼睛<b>平視水面最低處</b>，量出來的水量才準。','ok','sci-win');fb.hidden=true;ok.remove();nextBtn(S,'下一步 →',res)}
+      else{wrong++;sfx(false);shake(svgw);gd.say(!al?'💡 眼睛還沒對齊！把👁️拖到<b>和水面一樣高</b>，虛線變綠色才看得準。':'💡 對齊了，可是水量是 '+Math.round(v)+' 毫升，要剛好 '+target+' 毫升。'+(v<target?'再倒一點。':'倒掉一點。'),'bad')}};
+    window.__solve=()=>{v=target;eye=y2(v);draw();ok.click()};
+    S.append(gd,box,read,el('div',{class:'ctrl',style:'justify-content:center'},hold('按住倒水 💧',.5),hold('按住倒出一點',-.5),ok),fb);draw();
+  });
+}
+
+/* ====== 1C 舀一平匙：舀 → 刮平 → 倒進燒杯（第二輪要換乾淨量匙） ====== */
+const SPOON_SVG=(st,dirty)=>`<svg viewBox="0 0 120 60" width="120"><path d="M58 30L116 10" stroke="#F0644F" stroke-width="8" stroke-linecap="round"/><ellipse cx="34" cy="34" rx="28" ry="16" fill="#F0644F"/><ellipse cx="34" cy="31" rx="22" ry="10" fill="#fff"/>${dirty?'<g fill="#fff" stroke="#8FA8BA"><rect x="20" y="28" width="5" height="5"/><rect x="36" y="32" width="5" height="5"/><rect x="44" y="26" width="5" height="5"/></g>':''}${st==='heap'?'<path d="M10 31Q34 -6 58 31Z" fill="var(--pw)" stroke="#0003"/>':st==='level'?'<ellipse cx="34" cy="31" rx="22" ry="9" fill="var(--pw)" stroke="#0003"/>':''}</svg>`;
+function spoonGame(ctx,{tag,powder,dirty=false,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);let st='empty',wrong=0,done=false;const pc=powder==='食鹽'?'#F2F5F8':'#E2B970';
+    const gd=guide('sci-hi',dirty?'換加<b>'+powder+'</b>了！桌上有兩支量匙，選對的那支，舀一平匙倒進燒杯。':'把<b>量匙拖到'+powder+'罐</b>裡舀一匙，再用<b>玻棒刮平</b>，最後倒進燒杯。');
+    const scene=el('div',{class:'spscene',style:'--pw:'+pc});
+    const jar=el('div',{class:'spjar'},el('div',{class:'jl'},powder),el('div',{class:'jp',style:'background:'+pc}));
+    const bk=el('div',{class:'spbk',html:beaker({lv:.45,w:120})});
+    const tray=el('div',{class:'sptray'});
+    const mk=(d)=>{const n=el('div',{class:'spoon drag'+(d?' dirty':''),html:SPOON_SVG('empty',d)});n.dataset.d=d?1:0;return n};
+    const sp=mk(false),sp2=dirty?mk(true):null;const rod=el('div',{class:'sprod drag',html:'<svg viewBox="0 0 120 20" width="120"><rect x="2" y="6" width="116" height="8" rx="4" fill="#BFE6FA" stroke="#3D7FA6" stroke-width="2"/></svg><span>玻棒</span>'});
+    (dirty?shuffle([sp,sp2]):[sp]).forEach(x=>tray.append(x));tray.append(rod);
+    scene.append(jar,bk,tray);
+    const set=(n,s)=>{st=s;n.innerHTML=SPOON_SVG(s,n.dataset.d==='1')};
+    const bad=m=>{wrong++;sfx(false);gd.say('💡 '+m,'bad')};
+    const over=(x,y,node)=>{const r=node.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
+    function act(n,x,y){if(done)return;
+      if(n===rod){if(over(x,y,sp)&&st==='heap'){set(sp,'level');sfx(true);sp.classList.add('pop');gd.say('刮掉多出來的粉末，和量匙口一樣平，這就是<b>一平匙</b>！現在把量匙拖到燒杯。')}else if(st!=='heap')bad('先舀一匙粉末，才需要刮平喔！');return}
+      if(n.dataset.d==='1'){bad('這支量匙還<b>沾著食鹽</b>！用它舀'+powder+'，兩種粉末會混在一起，實驗就不準了。換另一支乾淨的。');shake(n);return}
+      if(over(x,y,jar)){if(st==='empty'){set(n,'heap');sfx(true);gd.say('舀滿了！可是粉末堆得像小山，多少不一定。拿<b>玻棒</b>拖過量匙把它刮平。')}return}
+      if(over(x,y,bk)){if(st==='heap')return bad('粉末還堆得高高的，每匙的量會不一樣。先用玻棒<b>刮平</b>！');if(st==='empty')return bad('量匙是空的，先去罐子舀粉末。');
+        done=true;sfx(true);set(n,'empty');bk.innerHTML=beaker({lv:.45,st:'pile',pc,w:120});ctx.tick(Math.max(0,pts-3*wrong),pts);gd.say('🎉 一平匙'+powder+'倒進燒杯了！','ok','sci-win');nextBtn(S,'下一步 →',res)}}
+    [sp,sp2,rod].filter(Boolean).forEach(n=>{let sel=false;dragable(n,(x,y)=>act(n,x,y));
+      n.addEventListener('click',()=>{if(n._dragged)return;scene.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));n.classList.add('sel');scene._sel=n})});
+    [jar,bk].forEach(t=>t.addEventListener('click',()=>{const n=scene._sel;if(n){const r=t.getBoundingClientRect();act(n,r.left+r.width/2,r.top+r.height/2)}}));
+    sp.addEventListener('click',()=>{if(scene._sel===rod&&!sp._dragged){const r=sp.getBoundingClientRect();act(rod,r.left+r.width/2,r.top+r.height/2)}},true);
+    window.__solve=()=>{const c=n=>{const r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};act(sp,...c(jar));act(rod,...c(sp));act(sp,...c(bk))};
+    S.append(gd,scene,el('div',{class:'small'},'用拖的；也可以先點量匙或玻棒，再點要去的地方。'));
+  });
+}
+
+/* ====== 2A 攪拌一杯 ====== */
+const SEE={食鹽:'食鹽的顆粒愈攪愈小，最後<b>看不見</b>了，水還是透明的。',砂糖:'砂糖顆粒慢慢變小、消失，水變成<b>淡淡的淺褐色</b>，還是透明的。',奶粉:'奶粉散開不見了，水變成<b>乳白色</b>。',
+  麵粉:'水變得<b>白白混濁</b>，停手等一下，杯底出現一層<b>沉澱</b>。',細沙:'沙子跟著水轉，一停手就<b>沉回杯底</b>，一顆都沒少。',黑胡椒粒:'黑胡椒一直<b>浮在水面和水中</b>打轉，沒有變小。'};
+function stirCup(ctx,{tag,name,idx,total,lensAsk,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag,el('span',{class:'small'},'第 '+(idx+1)+' / '+total+' 杯'));let pen=0,done=false,phase=0,demoSeen=idx>0;
+    const gd=guide(idx?'sci-stir':'sci-hi',idx?'拖著玻棒，<b>朝同一個方向輕輕</b>攪拌「'+name+'」，看看會發生什麼事！':'先看小科學家示範：玻棒放進水裡，<b>朝同一個方向、輕輕地</b>繞圈。');
+    const L=makeLab({sub:name,spoons:1});window.__L=L;
+    L.onEvent=k=>{if(k==='wall'){pen++;gd.say('叮！玻棒<b>撞到燒杯</b>了，燒杯可能會破。輕輕攪喔。','bad')}if(k==='splash'){pen++;gd.say('太用力了，<b>水濺出來了</b>！輕輕攪就好。','bad')}
+      if(k==='demoEnd')gd.say('換你了！拖著玻棒在水裡繞圈攪拌「'+name+'」。','', 'sci-hi');if(k==='lensOn'&&phase===2){phase=3;finish()}};
+    const kind=SUB[name].kind;
+    L.onTick=()=>{if(done||L.demoT)return;
+      const ok=kind==='dis'||kind==='milk'?L.left()===0:kind==='flour'?L.turns>=4&&L.sed>.3:L.turns>=4&&L.still>25;
+      if(kind==='flour'&&phase===0&&L.turns>=4&&L.speedS<.01&&L.sed<.05){phase=1;gd.say('水變白白混濁了……<b>停下來等一等</b>，看看杯底會發生什麼事？')}
+      if(phase<2&&ok){if(lensAsk){phase=2;gd.say(SEE[name]+'<br>🔍 按「放大鏡」拖到杯子裡，看看'+name+'變成什麼樣子？','ok','sci-lens')}else{phase=3;finish()}}};
+    function finish(){if(done)return;done=true;S.querySelector('.demo-row')&&S.querySelector('.demo-row').remove();sfx(true);ctx.tick(Math.max(4,pts-2*pen),pts);gd.say('👀 '+SEE[name],'ok','sci-hi');setTimeout(()=>{if(ctx.alive())nextBtn(S,idx<total-1?'下一杯 →':'整理觀察結果 →',res)},REDUCE?0:900)}
+    window.__solve=()=>{L.autoStir(8);for(const p of L.P){p.gone=kind==='dis'||kind==='milk'?true:p.gone}L.sed=1;L.still=99;phase=3;finish()};
+    S.append(gd,L.el);
+    if(!demoSeen){const d=el('button',{},'▶ 看示範');d.onclick=()=>{L.demo(4);gd.say('看小科學家示範：<b>朝同一個方向、輕輕地</b>繞圈。','', 'sci-stir')};S.append(el('div',{class:'ctrl demo-row'},d));if(!AUTOTEST)setTimeout(()=>{if(ctx.alive()&&!L.rod.on)d.click()},600)}
+  });
+}
+
+/* ====== 2B 貼標籤：把觀察結果拖到杯子上 ====== */
+const LABELS=[{k:'dis',t:'💧 溶解了：看不到顆粒'},{k:'sink',t:'⬇️ 沉在杯底'},{k:'float',t:'🔝 浮在水中'},{k:'cloud',t:'☁️ 混濁＋有沉澱'}];
+const LAB_ANS={食鹽:'dis',砂糖:'dis',奶粉:'dis',細沙:'sink',黑胡椒粒:'float',麵粉:'cloud'};
+const LAB_WHY={食鹽:'食鹽攪完看不到顆粒，水和清水一樣透明，是溶解。',砂糖:'砂糖顆粒不見了，水變淺褐色但透明，是溶解。',奶粉:'奶粉看不到粉末，整杯變乳白色，是溶解。',細沙:'沙子沒有變小，停手就沉到杯底。',黑胡椒粒:'黑胡椒顆粒一直浮在水中，沒有溶解。',麵粉:'麵粉讓水變混濁，杯底還有一層白色沉澱。'};
+function labelGame(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);let sel=null,left=6;const W=new Map();
+    const gd=guide('sci-lens','把下面的<b>觀察標籤</b>拖到每一杯上（也可以先點標籤，再點杯子）。最左邊那杯是<b>清水</b>，可以拿來比較。');
+    const row=el('div',{class:'bk7'});
+    row.append(el('div',{class:'cup ref',html:beaker({lv:.6,w:96,label:'清水'})}));
+    shuffle(SIX).forEach(n=>{const c=el('div',{class:'cup','data-n':n,html:beaker({lv:.6,st:AFTER[n],pc:PCOL[n],w:96,label:n})});if(AUTOTEST)c.dataset.ans=LAB_ANS[n];row.append(c);
+      c.addEventListener('click',()=>{if(sel)put(sel,c)})});
+    const tray=el('div',{class:'tray'});
+    LABELS.forEach(l=>{const b=el('button',{class:'lchip'},l.t);b.dataset.k=l.k;tray.append(b);
+      b.addEventListener('click',()=>{if(b._dragged)return;tray.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));sel=l;b.classList.add('sel')});
+      dragable(b,(x,y)=>{const c=under(x,y,'.cup[data-n]');if(c)put(l,c)},(x,y)=>{row.querySelectorAll('.cup').forEach(c=>c.classList.toggle('hot',c===under(x,y,'.cup[data-n]')))})});
+    function put(l,c){if(c.classList.contains('done'))return;const n=c.dataset.n;
+      if(LAB_ANS[n]===l.k){sfx(true);c.classList.add('done','pop');c.append(el('div',{class:'ltag'},l.t));ctx.tick(ptsFor(pts,W.get(n)||0),pts);gd.say('✔ '+LAB_WHY[n],'ok');
+        if(--left===0){gd.say('🎉 全部貼好了！<b>食鹽、砂糖、奶粉</b>會溶解；<b>細沙、黑胡椒、麵粉</b>不能完全溶解。','ok','sci-win');nextBtn(S,'下一步 →',res)}}
+      else{W.set(n,(W.get(n)||0)+1);sfx(false);shake(c);gd.say('💡 「'+n+'」那杯不是「'+l.t.slice(2)+'」。和最左邊的清水比一比，杯子裡還看得到顆粒嗎？顆粒在哪裡？','bad')}}
+    window.__solve=()=>{row.querySelectorAll('.cup[data-n]').forEach(c=>{if(!c.classList.contains('done'))put(LABELS.find(l=>l.k===LAB_ANS[c.dataset.n]),c)})};
+    S.append(gd,row,tray);
+  });
+}
+
+/* ====== 3A 飽和：自己加匙、自己判斷「溶不下了」 ====== */
+function satV2(ctx,{tag,name,cap,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);let wrong=0,done=false,lastAddTurns=0;
+    const gd=guide('sci-stir','燒杯裡是 <b>10 毫升</b>的水。按「加一平匙'+name+'」，攪拌到溶解後再加下一匙。<b>攪了也不會再變小</b>的時候，就按「停！溶不下了」。');
+    const L=makeLab({sub:name,spoons:0,lv:.42,cap,mul:3.2,lensBtn:false});window.__L=L;
+    const cnt=el('div',{class:'cnt'},'已加入 0 平匙');
+    const add=el('button',{},'🥄 加一平匙'+name);const stop=el('button',{class:'warn'},'✋ 停！溶不下了');
+    const full=()=>L.dissolved>=cap*L.unit();
+    add.onclick=()=>{if(done)return;
+      if(L.left()>0&&!full())return gd.say('💡 杯子裡的'+name+'還沒溶解完，先<b>攪一攪</b>，等它不見了再加下一匙。','bad');
+      if(L.left()>0&&full()){wrong++;sfx(false);return gd.say('💡 杯底的'+name+'攪了好幾圈都沒有變小，已經<b>溶不下</b>了，就不要再加了。按「停！溶不下了」。','bad')}
+      L.add(1);lastAddTurns=L.turns;cnt.textContent='已加入 '+L.spoons+' 平匙';gd.say('第 '+L.spoons+' 匙倒進去了，攪拌看看！')};
+    stop.onclick=()=>{if(done)return;
+      if(full()&&L.left()>0&&L.turns-lastAddTurns>=2){done=true;sfx(true);ctx.tick(Math.max(0,pts-3*wrong),pts);
+        gd.say('🎉 觀察得很仔細！第 '+(cap+1)+' 匙怎麼攪都溶不完，杯底留下<b>沉澱</b>。所以 10 毫升的水，大約只能溶解 <b>'+cap+' 平匙</b>'+name+'。','ok','sci-win');add.disabled=stop.disabled=true;nextBtn(S,'下一步 →',()=>res(cap));return}
+      wrong++;sfx(false);gd.say(L.spoons===0?'💡 還沒加任何'+name+'喔！':!full()?'💡 '+(L.left()>0?'顆粒還在變小，繼續攪攪看。':'剛加的都溶解了，再加一匙試試看！'):'💡 再多攪幾圈，確定它真的不會變小。','bad')};
+    L.onEvent=k=>{if(k==='splash'||k==='wall')gd.say(k==='wall'?'叮！不要撞到燒杯。':'水濺出來了，輕輕攪！','bad')};
+    window.__solve=()=>{L.add(1,false);L.spoons=cap+1;L.dissolved=cap*L.unit();lastAddTurns=L.turns-5;stop.click()};
+    S.append(gd,L.el,el('div',{class:'ctrl',style:'justify-content:center'},cnt,add,stop));
+  });
+}
+
+/* ====== 3C 想辦法讓沉澱消失：加水／加熱／一直攪 ====== */
+function rescueGame(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);const tried=new Set();let busy=false;
+    const gd=guide('sci-lens','杯底的砂糖溶不下了！三個方法<b>都試試看</b>，哪些能讓沉澱消失？（每試一個，記得再攪一攪）');
+    let L;const box=el('div');
+    function fresh(){box.innerHTML='';L=makeLab({sub:'砂糖',spoons:0,lv:.42,cap:3,mul:3.2,lensBtn:false});window.__L=L;L.add(4,false);L.dissolved=3*L.unit();L.P.forEach((p,i)=>{if(i<3*L.unit())p.gone=true});box.append(L.el)}fresh();
+    const res3=el('div',{class:'ctrl',style:'justify-content:center'});
+    const M=[{k:'water',t:'💧 加水',f:()=>{L.lv=.5;L.cap+=3},ok:'加了水以後，杯底的砂糖慢慢不見了！<b>水量愈多，能溶解的砂糖愈多</b>。'},
+             {k:'heat',t:'🔥 放進熱水盆',f:()=>{L.temp=2;L.cap+=3},ok:'水溫變高，杯底的砂糖溶解了！<b>水溫愈高，能溶解的砂糖愈多</b>。'},
+             {k:'stir',t:'🌀 只是一直攪',f:()=>{},ok:'攪了好多圈，沉澱還是在！<b>攪拌只能讓溶解變快，不能增加溶解的量</b>。'}];
+    M.forEach(m=>{const b=el('button',{class:'ghost'},m.t);b.onclick=()=>{if(busy)return;busy=true;fresh();m.f();const t0=L.turns;gd.say('試試「'+m.t.slice(2)+'」…拖著玻棒攪 4 圈看看！','', 'sci-stir');
+        L.onTick=()=>{if(L.turns-t0>=4||(m.k!=='stir'&&L.left()===0)){L.onTick=null;busy=false;tried.add(m.k);b.classList.add('ok-b');sfx(true);gd.say((m.k==='stir'?'🤔 ':'🎉 ')+m.ok+(tried.size<3?' 再試試其他方法。':''),m.k==='stir'?'':'ok');
+          if(tried.size===3){ctx.tick(pts,pts);setTimeout(()=>{gd.say('結論：想讓更多砂糖溶解，可以<b>增加水量</b>或<b>提高水溫</b>；一直攪拌沒有用。','ok','sci-win');nextBtn(S,'下一步 →',res)},REDUCE?0:800)}}};
+        if(AUTOTEST){L.autoStir(5)}};res3.append(b)});
+    window.__solve=()=>{[...res3.children].forEach(b=>{busy=false;b.click();L.autoStir(5);L.onTick&&L.onTick(L)})};
+    S.append(gd,box,res3);
+  });
+}
+
+/* ====== 4 速度／水溫計時實驗 ====== */
+function trial(ctx,{tag,title,band,temp=1,pic='sci-stir'}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);let t=0,run=false,out=0,done=false,last=performance.now();
+    const gd=guide(pic,title);
+    const L=makeLab({sub:'砂糖',spoons:1,lv:.5,temp,mul:1.6,turns:false,lensBtn:false,meter:{band}});window.__L=L;
+    const clock=el('div',{class:'cnt'},'⏱ 0.0 秒');
+    L.onEvent=k=>{if(k==='splash'||k==='wall')gd.say(k==='wall'?'叮！不要撞到燒杯。':'水濺出來了，輕輕攪！','bad')};
+    L.onTick=()=>{const now=performance.now(),dt=(now-last)/1000;last=now;if(done)return;
+      if(!run&&L.speedS>.004){run=true}
+      if(run){t+=dt;clock.textContent='⏱ '+t.toFixed(1)+' 秒';const v=Math.min(1,L.speedS/.06);
+        if(v<band[0]||v>band[1]){out+=dt;if(out>.8){out=-1.5;gd.say(v<band[0]?'💡 太慢了！讓速度表停在<b>綠色區</b>。':'💡 太快了！讓速度表停在<b>綠色區</b>。','bad')}}else if(out>0)out=0}
+      if(L.left()===0){done=true;sfx(true);gd.say('🎉 砂糖全部溶解了！用了 <b>'+t.toFixed(1)+' 秒</b>。','ok','sci-hi');nextBtn(S,'記下來 →',()=>res(Math.round(t*10)/10))}};
+    window.__solve=()=>{t=band[0]>.5||temp>1.2?4.2:temp<.8?13.5:9.8;L.P.forEach(p=>p.gone=true)};
+    S.append(gd,L.el,el('div',{class:'ctrl',style:'justify-content:center'},clock));
+  });
+}
+function chart(a,b){const mx=Math.max(a.v,b.v)*1.15;return el('div',{class:'chart'},...[a,b].map(o=>el('div',{class:'crow'},el('span',{class:'cl'},o.n),el('div',{class:'cbar'},el('i',{style:'width:'+(o.v/mx*100)+'%;background:'+o.c})),el('b',{},o.v+' 秒'))))}
+
+/* ====== 魔王關：答對倒清水 ====== */
+const mix=m=>{const a=[138,114,84],b=[191,230,250];return 'rgb('+a.map((v,i)=>Math.round(b[i]+(v-b[i])*m)).join(',')+')'};
+async function bossV2(ctx,Q){
+  const S=ctx.stage;S.innerHTML='';
+  const tank=el('div',{class:'tank'});const water=el('div',{class:'murkw'});const mon=el('img',{src:'img/murk.webp',class:'murk',alt:'混濁怪'});tank.append(water,mon);
+  const hp=el('i',{style:'width:100%'});S.append(el('div',{class:'boss-row'},el('div',{class:'hp'},hp)),tank);
+  let hit=0;
+  for(const q of Q){if(!ctx.alive())return;
+    const g=await pick(S,{...q,ans:0});ctx.tick(g,10);
+    if(g>0){hit++;const f=hit/Q.length;hp.style.width=(100-f*100)+'%';water.style.background=mix(1-f);mon.style.transform='scale('+(1-.55*f)+')';
+      const p=el('div',{class:'pour'});tank.append(p);setTimeout(()=>p.remove(),900)}
+    else{mon.classList.remove('pop');void mon.offsetWidth;mon.classList.add('pop')}}
+  if(hit>=Q.length*.7){mon.src='img/murk-out.webp';mon.style.transform='translateX(40%) rotate(20deg)';water.style.background=mix(0);await sleep(REDUCE?0:1200)}
+}
+
+/* ======================= 世界（v2：動手＋動畫） ======================= */
 async function w1(ctx){
-  ctx.N=TOOLS.length+5+SPOON_Q.length;
-  await intro(ctx,'第一關 A','🧰 實驗前先檢查工具！把這次「溶解實驗」要用到的器材放上實驗桌，用不到的收進櫃子。');if(!ctx.alive())return;
+  ctx.N=TOOLS.length+3;
+  await story(ctx,'第一關 實驗前準備','sci-hi','嗨！我是小科學家。今天要做<b>溶解實驗</b>。<br>先把要用的器材找出來：要用的放上<b>實驗桌</b>，用不到的收進<b>櫃子</b>。');if(!ctx.alive())return;
   await sortGame(ctx,{tag:'第一關 A　器材檢查',title:'這個實驗要用到它嗎？',items:TOOLS,
     zones:[{k:'need',label:'🧪 實驗桌',bg:'linear-gradient(#2BB3B9,#12777C)'},{k:'no',label:'🗄️ 收進櫃子',bg:'linear-gradient(#A79BC8,#7C6CB0)'}],okMsg:'燒杯、量筒、量匙、玻棒都準備好了！'});if(!ctx.alive())return;
-  await intro(ctx,'第一關 B','💧 量水大挑戰：6 個燒杯的水量要<b>一樣多</b>，比較才公平。先用量筒量水！');if(!ctx.alive())return;
-  await measureGame(ctx,{tag:'第一關 B　量水',target:shuffle([30,40,46,50,54,60])[0]});if(!ctx.alive())return;
-  await qStep(ctx,'第一關 B　眼睛看哪裡',EYE);if(!ctx.alive())return;
-  for(let r=0;r<2;r++){await oddGame(ctx,{tag:'第一關 B　水量檢查 '+(r+1)+'/2'});if(!ctx.alive())return}
-  await intro(ctx,'第一關 C','🥄 加入粉末：每杯都要加<b>一平匙</b>。你知道怎麼舀出「一平匙」嗎？');if(!ctx.alive())return;
-  await orderGame(ctx,{tag:'第一關 C　一平匙',title:'依照順序點出步驟：',steps:SPOON_STEPS});if(!ctx.alive())return;
-  for(const q of SPOON_Q){await qStep(ctx,'第一關 C　量匙檢查',q);if(!ctx.alive())return}
+  await measureV2(ctx,{tag:'第一關 B　量水',target:shuffle([40,50,60])[0]});if(!ctx.alive())return;
+  await spoonGame(ctx,{tag:'第一關 C　一平匙（食鹽）',powder:'食鹽'});if(!ctx.alive())return;
+  await spoonGame(ctx,{tag:'第一關 C　一平匙（砂糖）',powder:'砂糖',dirty:true});
 }
 async function w2(ctx){
-  const order=shuffle(SIX),T=shuffle([4,5,6])[0];ctx.N=6+6+SOLV.length;
-  await intro(ctx,'第二關 A','🌀 6 個燒杯都加好粉末了！每杯都要攪拌<b>'+T+' 圈</b>——次數一樣，比較才公平。用手指在燒杯上畫圈（也可以按「點一下＝攪一圈」）。');if(!ctx.alive())return;
-  for(const [i,n] of order.entries()){await stirOne(ctx,{tag:'第二關 A　攪拌',name:n,target:T,idx:i,total:6});if(!ctx.alive())return}
-  await intro(ctx,'第二關 B','🔍 觀察時間！看看每杯攪拌後的樣子，選出正確的觀察紀錄。');if(!ctx.alive())return;
-  for(const n of shuffle(SIX)){const o=OBS[n];const others=shuffle(SIX.filter(x=>x!==n)).slice(0,3).map(x=>OBS[x].t);
-    await qStep(ctx,'第二關 B　觀察紀錄',{q:'<div style="display:flex;justify-content:center">'+beaker({lv:.6,st:AFTER[n],pc:PCOL[n],w:170})+'</div>這杯是<b>'+n+'</b>，攪拌後的樣子是？',opts:[o.t,...others],hint:o.h,explain:n+'：'+o.t+'。'});if(!ctx.alive())return}
-  await intro(ctx,'第二關 C','🗂️ 整理結果：把物質分成「會溶解」和「不能完全溶解」。還多了幾個生活中的東西喔！');if(!ctx.alive())return;
+  const order=shuffle(SIX);ctx.N=6+6+SOLV.length;
+  await story(ctx,'第二關 攪一攪，看一看','sci-stir','6 個燒杯都裝了一樣多的水，各加了一平匙不同的粉末。<br>拖著玻棒<b>真的攪一攪</b>，仔細看每一杯發生什麼事！');if(!ctx.alive())return;
+  for(const [i,n] of order.entries()){await stirCup(ctx,{tag:'第二關 A　攪拌',name:n,idx:i,total:6,lensAsk:n==='砂糖'||n==='細沙'});if(!ctx.alive())return}
+  await labelGame(ctx,{tag:'第二關 B　貼觀察標籤'});if(!ctx.alive())return;
   await sortGame(ctx,{tag:'第二關 C　分類',title:'放進水中攪拌後，它會溶解嗎？',items:SOLV,
     zones:[{k:'yes',label:'💧 會溶解',bg:'linear-gradient(#4FB3EA,#2E86C9)'},{k:'no',label:'🪨 不能完全溶解',bg:'linear-gradient(#C9A26B,#9C7A4A)'}],okMsg:'利用物質會不會溶解在水中，可以幫我們區分物質。'});
 }
 async function w3(ctx){
-  const L={salt:2+(Math.random()*2|0),sugar:8+(Math.random()*3|0)};ctx.N=1+3+1+SATOX.length;
-  await intro(ctx,'第三關 A','⚖️ 溶解與飽和：食鹽和砂糖，在一樣多的水裡，誰能溶解得比較多？動手加加看！');if(!ctx.alive())return;
-  await satGame(ctx,{tag:'第三關 A　加一平匙',L});if(!ctx.alive())return;
-  const rec=(n,k)=>({q:'記錄：10 毫升的水，'+n+'溶解了幾平匙？（出現沉澱的那一匙不算）',opts:[String(k),String(k+1),String(k-1>0?k-1:k+2),String(k+3)],hint:'加到第 '+(k+1)+' 匙才出現沉澱，那一匙沒有溶解完喔。',explain:'第 '+(k+1)+' 匙出現沉澱，所以'+n+'溶解了 <b>'+k+' 平匙</b>。'});
-  await qStep(ctx,'第三關 B　實驗紀錄',rec('食鹽',L.salt));if(!ctx.alive())return;
-  await qStep(ctx,'第三關 B　實驗紀錄',rec('砂糖',L.sugar));if(!ctx.alive())return;
-  await qStep(ctx,'第三關 B　結論',{q:'食鹽溶解了 '+L.salt+' 平匙，砂糖溶解了 '+L.sugar+' 平匙。結論是？',opts:['同樣的水量，食鹽比砂糖不容易溶解','同樣的水量，食鹽比砂糖容易溶解','兩種溶解的量一樣多'],hint:'溶解的平匙數愈少，代表愈不容易溶解。',explain:'在相同的水中，食鹽溶解的量比砂糖少，<b>食鹽比較不容易溶解</b>；而且溶解的量是<b>有限</b>的。'});if(!ctx.alive())return;
-  await multiGame(ctx,{tag:'第三關 C　讓沉澱消失',q:MORE,items:shuffle(MORE.items)});if(!ctx.alive())return;
-  await intro(ctx,'第三關 D','⚡ 快問快答：每題 12 秒，判斷這句話對（○）還是錯（×）。');if(!ctx.alive())return;
-  await oxGame(ctx,{tag:'第三關 D　快問快答',items:SATOX,secs:12,ask:'這句話對嗎？'});
+  ctx.N=4;
+  await story(ctx,'第三關 溶解與飽和','sci-lens','同樣是 10 毫升的水，<b>食鹽</b>和<b>砂糖</b>誰能溶解得比較多？<br>一匙一匙加，你要<b>自己判斷</b>什麼時候溶不下了！');if(!ctx.alive())return;
+  const a=await satV2(ctx,{tag:'第三關 A　食鹽',name:'食鹽',cap:2});if(!ctx.alive())return;
+  const b=await satV2(ctx,{tag:'第三關 A　砂糖',name:'砂糖',cap:5});if(!ctx.alive())return;
+  await qStep(ctx,'第三關 B　比一比',{q:chart2({n:'食鹽',v:a,c:'#9AB6C9',u:'平匙'},{n:'砂糖',v:b,c:'#E2B970',u:'平匙'}).outerHTML+'同樣 10 毫升的水，從實驗結果可以知道什麼？',opts:['食鹽比砂糖不容易溶解','食鹽比砂糖容易溶解','兩種溶解的量一樣多'],hint:'溶解的平匙數愈少，代表愈不容易溶解。',explain:'食鹽只溶了 '+a+' 平匙，砂糖溶了 '+b+' 平匙：<b>食鹽比較不容易溶解</b>，而且溶解的量是<b>有限</b>的。'});if(!ctx.alive())return;
+  await rescueGame(ctx,{tag:'第三關 C　讓沉澱消失'});
 }
 async function w4(ctx){
   ctx.N=2+2+VARS.length+1;
-  await intro(ctx,'第四關 A','🌀 實驗一：攪拌的快慢會不會影響溶解？兩杯一樣多的水、一樣多的砂糖，一杯慢慢攪、一杯快快攪。');if(!ctx.alive())return;
-  await raceExp(ctx,{tag:'第四關 A　攪拌快慢',title:'兩杯都是 50 毫升冷水，各加入一平匙砂糖。',win:'B',
-    A:{n:'慢速攪拌',d:'慢慢地攪',sec:58,max:60},B:{n:'快速攪拌',d:'快快地攪（不撞到燒杯）',sec:24,max:60},
-    concl:{q:'從實驗一可以知道什麼？',opts:['攪拌得愈快，砂糖溶解得愈快','攪拌得愈快，砂糖溶解得愈慢','攪拌快慢沒有影響'],hint:'看看哪一杯的計時比較短。',explain:'攪拌可以<b>加快</b>溶解（但不能增加溶解的量）。'}});if(!ctx.alive())return;
-  await intro(ctx,'第四關 B','🔥 實驗二：冷水和熱水，哪一杯溶解得比較快？');if(!ctx.alive())return;
-  await raceExp(ctx,{tag:'第四關 B　冷水熱水',title:'兩杯都是 50 毫升的水，各加入一平匙砂糖，用一樣的速度攪拌。',win:'B',
-    A:{n:'冷水',d:'冷冷的水',sec:52,max:60,warm:-1},B:{n:'熱水',d:'溫熱的水（小心燙）',sec:18,max:60,warm:1},
-    concl:{q:'從實驗二可以知道什麼？',opts:['水溫愈高，砂糖溶解得愈快','水溫愈低，砂糖溶解得愈快','水溫沒有影響'],hint:'看看熱水那杯的計時。',explain:'<b>提高水溫</b>可以讓砂糖溶解得更快，而且也能溶解更多。'}});if(!ctx.alive())return;
-  await intro(ctx,'第四關 C','⚖️ 公平小法官：做「冷水和熱水」實驗時，哪些條件兩杯要一樣，哪一個要故意不一樣？');if(!ctx.alive())return;
+  await story(ctx,'第四關 加速溶解大挑戰','sci-stir','怎樣才能讓砂糖<b>溶解得更快</b>？我們做兩個實驗，每次都<b>真的計時</b>！<br>攪拌時看右上角的<b>速度表</b>，要讓它停在綠色區。');if(!ctx.alive())return;
+  const slow=await trial(ctx,{tag:'實驗一　慢慢攪',title:'第 1 杯：50 毫升冷水＋一平匙砂糖。<b>慢慢地</b>攪，速度表停在綠色區，看要幾秒才溶完。',band:[.1,.42]});if(!ctx.alive())return;
+  const fast=await trial(ctx,{tag:'實驗一　快快攪',title:'第 2 杯：一樣的水、一樣的砂糖。這次<b>快快地</b>攪（但不要讓水濺出來）！',band:[.5,.85]});if(!ctx.alive())return;
+  await qStep(ctx,'實驗一　結論',{q:chart2({n:'慢慢攪',v:slow,c:'#9AD5F5',u:'秒'},{n:'快快攪',v:fast,c:'#1FA2A8',u:'秒'}).outerHTML+'從計時結果可以知道什麼？',opts:['攪拌得愈快，砂糖溶解得愈快','攪拌得愈快，砂糖溶解得愈慢','攪拌快慢沒有影響'],hint:'看看哪一杯用的秒數比較少。',explain:'快快攪只花 '+fast+' 秒，慢慢攪花了 '+slow+' 秒：<b>攪拌可以加快溶解</b>。'});if(!ctx.alive())return;
+  const cold=await trial(ctx,{tag:'實驗二　冷水',title:'實驗二：這杯是<b>冷水</b>（加了冰塊）。用<b>中等速度</b>攪拌，速度表停在綠色區。',band:[.28,.62],temp:.55});if(!ctx.alive())return;
+  const hot=await trial(ctx,{tag:'實驗二　熱水',title:'這杯放在<b>熱水盆</b>裡。一樣用<b>中等速度</b>攪拌。',band:[.28,.62],temp:2});if(!ctx.alive())return;
+  await qStep(ctx,'實驗二　結論',{q:chart2({n:'冷水',v:cold,c:'#9CC9EE',u:'秒'},{n:'熱水',v:hot,c:'#F0644F',u:'秒'}).outerHTML+'從計時結果可以知道什麼？',opts:['水溫愈高，砂糖溶解得愈快','水溫愈低，砂糖溶解得愈快','水溫沒有影響'],hint:'看看熱水那杯的秒數。',explain:'熱水只花 '+hot+' 秒，冷水花了 '+cold+' 秒：<b>提高水溫可以加快溶解</b>。'});if(!ctx.alive())return;
+  await story(ctx,'第四關 C','sci-lens','剛剛的冷水、熱水實驗，為什麼兩杯都要用<b>一樣多的水、一樣多的糖、一樣的速度</b>？<br>當個公平小法官，把條件分一分！');if(!ctx.alive())return;
   await sortGame(ctx,{tag:'第四關 C　公平小法官',title:'冷水熱水實驗：這個條件要怎麼安排？',items:VARS,
     zones:[{k:'same',label:'🟰 兩杯要一樣',bg:'linear-gradient(#2BB3B9,#12777C)'},{k:'diff',label:'🔀 要故意不一樣',bg:'linear-gradient(#F59A7A,#E0603C)'}],okMsg:'一次只改變一個條件（水溫），其他都一樣，才知道是誰造成的差別！'});if(!ctx.alive())return;
   await multiGame(ctx,{tag:'第四關 D　生活中的溶解',q:LIFE,items:shuffle(LIFE.items)});
 }
 async function w5(ctx){
-  const Q=shuffle(BOSS).slice(0,10);ctx.N=Q.length;
-  await intro(ctx,'魔王關','😵 混濁怪把溶解知識攪得一團亂！答對 1 題，水就變清澈一點。答錯會有提示，可以再答一次。');if(!ctx.alive())return;
-  const S=ctx.stage;S.innerHTML='';const hp=el('i',{style:'width:100%'});
-  S.append(el('div',{class:'boss-row',html:'<svg viewBox="0 0 64 64">'+WORLDS[4].ico+'</svg>'},el('div',{class:'hp'},hp)));
-  let hit=0;
-  for(const q of Q){if(!ctx.alive())return;
-    const g=await pick(S,{...q,ans:0});ctx.tick(g,10);if(g>0){hit++;hp.style.width=(100-hit/Q.length*100)+'%'}}
+  const Q=shuffle(BOSS).slice(0,8);ctx.N=Q.length;
+  await story(ctx,'魔王關','murk','嘿嘿嘿！我是<b>混濁怪</b>，我把溶解知識攪得一團亂！<br>你每答對一題，就會倒進一道清水，把我沖走……才怪！');if(!ctx.alive())return;
+  await bossV2(ctx,Q);
 }
+function chart2(a,b){const mx=Math.max(a.v,b.v,1)*1.15;return el('div',{class:'chart'},...[a,b].map(o=>el('div',{class:'crow'},el('span',{class:'cl'},o.n),el('div',{class:'cbar'},el('i',{style:'width:'+(o.v/mx*100)+'%;background:'+o.c})),el('b',{},o.v+' '+o.u))))}
 
 if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
 home();
