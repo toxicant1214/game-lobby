@@ -199,6 +199,13 @@ ol.steps{margin:0;padding-left:28px;font-family:var(--display);font-size:18px;co
 .ltag{font-family:var(--display);font-size:13px;color:var(--leaf-d);text-align:center}
 .lchip{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #A9CDD3;font-size:16px;touch-action:none}
 .lchip.sel{outline:4px solid var(--sky)}
+.jc,.lchip,.jc *{-webkit-user-select:none;user-select:none}
+.jrow .cup{min-height:0;padding:4px 2px}.jc .jn{font-family:var(--display);font-size:12px;line-height:1.2;color:#4A3A5A;text-align:center}.jc{position:relative;overflow:visible}
+.drip{position:absolute;left:50%;top:-6px;width:12px;height:16px;margin-left:-6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:2px solid #3D7FA6;animation:drip .7s ease-in both}
+@keyframes drip{from{transform:translateY(-30px);opacity:0}30%{opacity:1}to{transform:translateY(60px);opacity:0}}
+.sw.spin{animation:swirl 1.4s ease-out}@keyframes swirl{0%{opacity:0;transform:scaleX(.3)}30%{opacity:.9}100%{opacity:0;transform:scaleX(1.1)}}
+.sw{transform-origin:50px 62px}.lchip.bt{display:inline-flex;align-items:center;gap:6px}.lchip.placed{opacity:.35}
+.jscene{display:flex;justify-content:center;margin:6px 0}.jscene .cabbage{transition:opacity .6s}.jscene .shreds{transition:opacity .6s}
 @media (max-width:520px){.bk7{grid-template-columns:repeat(3,minmax(0,1fr))}.guide{grid-template-columns:64px 1fr}.guide img{width:64px;height:78px}.tip{font-size:16px}}
 .chart{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
 .crow{display:grid;grid-template-columns:70px 1fr 70px;gap:8px;align-items:center;font-family:var(--display)}
@@ -238,6 +245,12 @@ const dots=(c,pts,r=2)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" f
 const GR=[[20,44],[28,36],[36,40],[44,46],[30,46],[40,32],[24,40],[34,30],[48,42],[16,48]];
 const cubes=(c,s)=>GR.map(([x,y])=>`<rect x="${x-2}" y="${y-2}" width="${s}" height="${s}" fill="${c}" transform="rotate(${(x*7)%40} ${x} ${y})"/>`).join('');
 const ICON={
+  蝶豆花:'<svg viewBox="0 0 64 64"><path d="M32 10C20 14 14 28 22 40c4 6 8 8 10 14 2-6 6-8 10-14 8-12 2-26-10-30z" fill="#2F5FD0"/><path d="M32 16c-6 4-8 14-4 22l4 8 4-8c4-8 2-18-4-22z" fill="#6D8FF0"/><circle cx="32" cy="34" r="4" fill="#FFF3B0"/><path d="M32 54v8" stroke="#3E8E4A" stroke-width="3"/></svg>',
+  紫色葡萄皮:'<svg viewBox="0 0 64 64"><path d="M32 8v8" stroke="#6B4A2A" stroke-width="3"/><path d="M34 12q10-6 16 0q-8 4-16 0z" fill="#4E9B4A"/>'+[[24,22],[40,22],[32,30],[18,34],[46,34],[26,42],[38,42],[32,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#5B2D7A" stroke="#3A1650" stroke-width="1.5"/><circle cx="${x-3}" cy="${y-3}" r="2" fill="#9A72B8"/>`).join('')+'</svg>',
+  紅鳳菜:'<svg viewBox="0 0 64 64"><path d="M32 60V20" stroke="#7A3A5A" stroke-width="3"/><path d="M32 24C18 16 10 26 12 36c10 0 18-4 20-12zM32 30c14-8 22 2 20 12-10 0-18-4-20-12z" fill="#3F8A4C"/><path d="M32 24C18 16 10 26 12 36M32 30c14-8 22 2 20 12" fill="none" stroke="#9B2D6E" stroke-width="3"/><path d="M32 40C22 36 16 44 18 52c8 0 14-4 14-12z" fill="#8E2A66"/></svg>',
+  紫色地瓜:'<svg viewBox="0 0 64 64"><path d="M10 36c4-14 20-20 34-16 10 3 14 12 10 20-4 10-20 14-32 10C14 48 8 44 10 36z" fill="#6A3A7A"/><path d="M20 40c6 4 18 4 26-2" stroke="#9C6AB0" stroke-width="2.5" fill="none"/><path d="M54 30l6-4" stroke="#6A3A7A" stroke-width="3" stroke-linecap="round"/></svg>',
+  白蘿蔔:'<svg viewBox="0 0 64 64"><path d="M22 20h20l-6 38q-4 6-8 0z" fill="#FAFAF5" stroke="#C9CFC5" stroke-width="2"/><path d="M26 20c-6-10-2-16 2-16 2 6 4 10 4 16M38 20c6-10 2-16-2-16-2 6-4 10-4 16" fill="#4E9B4A"/></svg>',
+  綠色高麗菜:'<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#A8D68A"/><path d="M14 28q18-16 36 0M10 38q22-14 44 0M16 48q16-10 32 0" stroke="#E4F4D6" stroke-width="3" fill="none"/></svg>',
   黑胡椒粒:pile('#3B3330',dots('#1A1412',GR,3)),
   細沙:pile('#9C8466',dots('#5E4A35',GR,1.6)+dots('#C9B48F',GR.map(([x,y])=>[x+3,y-2]),1.4)),
   麵粉:pile('#FBF8F0',dots('#E6E0D0',GR,2.5),'<path d="M8 50Q14 24 32 22Q50 24 56 50Z" fill="none" stroke="#D9D2C0" stroke-width="2"/>'),
@@ -305,11 +318,11 @@ const under=(x,y,sel)=>{const t=x<0?null:document.elementFromPoint(x,y);return t
 
 /* ---------- 紀錄 ---------- */
 const GAME='dissolve';
-const KEY='dissolve_v1',NW=5;
+const KEY='dissolve_v1',NW=6;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 let DB=load();
-function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:Array(NW).fill(0),stars:Array(NW).fill(0),time:Array(NW).fill(0),plays:0};const p=DB.players[n];['best','stars','time'].forEach(k=>{while(p[k].length<NW)p[k].push(0)});return p}
+function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:Array(NW).fill(0),stars:Array(NW).fill(0),time:Array(NW).fill(0),plays:0};const p=DB.players[n];if(!p.v6){if(p.best.length===5)['best','stars','time'].forEach(k=>p[k].splice(4,0,0));p.v6=1}['best','stars','time'].forEach(k=>{while(p[k].length<NW)p[k].push(0)});return p}
 function better(s,t,os,ot){return s>os||(s===os&&s>0&&t>0&&(!ot||t<ot))}
 function fmt(sec){if(!sec)return '—';sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
@@ -317,12 +330,12 @@ function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
 /* ====== Supabase（和其他遊戲同一個專案，資料存在 dissolve_scores 表） ====== */
 const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
 const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
-const WKEY=['w1','w2','w3','w4','boss'];
+const WKEY=['w1','w2','w3','w4','w5','boss'];
 const REMOTE=/*CLOUD_ON*/true;
 function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
 function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
 async function pullMine(){if(!REMOTE||!DB.current)return;try{
-  const rows=await sb('/rest/v1/dissolve_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,w4,boss)&select=world,score,secs,stars')||[];
+  const rows=await sb('/rest/v1/dissolve_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,w4,w5,boss)&select=world,score,secs,stars')||[];
   const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
     if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
 async function pushScore(i,secs){const p=player();const id=pid(DB.current);
@@ -341,6 +354,7 @@ const WORLDS=[
  {name:'攪一攪，看一看',sub:'拖著玻棒真的攪拌 6 杯，看誰消失、誰沉底、誰浮著',color:'#E6DEFA',ico:'<path d="M14 12h36v40q0 4-4 4H18q-4 0-4-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="3"/><path d="M14 30h36v22q0 4-4 4H18q-4 0-4-4z" fill="#E6C489"/><path d="M40 4L26 44" stroke="#7C5CD6" stroke-width="4" stroke-linecap="round"/><path d="M20 40q12 8 24 0" stroke="#fff" stroke-width="2.5" fill="none"/>',run:w2},
  {name:'溶解與飽和',sub:'一匙一匙加，自己判斷什麼時候溶不下了',color:'#FFE6B3',ico:'<path d="M8 14h22v36q0 4-4 4H12q-4 0-4-4z" fill="#BFE6FA" stroke="#12777C" stroke-width="2.5"/><path d="M34 14h22v36q0 4-4 4H38q-4 0-4-4z" fill="#E6C489" stroke="#12777C" stroke-width="2.5"/><rect x="12" y="48" width="4" height="4" fill="#fff" stroke="#999"/><rect x="18" y="48" width="4" height="4" fill="#fff" stroke="#999"/><rect x="40" y="48" width="4" height="4" fill="#C9963E"/>',run:w3},
  {name:'加速溶解大挑戰',sub:'慢攪快攪、冷水熱水，真的計時比一比',color:'#FFDCD3',ico:'<circle cx="32" cy="34" r="22" fill="#fff" stroke="#12777C" stroke-width="3"/><path d="M32 34V18M32 34l10 6" stroke="#F0644F" stroke-width="4" stroke-linecap="round"/><rect x="27" y="4" width="10" height="7" rx="2" fill="#12777C"/>',run:w4},
+ {name:'變色魔法水',sub:'自己做紫色高麗菜汁，滴一滴看它怎麼變色',color:'#EBDDF7',ico:'<path d="M8 50h20v6H8zM36 50h20v6H36z" fill="#C9D6E0"/><path d="M12 14h12v34q0 4-6 4t-6-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="2.5"/><path d="M12 30h12v18q0 4-6 4t-6-4z" fill="#E0457B"/><path d="M26 10h12v38q0 4-6 4t-6-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="2.5"/><path d="M26 28h12v20q0 4-6 4t-6-4z" fill="#7B3F9E"/><path d="M40 14h12v34q0 4-6 4t-6-4z" fill="#E8F6FC" stroke="#12777C" stroke-width="2.5"/><path d="M40 30h12v18q0 4-6 4t-6-4z" fill="#2FA394"/>',run:wColor},
  {name:'魔王關：混濁怪',sub:'答對一題倒一道清水，把混濁怪沖走！',color:'#E9E4D6',ico:'<path d="M12 50 Q8 22 32 14 Q56 22 52 50 Z" fill="#B7AE96"/><circle cx="25" cy="32" r="5" fill="#fff"/><circle cx="40" cy="32" r="5" fill="#fff"/><circle cx="26" cy="33" r="2" fill="#1F3A4A"/><circle cx="39" cy="31" r="2" fill="#1F3A4A"/><path d="M24 44 q4 -4 8 0 q4 4 8 0" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="16" cy="18" r="3" fill="#B7AE96"/><circle cx="50" cy="16" r="4" fill="#B7AE96"/>',run:w5,boss:true}
 ];
 
@@ -358,7 +372,7 @@ function home(){
   const names=Object.keys(DB.players);
   app.append(el('div',{class:'panel hero'},
     el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期・三上自然：揭開「溶解」的神秘面紗'),
-      el('p',{},'跟著小科學家動手做實驗！量水、攪拌、加到飽和、比賽誰溶得快，最後把混濁怪沖走。每關會計時，分數一樣時比誰的時間短。'),
+      el('p',{},'跟著小科學家動手做實驗！量水、攪拌、加到飽和、比賽誰溶得快、用紫色高麗菜汁變色，最後把混濁怪沖走。每關會計時，分數一樣時比誰的時間短。'),
       el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(()=>{if(!CUR)home()})}},'就是我')),
       names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
     el('div',{html:HERO_ART})));
@@ -608,6 +622,9 @@ const LIFE={q:'下面哪些是生活中<b>利用溶解</b>的例子？',ok:'飲�
  {t:'用磁鐵吸起迴紋針',why:'這是磁力，不是溶解。'},
  {t:'用放大鏡觀察沙子',why:'這是在觀察物質的外觀，沒有溶解。'}]};
 const BOSS=[
+ {q:'紫色高麗菜汁加入醋以後，會變成什麼顏色？',opts:['粉紅色（偏紅）','藍綠色','還是紫色'],hint:'醋是酸性的。',explain:'紫色高麗菜汁遇到<b>酸性</b>（像醋、檸檬汁）會變成粉紅、紅色。'},
+ {q:'紫色高麗菜汁加入食鹽水，顏色幾乎不變。食鹽水是？',opts:['中性','酸性','鹼性'],hint:'顏色沒有變，代表不酸也不鹼。',explain:'食鹽水、砂糖水是<b>中性</b>，紫色高麗菜汁不會變色。'},
+ {q:'買不到紫色高麗菜，可以用哪一個代替來看酸鹼？',opts:['蝶豆花','白蘿蔔','食鹽'],hint:'要選泡出來有顏色、而且會變色的。',explain:'<b>蝶豆花</b>、紫色葡萄皮、紅鳳菜的汁液遇到酸鹼也會變色。'},
  {q:'要聞一聞物質的味道，正確的做法是？',opts:['用手把氣味搧向鼻子','鼻子靠近直接用力吸','用嘴巴嚐嚐看比較準'],hint:'有些物質聞了、吃了會傷害身體。',explain:'不可以直接用鼻子聞，更不可以用嘴巴嚐，要用手搧聞。'},
  {q:'哪一種物質「大小一致、白色結晶，摸起來有稜有角，沒有味道」？',opts:['食鹽','二砂','細沙'],hint:'二砂是黃色的，細沙是黑、灰、棕色。',explain:'食鹽的顆粒大小一致，白色、有稜有角。'},
  {q:'「有大有小、黃色結晶，有淡淡的香甜味」的是？',opts:['二砂','食鹽','細沙'],hint:'哪一種是黃色、甜甜的？',explain:'二砂是黃色的糖，有淡淡的香甜味。'},
@@ -996,6 +1013,104 @@ async function w5(ctx){
   const Q=shuffle(BOSS).slice(0,8);ctx.N=Q.length;
   await story(ctx,'魔王關','murk','嘿嘿嘿！我是<b>混濁怪</b>，我把溶解知識攪得一團亂！<br>你每答對一題，就會倒進一道清水，把我沖走……才怪！');if(!ctx.alive())return;
   await bossV2(ctx,Q);
+}
+/* ======================= 世界 5：變色魔法水（紫色高麗菜汁・天然酸鹼指示劑） ======================= */
+const JUICE={cab:{name:'紫色高麗菜汁',c:'#7B3F9E',cn:{acid:'粉紅色（偏紅）',neu:'紫色，沒有變',base:'藍綠色'}},
+             pea:{name:'蝶豆花茶',c:'#2F5FD0',cn:{acid:'紫色',neu:'藍色，沒有變',base:'綠色'}}};
+const LIQ={醋:{k:'acid',cab:'#E0457B',pea:'#8C3FC2'},檸檬汁:{k:'acid',cab:'#E8507E',pea:'#9A46C6'},
+  食鹽水:{k:'neu',cab:'#7B3F9E',pea:'#2F5FD0'},砂糖水:{k:'neu',cab:'#7B3F9E',pea:'#2F5FD0'},清水:{k:'neu',cab:'#7B3F9E',pea:'#2F5FD0'},
+  小蘇打水:{k:'base',cab:'#2FA394',pea:'#2E9A62'}};
+const LIQWHY={醋:'醋吃起來酸酸的，是<b>酸性</b>。',檸檬汁:'檸檬汁酸酸的，是<b>酸性</b>。',食鹽水:'食鹽水是<b>中性</b>，菜汁顏色不會變。',砂糖水:'砂糖水是<b>中性</b>，菜汁顏色不會變。',清水:'清水是<b>中性</b>。',小蘇打水:'小蘇打水是<b>鹼性</b>。'};
+const ABL=[{k:'acid',t:'酸性',bg:'#F7C6D6'},{k:'neu',t:'中性',bg:'#E3D6F5'},{k:'base',t:'鹼性',bg:'#C3EBE3'}];
+const LIQCOL={醋:'#F4E6C8',檸檬汁:'#FFF2A8',食鹽水:'#EAF6FC',砂糖水:'#EAF6FC',清水:'#EAF6FC',小蘇打水:'#EAF6FC'};
+function jcup(c,w=92){return `<svg viewBox="0 0 100 104" width="${w}" style="max-width:100%;height:auto" aria-hidden="true">
+  <path class="jl" d="M19 38h62v54q0 5-5 5H24q-5 0-5-5z" style="fill:${c};transition:fill 1.6s ease"/>
+  <ellipse class="sw" cx="50" cy="62" rx="22" ry="6" fill="none" stroke="#fff" stroke-width="3" opacity="0"/>
+  <path d="M15 10h70M19 10v82q0 7 7 7h48q7 0 7-7V10" fill="none" stroke="#3D7FA6" stroke-width="3" stroke-linecap="round"/></svg>`}
+function bottleSvg(n){return `<svg viewBox="0 0 40 56" width="30" aria-hidden="true"><rect x="14" y="2" width="12" height="9" rx="2" fill="#5B6B78"/><path d="M12 11h16v6l5 6v27q0 4-4 4H11q-4 0-4-4V23l5-6z" fill="${LIQCOL[n]}" stroke="#3D7FA6" stroke-width="2.5"/><rect x="10" y="30" width="20" height="12" rx="2" fill="#fff" stroke="#3D7FA6" stroke-width="1.5"/></svg>`}
+
+/* 5A 做菜汁：依正確順序動手做（每一步都有動畫） */
+function makeJuice(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);let st=0,wrong=0;
+    const gd=guide('sci-hi','先來自己做<b>紫色高麗菜汁</b>！照正確的順序按下面的步驟，看看會發生什麼事。');
+    const sc=el('div',{class:'jscene',html:`<svg viewBox="0 0 320 210" width="320" style="max-width:100%;height:auto" aria-hidden="true">
+      <g class="cabbage"><circle cx="58" cy="120" r="44" fill="#6E3A8E"/><path d="M30 100q28-26 56 0M24 124q34-22 68 0M34 146q24-14 48 0" stroke="#B48AD0" stroke-width="4" fill="none"/></g>
+      <g class="shreds" opacity="0">${Array.from({length:14},(_,i)=>`<path d="M${24+(i*7)%70} ${150+(i%4)*8}q8 -6 16 0" stroke="#7B3F9E" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</g>
+      <path class="jw" d="M182 92h96v80q0 6-6 6h-84q-6 0-6-6z" style="fill:#DDF1FB;transition:fill 2.4s ease"/>
+      <g class="inshreds" opacity="0" style="transition:opacity .8s">${Array.from({length:10},(_,i)=>`<path d="M${192+(i*9)%76} ${130+(i%4)*10}q8 -6 16 0" stroke="#5E2C7C" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}</g>
+      <g class="steam" opacity="0" style="transition:opacity .8s"><path d="M200 80q-8-12 0-24t0-24M230 80q-8-12 0-24t0-24M260 80q-8-12 0-24t0-24" stroke="#B9C6CF" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      <g class="filter" opacity="0" style="transition:opacity .6s"><path d="M176 70h108l-40 30h-28z" fill="#EEE" stroke="#8A9AA6" stroke-width="3"/><path d="M190 76h80" stroke="#C4CCD2" stroke-width="2" stroke-dasharray="4 4"/></g>
+      <path d="M178 40v134q0 8 8 8h88q8 0 8-8V40" fill="none" stroke="#3D7FA6" stroke-width="4" stroke-linecap="round"/>
+      <text x="230" y="204" text-anchor="middle" font-size="16" fill="#1F3A4A" font-family="Huninn,sans-serif" class="jt">熱水</text></svg>`});
+    const STEPS=[
+      {t:'把紫色高麗菜切成細絲',do:()=>{sc.querySelector('.cabbage').style.opacity=0;sc.querySelector('.shreds').setAttribute('opacity',1)},say:'切成細絲，菜汁比較容易泡出來。'},
+      {t:'把菜絲泡進熱水裡',do:()=>{sc.querySelector('.shreds').setAttribute('opacity',0);sc.querySelector('.inshreds').setAttribute('opacity',1);sc.querySelector('.steam').setAttribute('opacity',1);sc.querySelector('.jw').style.fill='#6F3796'},say:'看！熱水慢慢變成<b>紫色</b>了。'},
+      {t:'等冷了，再用濾網過濾',do:()=>{sc.querySelector('.steam').setAttribute('opacity',0);sc.querySelector('.filter').setAttribute('opacity',1);setTimeout(()=>{sc.querySelector('.inshreds').setAttribute('opacity',0);sc.querySelector('.filter').setAttribute('opacity',0);sc.querySelector('.jw').style.fill='#7B3F9E';sc.querySelector('.jt').textContent='紫色高麗菜汁'},REDUCE?0:900)},say:'濾掉菜渣，<b>紫色高麗菜汁</b>完成！'}];
+    const box=el('div',{class:'opts'});
+    shuffle(STEPS.map((s,i)=>i)).forEach(i=>{const b=el('button',{},STEPS[i].t);if(AUTOTEST)b.dataset.ord=i;
+      b.onclick=()=>{if(b.disabled)return;if(i===st){sfx(true);b.disabled=true;b.classList.add('ok');STEPS[i].do();gd.say('✔ '+STEPS[i].say,'ok');
+          if(++st===3){ctx.tick(ptsFor(pts,wrong),pts);setTimeout(()=>nextBtn(S,'拿去做實驗 →',res),REDUCE?0:1000)}}
+        else{wrong++;sfx(false);shake(b);gd.say(st===0?'💡 整顆菜很難泡出顏色，要先怎麼處理？':st===1?'💡 菜絲還沒泡，哪來的菜汁可以過濾？':'💡 再想想順序。','bad')}};box.append(b)});
+    window.__solve=()=>{for(let k=0;k<3;k++)box.querySelector('[data-ord="'+st+'"]').click()};
+    S.append(gd,sc,box);
+  });
+}
+
+/* 5B 滴一滴，變顏色：把液體拖到菜汁杯 → 看變色 → 貼酸鹼標籤 */
+function dropLab(ctx,{tag,base,liqs,intro,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);const J=JUICE[base];let poured=0,labeled=0,phase=0,sel=null;const W=new Map();
+    const gd=guide('sci-lens',intro);
+    const row=el('div',{class:'bk7 jrow',style:'grid-template-columns:repeat('+liqs.length+',minmax(0,1fr))'});
+    const cups=liqs.map((n,i)=>{const c=el('div',{class:'cup jc','data-i':i,html:jcup(J.c)});c.append(el('div',{class:'jn'},J.name));row.append(c);
+      c.addEventListener('click',()=>{if(sel)act(sel,c)});return c});
+    const tray=el('div',{class:'tray'});
+    const hot=(x,y)=>cups.forEach(c=>c.classList.toggle('hot',c===under(x,y,'.cup.jc')));
+    liqs.forEach(n=>{const b=el('button',{class:'lchip bt',html:bottleSvg(n)+'<span>'+n+'</span>'});b.dataset.n=n;tray.append(b);
+      b.addEventListener('click',()=>{if(b._dragged||b.classList.contains('placed'))return;tray.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));sel={n,b};b.classList.add('sel')});
+      dragable(b,(x,y)=>{const c=under(x,y,'.cup.jc');if(c)act({n,b},c)},hot)});
+    function act(o,c){sel=null;tray.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));if(phase===0)pour(o,c);else put(o,c)}
+    function pour({n,b},c){if(c.dataset.n){gd.say('這杯已經加過了，換一杯<b>還是'+(base==='cab'?'紫色':'藍色')+'</b>的。','bad');return}
+      c.dataset.n=n;b.classList.add('placed');b.disabled=true;
+      for(let k=0;k<3;k++){const d=el('i',{class:'drip',style:'animation-delay:'+k*.18+'s;background:'+LIQCOL[n]});c.append(d);setTimeout(()=>d.remove(),1400)}
+      setTimeout(()=>{c.querySelector('.jl').style.fill=LIQ[n][base];const s=c.querySelector('.sw');s.classList.remove('spin');void s.getBoundingClientRect();s.classList.add('spin');
+        c.querySelector('.jn').textContent='＋'+n;sfx(true);gd.say('加了<b>'+n+'</b>，'+J.name+'變成 <b>'+J.cn[LIQ[n].k]+'</b>！','ok')},REDUCE?0:600);
+      if(++poured===liqs.length)setTimeout(()=>{phase=1;tray.innerHTML='';
+        gd.say('顏色變好了！現在把<b>酸性、中性、鹼性</b>標籤拖到每一杯上（可以重複使用）。','');
+        ABL.forEach(l=>{const b=el('button',{class:'lchip',style:'background:'+l.bg},l.t);tray.append(b);
+          b.addEventListener('click',()=>{if(b._dragged)return;tray.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));sel=l;b.classList.add('sel')});
+          dragable(b,(x,y)=>{const c=under(x,y,'.cup.jc');if(c)act(l,c)},hot)})},REDUCE?100:1900)}
+    function put(l,c){if(c.classList.contains('done'))return;const n=c.dataset.n;
+      if(LIQ[n].k===l.k){sfx(true);c.classList.add('done','pop');c.append(el('div',{class:'ltag',style:'background:'+l.bg},l.t));ctx.tick(ptsFor(pts,W.get(n)||0),pts);gd.say('✔ '+LIQWHY[n]+J.name+'遇到'+l.t+'變成'+J.cn[l.k]+'。','ok');
+        if(++labeled===liqs.length){gd.say('🎉 '+J.name+'：<b>酸性→'+J.cn.acid.replace(/（.*）/,'')+'</b>、<b>中性→不變</b>、<b>鹼性→'+J.cn.base+'</b>。看顏色就能分辨水溶液的酸鹼！','ok','sci-win');nextBtn(S,'下一步 →',res)}}
+      else{const w=(W.get(n)||0)+1;W.set(n,w);sfx(false);shake(c);
+        gd.say('💡 '+(w>=2?LIQWHY[n]:'看看「'+n+'」讓'+J.name+'變成什麼顏色？'+J.name+'遇到<b>酸性</b>變'+J.cn.acid.replace(/（.*）/,'')+'，<b>中性</b>不變，<b>鹼性</b>變'+J.cn.base+'。'),'bad')}}
+    window.__solve=()=>{phase=1;cups.forEach((c,i)=>{if(!c.dataset.n){c.dataset.n=liqs[i];c.querySelector('.jl').style.fill=LIQ[liqs[i]][base]}});poured=liqs.length;
+      cups.forEach(c=>{if(!c.classList.contains('done'))put(ABL.find(l=>l.k===LIQ[c.dataset.n].k),c)})};
+    S.append(gd,row,tray);
+  });
+}
+const SUBST=[
+ {n:'蝶豆花',z:'yes',why:'蝶豆花泡出來的藍色茶，遇到酸、鹼也會變色，可以代替紫色高麗菜。'},
+ {n:'紫色葡萄皮',z:'yes',why:'紫色葡萄皮的汁液和紫色高麗菜一樣，含有會變色的色素。'},
+ {n:'紅鳳菜',z:'yes',why:'紅鳳菜葉子泡出的紫紅色汁液，也會因為酸鹼改變顏色。'},
+ {n:'紫色地瓜',z:'yes',why:'紫色地瓜的紫色汁液也含有會變色的色素。'},
+ {n:'白蘿蔔',z:'no',why:'白蘿蔔泡出來幾乎沒有顏色，看不出顏色變化。'},
+ {n:'綠色高麗菜',z:'no',why:'要用「紫色」高麗菜！綠色高麗菜泡不出會變色的紫色汁液。'},
+ {n:'食鹽',z:'no',why:'食鹽溶在水裡是透明的，不會隨酸鹼變色。'},
+ {n:'砂糖',z:'no',why:'砂糖水是透明的，不能拿來看酸鹼。'}];
+async function wColor(ctx){
+  ctx.N=1+5+2+SUBST.length+3;
+  await story(ctx,'第五關 變色魔法水','sci-hi','紫色高麗菜汁是一種<b>會變色的魔法水</b>！把不同的液體加進去，它會變成不同的顏色，幫我們分辨<b>酸性、中性、鹼性</b>。<br>先動手做一杯吧！');if(!ctx.alive())return;
+  await makeJuice(ctx,{tag:'第五關 A　自製紫色高麗菜汁'});if(!ctx.alive())return;
+  await dropLab(ctx,{tag:'第五關 B　滴一滴，變顏色',base:'cab',liqs:shuffle(['醋','檸檬汁','食鹽水','砂糖水','小蘇打水']),intro:'5 杯都是<b>紫色高麗菜汁</b>。把下面的液體<b>拖到杯子上</b>（也可以先點瓶子再點杯子），看看顏色怎麼變！'});if(!ctx.alive())return;
+  await qStep(ctx,'第五關 C　顏色偵探',{q:'把一種透明的液體加進紫色高麗菜汁，菜汁變成了<b>藍綠色</b>。這種液體最可能是？',opts:['小蘇打水','檸檬汁','砂糖水'],hint:'藍綠色代表酸性、中性還是鹼性？',explain:'變成藍綠色代表它是<b>鹼性</b>，小蘇打水就是鹼性的。'});if(!ctx.alive())return;
+  await qStep(ctx,'第五關 C　顏色偵探',{q:'加入汽水後，紫色高麗菜汁變成<b>粉紅色</b>。汽水是什麼性質？',opts:['酸性','中性','鹼性'],hint:'醋和檸檬汁讓菜汁變成什麼顏色？',explain:'變成粉紅、紅色代表<b>酸性</b>。汽水裡有酸，所以是酸性。'});if(!ctx.alive())return;
+  await story(ctx,'第五關 D　找替代品','sci-lens','買不到紫色高麗菜怎麼辦？有些<b>有顏色的花、菜葉、果皮</b>，泡出來的汁液遇到酸鹼也會變色，可以拿來代替！');if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第五關 D　找替代品',title:'哪些可以代替紫色高麗菜，用來看酸鹼？',items:SUBST,
+    zones:[{k:'yes',label:'可以代替',bg:'linear-gradient(#9B6BD6,#6E3A8E)'},{k:'no',label:'不能代替',bg:'linear-gradient(#A9B4BC,#7C8A94)'}],okMsg:'蝶豆花、紫色葡萄皮、紅鳳菜、紫色地瓜都含有會變色的色素，是天然的「酸鹼變色水」！'});if(!ctx.alive())return;
+  await dropLab(ctx,{tag:'第五關 E　蝶豆花也會變！',base:'pea',liqs:shuffle(['檸檬汁','清水','小蘇打水']),intro:'這次用<b>藍色的蝶豆花茶</b>代替紫色高麗菜汁。把液體拖到杯子上，看看會變什麼顏色？'});
 }
 function chart2(a,b){const mx=Math.max(a.v,b.v,1)*1.15;return el('div',{class:'chart'},...[a,b].map(o=>el('div',{class:'crow'},el('span',{class:'cl'},o.n),el('div',{class:'cbar'},el('i',{style:'width:'+(o.v/mx*100)+'%;background:'+o.c})),el('b',{},o.v+' '+o.u))))}
 
