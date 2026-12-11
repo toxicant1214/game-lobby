@@ -630,37 +630,209 @@ const SPIRITS=[
  {n:'螢火蕨',c:'#E5FFD6',p:'#7BD389',z:4,h:1,d:'森林深處的發光蕨類，懂所有修辭咒語。'},
  {n:'古卷蓮',c:'#FFF0D6',p:'#C77D2E',z:5,h:1,d:'守護失落的文字寶藏。'},
  {n:'文字星王',c:'#FFD54A',p:'#9B5DE5',z:6,h:1,d:'打倒期末大魔王才會出現的傳說精靈。'}];
-function spiritSvg(k,stage=3,size=72,mood=0){const s=SPIRITS[k]||SPIRITS[0],c=s.c,p=s.p;
- let head='';
- if(stage===0)head='<ellipse cx="50" cy="20" rx="7" ry="10" fill="#B07A3B"/><path d="M50 12 q3-6 8-6" stroke="#7BD389" stroke-width="3" fill="none"/>';
- else if(stage===1)head='<path d="M50 30 V16" stroke="#3B8F5A" stroke-width="4"/><path d="M50 18 q-16-10-20 2 q12 6 20-2z" fill="#7BD389"/><path d="M50 18 q16-10 20 2 q-12 6-20-2z" fill="#5CC27A"/>';
- else if(stage===2)head='<path d="M50 32 V12" stroke="#3B8F5A" stroke-width="4"/><path d="M50 22 q-14-6-18 4 q10 4 18-4z" fill="#7BD389"/><ellipse cx="50" cy="10" rx="8" ry="11" fill="'+p+'"/><path d="M44 12 q6 6 12 0" stroke="#3B8F5A" stroke-width="3" fill="none"/>';
- else{let pet='';const n=k===1||k===7?0:6;for(let i=0;i<n;i++){const a=i*60;pet+='<ellipse cx="50" cy="-1" rx="7" ry="11" fill="'+p+'" transform="rotate('+a+' 50 11)"/>'}
-  head=(k===1||k===7)?'<path d="M50 34 V18" stroke="#E9D3B0" stroke-width="7"/><path d="M24 22 q26-28 52 0z" fill="'+p+'"/><circle cx="40" cy="14" r="3.5" fill="#fff"/><circle cx="56" cy="12" r="3" fill="#fff"/><circle cx="64" cy="18" r="2.5" fill="#fff"/>'
-  :'<path d="M50 34 V16" stroke="#3B8F5A" stroke-width="4"/>'+pet+'<circle cx="50" cy="11" r="6" fill="#FFE066"/>'+(s.h?'<path d="M50 -6 l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#FFF7B0" stroke="#F5A700" stroke-width="1"/>':'')}
- const eyeY=62,happy=mood>0;
- const eyes=happy?'<path d="M37 '+eyeY+' q5-6 10 0M53 '+eyeY+' q5-6 10 0" stroke="#24352D" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="42" cy="'+eyeY+'" r="4.2" fill="#24352D"/><circle cx="58" cy="'+eyeY+'" r="4.2" fill="#24352D"/><circle cx="43.4" cy="'+(eyeY-1.6)+'" r="1.4" fill="#fff"/><circle cx="59.4" cy="'+(eyeY-1.6)+'" r="1.4" fill="#fff"/>';
- const mouth=mood<0?'<path d="M44 76 q6-5 12 0" stroke="#24352D" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M44 72 q6 7 12 0" stroke="#24352D" stroke-width="3" fill="#FF8FAB" stroke-linecap="round"/>';
- return '<svg viewBox="0 -10 100 110" width="'+size+'" height="'+size+'" aria-hidden="true">'+head+
-  '<ellipse cx="50" cy="96" rx="22" ry="5" fill="rgba(0,0,0,.08)"/>'+
-  '<path d="M50 32 C76 32 82 52 80 70 C78 88 64 94 50 94 C36 94 22 88 20 70 C18 52 24 32 50 32z" fill="'+c+'" stroke="rgba(0,0,0,.12)" stroke-width="2"/>'+
-  '<ellipse cx="36" cy="70" rx="5" ry="3" fill="#FF8FAB" opacity=".55"/><ellipse cx="64" cy="70" rx="5" ry="3" fill="#FF8FAB" opacity=".55"/>'+eyes+mouth+
-  '<path d="M26 74 q-8 4-6 12" stroke="'+c+'" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M74 74 q8 4 6 12" stroke="'+c+'" stroke-width="6" fill="none" stroke-linecap="round"/></svg>'}
-const ZICON=[
- /* 成語花園 */ '<svg viewBox="0 0 80 80" width="64" height="64"><path d="M40 78V40" stroke="#2F8F4E" stroke-width="5"/><path d="M40 60q-18-4-22-16q14-2 22 16z" fill="#7BD389"/><path d="M40 54q16-6 22-18q-14 0-22 18z" fill="#5CC27A"/>'+[0,60,120,180,240,300].map(a=>'<ellipse cx="40" cy="14" rx="9" ry="14" fill="#FF8FAB" transform="rotate('+a+' 40 26)"/>').join('')+'<circle cx="40" cy="26" r="9" fill="#FFE066"/><text x="40" y="31" font-size="12" text-anchor="middle" fill="#7A4A00" font-family="Iansui,serif">成</text></svg>',
- /* 文字菇菇村 */ '<svg viewBox="0 0 80 80" width="64" height="64"><rect x="28" y="44" width="24" height="30" rx="8" fill="#FFF3DD" stroke="#E2C9A0" stroke-width="2"/><rect x="35" y="58" width="10" height="16" rx="5" fill="#B07A3B"/><path d="M6 46q34-50 68 0z" fill="#E8505B"/><circle cx="26" cy="32" r="5" fill="#fff"/><circle cx="44" cy="24" r="6" fill="#fff"/><circle cx="58" cy="36" r="4" fill="#fff"/><text x="40" y="44" font-size="11" text-anchor="middle" fill="#fff" font-family="Iansui,serif">字</text></svg>',
- /* 語詞實驗室 */ '<svg viewBox="0 0 80 80" width="64" height="64"><path d="M32 8h16v20l18 36q3 10-8 10H22q-11 0-8-10l18-36z" fill="#E9F6FF" stroke="#7FB8D8" stroke-width="3"/><path d="M20 56h40l5 9q1 5-5 5H20q-6 0-5-5z" fill="#B794F6"/><circle cx="34" cy="48" r="4" fill="#C9B6FF"/><circle cx="46" cy="40" r="3" fill="#C9B6FF"/><circle cx="42" cy="30" r="2" fill="#C9B6FF"/><path d="M48 10q10-8 16 0q-8 4-16 0z" fill="#7BD389"/></svg>',
- /* 複句連接橋 */ '<svg viewBox="0 0 80 80" width="64" height="64"><path d="M0 62h80v18H0z" fill="#8ED6F5"/><path d="M4 50q36-34 72 0" stroke="#C77D2E" stroke-width="6" fill="none"/><path d="M4 50h72" stroke="#A0622A" stroke-width="5"/>'+[14,26,40,54,66].map(x=>'<path d="M'+x+' 50V'+(x===40?24:x===26||x===54?30:40)+'" stroke="#C77D2E" stroke-width="3"/>').join('')+'<path d="M8 50v14M72 50v14" stroke="#7A4A1A" stroke-width="6"/><path d="M60 22q8-10 16-2q-8 6-16 2z" fill="#7BD389"/></svg>',
- /* 修辭魔法森林 */ '<svg viewBox="0 0 80 80" width="64" height="64"><rect x="35" y="48" width="10" height="28" rx="3" fill="#8A5A2B"/><circle cx="40" cy="32" r="24" fill="#3FBF8F"/><circle cx="26" cy="40" r="14" fill="#2FA66A"/><circle cx="54" cy="40" r="14" fill="#2FA66A"/><path d="M62 8l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FFE066" stroke="#F5A700"/><circle cx="30" cy="26" r="3" fill="#C9B6FF"/><circle cx="48" cy="20" r="2.5" fill="#FFE066"/></svg>',
- /* 閱讀探險祕境 */ '<svg viewBox="0 0 80 80" width="64" height="64"><path d="M8 18q16-6 32 2v50q-16-8-32-2z" fill="#FFF7D6" stroke="#E4B93A" stroke-width="3"/><path d="M72 18q-16-6-32 2v50q16-8 32-2z" fill="#FFF0C2" stroke="#E4B93A" stroke-width="3"/><path d="M14 30h18M14 38h18M14 46h14M48 30h18M48 38h18" stroke="#C9A43A" stroke-width="2.5"/><circle cx="56" cy="52" r="10" fill="rgba(189,235,255,.7)" stroke="#5B6E63" stroke-width="4"/><path d="M63 59l9 9" stroke="#5B6E63" stroke-width="5" stroke-linecap="round"/></svg>',
- /* 期末大魔王 */ '<svg viewBox="0 0 80 80" width="64" height="64"><circle cx="40" cy="44" r="28" fill="#6B3FA0"/><ellipse cx="40" cy="46" rx="40" ry="8" fill="none" stroke="#FFD54A" stroke-width="3"/><path d="M26 18l6 10 8-14 8 14 6-10 2 16H24z" fill="#FFD54A"/><circle cx="31" cy="44" r="4" fill="#fff"/><circle cx="49" cy="44" r="4" fill="#fff"/><path d="M32 56q8 5 16 0" stroke="#fff" stroke-width="3" fill="none"/></svg>'];
-function monsterSvg(z,size=90,hurt=false){const cs=['#B565D9','#E8505B','#6C7BFF','#C77D2E','#2FA66A','#5B6E63','#3C2A6B'];const c=cs[z]||cs[0];
- return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" aria-hidden="true"><path d="M24 30l-8-20 18 12M76 30l8-20-18 12" fill="'+c+'"/><path d="M50 18c26 0 40 20 38 44-2 22-18 32-38 32S14 84 12 62C10 38 24 18 50 18z" fill="'+c+'"/>'+
- (hurt?'<path d="M30 44l12 8M42 44l-12 8M58 44l12 8M70 44l-12 8" stroke="#fff" stroke-width="4"/>':'<circle cx="36" cy="48" r="8" fill="#fff"/><circle cx="64" cy="48" r="8" fill="#fff"/><circle cx="38" cy="50" r="4" fill="#24352D"/><circle cx="62" cy="50" r="4" fill="#24352D"/><path d="M26 36l18 6M74 36l-18 6" stroke="#24352D" stroke-width="4"/>')+
- '<path d="M32 70q18 12 36 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M38 72l3 6 3-5 3 5 3-5 3 5 3-6" stroke="#fff" stroke-width="2.5" fill="none"/></svg>'}
 const LOGO='<svg class="logo" viewBox="0 0 80 80"><circle cx="40" cy="42" r="30" fill="#7BD389"/><ellipse cx="40" cy="44" rx="38" ry="9" fill="none" stroke="#FFC93C" stroke-width="4" transform="rotate(-12 40 44)"/><path d="M30 34q10-12 20 0" fill="#FFE066"/><text x="40" y="54" font-size="26" text-anchor="middle" fill="#1E5B44" font-family="Iansui,serif">文</text><path d="M58 10l2.5 5 5.5 1-4 4 1 5.5-5-2.5-5 2.5 1-5.5-4-4 5.5-1z" fill="#FFC93C"/></svg>';
 const AVATARS=['#FFB4A2','#9BD0F5','#FFD27F','#B9E4A7','#D7B8F3'];
 function avSvg(i){const c=AVATARS[i%AVATARS.length];return '<svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="19" fill="'+c+'"/><circle cx="15" cy="18" r="2.4" fill="#24352D"/><circle cx="25" cy="18" r="2.4" fill="#24352D"/><path d="M15 26q5 4 10 0" stroke="#24352D" stroke-width="2" fill="none"/><path d="M8 12q12-12 24 0" stroke="#24352D" stroke-width="4" fill="none"/></svg>'}
+/* ====================== 美術 v2：更精緻的原創精靈、區域圖示、魔王（SVG） ====================== */
+let _gid=0;
+function _sh(h,a){h=h.replace('#','');let r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);
+ const f=v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a))).toString(16).padStart(2,'0');return '#'+f(r)+f(g)+f(b)}
+function _rg(id,c1,c2,cx='38%',cy='30%'){return '<radialGradient id="'+id+'" cx="'+cx+'" cy="'+cy+'" r="75%"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></radialGradient>'}
+function _lg(id,c1,c2,v=1){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(v?0:1)+'" y2="'+(v?1:0)+'"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient>'}
+function _star(cx,cy,r,fill,st){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}
+ return '<path d="'+d+'z" fill="'+fill+'"'+(st?' stroke="'+st+'" stroke-width="1.5" stroke-linejoin="round"':'')+'/>'}
+function _spark(x,y,s,c){return '<path d="M'+x+' '+(y-s)+'Q'+x+' '+y+' '+(x+s)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+s)+'Q'+x+' '+y+' '+(x-s)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-s)+'z" fill="'+c+'"/>'}
+
+/* 頭頂造型：依精靈種類 t（0 花、1 菇、2 泡泡藤、3 藤蔓、4 蕨、5 書頁花、6 星王） */
+function _crown(t,p,g,hid){
+ const leafG='url(#'+g+'lf)';
+ if(t===1)return '<path d="M50 40V22" stroke="#EADBC0" stroke-width="9" stroke-linecap="round"/>'+
+  '<path d="M18 28C20 4 80 4 82 28C70 33 30 33 18 28z" fill="url(#'+g+'pt)" stroke="'+_sh(p,-.35)+'" stroke-width="2"/>'+
+  '<ellipse cx="36" cy="16" rx="6" ry="4.5" fill="#fff"/><ellipse cx="56" cy="11" rx="5" ry="4" fill="#fff"/><ellipse cx="70" cy="21" rx="4" ry="3" fill="#fff"/><ellipse cx="27" cy="25" rx="3" ry="2.4" fill="#fff"/>'+
+  '<path d="M30 10Q40 3 52 4" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>';
+ if(t===2)return '<path d="M50 40C50 30 40 28 42 18S58 10 54 2" stroke="#3B8F5A" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<path d="M44 22q-14-2-16 8q12 2 16-8z" fill="'+leafG+'"/>'+
+  '<circle cx="58" cy="0" r="8" fill="'+p+'" opacity=".85"/><circle cx="55.5" cy="-2.5" r="2.4" fill="#fff"/>'+
+  '<circle cx="70" cy="12" r="5" fill="'+_sh(p,.3)+'" opacity=".85"/><circle cx="68.5" cy="10.5" r="1.5" fill="#fff"/>'+
+  '<circle cx="34" cy="6" r="4" fill="'+_sh(p,.45)+'" opacity=".85"/><circle cx="33" cy="5" r="1.2" fill="#fff"/>';
+ if(t===3)return '<path d="M50 40C48 26 30 30 26 18C23 9 32 4 36 10" stroke="#2F8F4E" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<path d="M50 40C52 26 70 30 74 18C77 9 68 4 64 10" stroke="#2F8F4E" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<path d="M30 26q-12-4-14 6q10 2 14-6z" fill="'+leafG+'"/><path d="M70 26q12-4 14 6q-10 2-14-6z" fill="'+leafG+'"/>'+
+  '<circle cx="50" cy="20" r="7" fill="'+p+'"/><circle cx="50" cy="20" r="3" fill="#FFE066"/>';
+ if(t===4){let f='<path d="M50 40C50 24 46 12 56 4C64 -2 70 6 64 10C60 13 56 9 59 6" stroke="#1F7A55" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  [[50,32,-1],[49,24,1],[50,16,-1],[53,9,1]].forEach(([x,y,s])=>{f+='<path d="M'+x+' '+y+'q'+(s*14)+'-8 '+(s*18)+' 0q'+(-s*8)+' 4 '+(-s*18)+' 0z" fill="'+leafG+'"/>'});
+  return f+_spark(70,-2,6,p)+_spark(32,6,4,_sh(p,.4))}
+ if(t===5){let f='<path d="M50 40V22" stroke="#3B8F5A" stroke-width="4"/><path d="M50 32q-14-6-18 2q10 4 18-2z" fill="'+leafG+'"/>';
+  for(let i=0;i<6;i++){const a=i*60;f+='<g transform="rotate('+a+' 50 14)"><path d="M50 14L37 1Q50 -11 63 1z" fill="'+(i%2?'#FFFDF4':_sh(p,.55))+'" stroke="'+_sh(p,-.2)+'" stroke-width="1.4" stroke-linejoin="round"/><path d="M50 12V-4" stroke="'+_sh(p,-.1)+'" stroke-width="1"/></g>'}
+  return f+'<circle cx="50" cy="14" r="7" fill="'+p+'"/><path d="M46 13q4-4 8 0" stroke="#fff" stroke-width="1.6" fill="none"/>'}
+ if(t===6)return '<path d="M26 34L28 8L38 22L50 2L62 22L72 8L74 34z" fill="url(#'+g+'gd)" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/>'+
+  '<circle cx="50" cy="20" r="5" fill="'+p+'"/><circle cx="35" cy="27" r="3" fill="#FF6B8B"/><circle cx="65" cy="27" r="3" fill="#58B8F0"/>'+_spark(50,-6,6,'#FFF7B0')+_spark(80,4,4,'#FFF7B0');
+ /* t===0 花 */
+ let pet='';for(let i=0;i<6;i++){pet+='<ellipse cx="50" cy="0" rx="7.5" ry="11" fill="url(#'+g+'pt)" stroke="'+_sh(p,-.25)+'" stroke-width="1" transform="rotate('+i*60+' 50 12)"/>'}
+ return '<path d="M50 40V18" stroke="#3B8F5A" stroke-width="4"/><path d="M50 32q-16-8-20 2q12 4 20-2z" fill="'+leafG+'"/><path d="M50 28q16-8 20 2q-12 4-20-2z" fill="'+leafG+'"/>'+pet+
+  '<circle cx="50" cy="12" r="6.5" fill="#FFE066" stroke="#E0A800" stroke-width="1"/><circle cx="48" cy="10" r="2" fill="#fff" opacity=".8"/>';
+}
+function spiritSvg(k,stage=3,size=72,mood=0){
+ const s=SPIRITS[k]||SPIRITS[0],c=s.c,p=s.p,t=k===12?6:k%6,hid=!!s.h,g='sp'+(++_gid)+'_';
+ const dk=_sh(c,-.32),lt=_sh(c,.55);
+ const defs='<defs>'+_rg(g+'bd',lt,c)+_rg(g+'pt',_sh(p,.45),p)+_lg(g+'lf','#9BE3A6','#3FA864')+_lg(g+'gd','#FFF3A0','#F5B700')+
+  '<radialGradient id="'+g+'gl"><stop offset="0" stop-color="'+(hid?'#FFF7B0':lt)+'" stop-opacity=".9"/><stop offset="1" stop-color="'+(hid?'#FFF7B0':lt)+'" stop-opacity="0"/></radialGradient></defs>';
+ let out='<svg viewBox="0 -12 100 112" width="'+size+'" height="'+size+'" aria-hidden="true">'+defs;
+ if(hid&&stage===3)out+='<circle cx="50" cy="52" r="50" fill="url(#'+g+'gl)"/>';
+ out+='<ellipse cx="50" cy="97" rx="24" ry="4.5" fill="rgba(0,0,0,.12)"/>';
+ if(stage===0){ /* 種子：土堆裡探出頭 */
+  return out+'<path d="M14 96C18 78 82 78 86 96z" fill="#A9774A"/><path d="M22 90q6-4 10 0M60 88q6-4 10 0" stroke="#8A5A33" stroke-width="2" fill="none"/>'+
+   '<path d="M50 52C66 52 72 66 70 80C68 90 60 92 50 92S32 90 30 80C28 66 34 52 50 52z" fill="url(#'+g+'bd)" stroke="'+dk+'" stroke-width="2"/>'+
+   '<path d="M50 52C52 44 58 40 62 40" stroke="#3B8F5A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 41q8-6 12 0q-6 4-12 0z" fill="url(#'+g+'lf)"/>'+
+   '<ellipse cx="41" cy="62" rx="5" ry="3" fill="#fff" opacity=".6" transform="rotate(-25 41 62)"/>'+
+   '<path d="M41 74q3 3 6 0M53 74q3 3 6 0" stroke="#24352D" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+   '<ellipse cx="38" cy="80" rx="3.5" ry="2" fill="#FF8FAB" opacity=".6"/><ellipse cx="62" cy="80" rx="3.5" ry="2" fill="#FF8FAB" opacity=".6"/>'+
+   '<path d="M14 96C18 86 82 86 86 96z" fill="#B98556"/><circle cx="30" cy="92" r="1.5" fill="#8A5A33"/><circle cx="70" cy="93" r="1.5" fill="#8A5A33"/></svg>'}
+ let head='';
+ if(stage===1)head='<path d="M50 40V24" stroke="#3B8F5A" stroke-width="4" stroke-linecap="round"/><path d="M50 26q-18-12-24 2q14 8 24-2z" fill="url(#'+g+'lf)"/><path d="M50 26q18-12 24 2q-14 8-24-2z" fill="url(#'+g+'lf)"/><path d="M36 24q6 2 12 2M64 24q-6 2-12 2" stroke="#2F8F4E" stroke-width="1.2" fill="none"/>';
+ else if(stage===2)head='<path d="M50 40V16" stroke="#3B8F5A" stroke-width="4" stroke-linecap="round"/><path d="M50 30q-16-8-20 2q12 4 20-2z" fill="url(#'+g+'lf)"/><path d="M50 26q16-8 20 2q-12 4-20-2z" fill="url(#'+g+'lf)"/>'+
+  '<path d="M50 20C40 14 42 0 50 -4C58 0 60 14 50 20z" fill="url(#'+g+'pt)" stroke="'+_sh(p,-.3)+'" stroke-width="1.5"/><path d="M42 14q8 10 16 0" stroke="#3B8F5A" stroke-width="3" fill="#7BD389"/>';
+ else head=_crown(t,p,g,hid);
+ /* 身體 */
+ const body=t===1&&stage===3?'M50 38C70 38 76 56 75 72C74 88 64 94 50 94S26 88 25 72C24 56 30 38 50 38z':'M50 36C76 36 82 54 80 70C78 88 64 94 50 94C36 94 22 88 20 70C18 54 24 36 50 36z';
+ const bc=t===1&&stage===3?'#FFF3DD':null;
+ out+=head;
+ /* 手 */
+ const armUp=mood>0;
+ out+=armUp?'<path d="M24 68Q12 58 14 46" stroke="'+dk+'" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M24 68Q12 58 14 46" stroke="'+(bc||c)+'" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+  '<path d="M76 68Q88 58 86 46" stroke="'+dk+'" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M76 68Q88 58 86 46" stroke="'+(bc||c)+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+  :'<path d="M24 72q-10 6-8 14" stroke="'+dk+'" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M24 72q-10 6-8 14" stroke="'+(bc||c)+'" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+  '<path d="M76 72q10 6 8 14" stroke="'+dk+'" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M76 72q10 6 8 14" stroke="'+(bc||c)+'" stroke-width="6" fill="none" stroke-linecap="round"/>';
+ /* 腳 */
+ out+='<ellipse cx="38" cy="93" rx="8" ry="5" fill="'+dk+'"/><ellipse cx="62" cy="93" rx="8" ry="5" fill="'+dk+'"/>';
+ out+='<path d="'+body+'" fill="'+(bc||'url(#'+g+'bd)')+'" stroke="'+(bc?'#D9BF95':dk)+'" stroke-width="2.4"/>';
+ /* 肚子、亮點 */
+ out+='<ellipse cx="50" cy="80" rx="16" ry="11" fill="#fff" opacity=".28"/><ellipse cx="34" cy="50" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 34 50)"/><circle cx="44" cy="44" r="2" fill="#fff" opacity=".7"/>';
+ /* 葉子紋（精靈身上的花紋） */
+ if(t===0||t===4)out+='<path d="M66 54q8 2 8 10q-8-2-8-10z" fill="'+_sh(c,-.15)+'" opacity=".7"/>';
+ if(t===3)out+='<path d="M28 60q6 4 4 10M72 60q-6 4-4 10" stroke="'+_sh(c,-.18)+'" stroke-width="2" fill="none"/>';
+ if(t===6)out+='<path d="M30 52q20 10 40 0" stroke="#F5B700" stroke-width="3" fill="none"/>'+_star(50,84,6,'#FFF7B0','#F5B700');
+ /* 臉 */
+ const ey=64;
+ if(mood>0)out+='<path d="M36 '+ey+'q6-8 12 0M52 '+ey+'q6-8 12 0" stroke="#24352D" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+ else out+='<ellipse cx="42" cy="'+ey+'" rx="5" ry="6" fill="#24352D"/><ellipse cx="58" cy="'+ey+'" rx="5" ry="6" fill="#24352D"/>'+
+  '<circle cx="43.8" cy="'+(ey-2.4)+'" r="2" fill="#fff"/><circle cx="59.8" cy="'+(ey-2.4)+'" r="2" fill="#fff"/><circle cx="40.6" cy="'+(ey+2.2)+'" r="1" fill="#fff"/><circle cx="56.6" cy="'+(ey+2.2)+'" r="1" fill="#fff"/>'+
+  (mood<0?'<path d="M36 54l10 3M64 54l-10 3" stroke="#24352D" stroke-width="2.4" stroke-linecap="round"/>':'');
+ out+='<ellipse cx="34" cy="72" rx="5.5" ry="3.2" fill="#FF8FAB" opacity=".6"/><ellipse cx="66" cy="72" rx="5.5" ry="3.2" fill="#FF8FAB" opacity=".6"/>';
+ out+=mood<0?'<path d="M44 79q6-5 12 0" stroke="#24352D" stroke-width="3" fill="none" stroke-linecap="round"/>'+'<path d="M70 52q3 5 0 8q-3-3 0-8z" fill="#8ED6F5"/>'
+  :'<path d="M43 73q7 9 14 0z" fill="#E8505B" stroke="#24352D" stroke-width="2.4" stroke-linejoin="round"/><path d="M46 77q4 2 8 0" stroke="#FF9BB0" stroke-width="2" fill="none"/>';
+ if(hid&&stage===3)out+=_spark(14,30,5,'#FFF7B0')+_spark(88,40,4,'#FFF7B0')+_spark(84,84,3.5,'#FFF7B0');
+ return out+'</svg>'}
+
+/* 區域圖示（76×76 色塊裡的小場景） */
+const ZICON=(()=>{const W=(g,b)=>'<svg viewBox="0 0 80 80" width="66" height="66" aria-hidden="true"><defs>'+g+'</defs>'+b+'</svg>';
+ const ground=(c)=>'<ellipse cx="40" cy="74" rx="34" ry="7" fill="'+c+'"/>';
+ return [
+ /* 成語花園：拱門花架＋花＋卷軸 */
+ W(_lg('z0a','#FFB3C7','#FF6F96')+_lg('z0b','#9BE3A6','#3FA864'),ground('#5CC27A')+
+  '<path d="M14 72V36Q40 4 66 36V72" stroke="#B07A3B" stroke-width="5" fill="none"/><path d="M14 40Q40 10 66 40" stroke="url(#z0b)" stroke-width="7" fill="none" stroke-dasharray="6 3"/>'+
+  [[20,30],[32,18],[48,18],[60,30]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="url(#z0a)"/><circle cx="'+x+'" cy="'+y+'" r="1.8" fill="#FFE066"/>').join('')+
+  '<rect x="26" y="44" width="28" height="22" rx="3" fill="#FFF7E3" stroke="#C9A43A" stroke-width="2"/><rect x="22" y="42" width="5" height="26" rx="2.5" fill="#C77D2E"/><rect x="53" y="42" width="5" height="26" rx="2.5" fill="#C77D2E"/>'+
+  '<text x="40" y="60" font-size="13" text-anchor="middle" fill="#7A4A00" font-family="Iansui,serif">成語</text>'),
+ /* 文字菇菇村：兩朵房子菇 */
+ W(_lg('z1a','#FF7A84','#D63A48')+_lg('z1b','#FFE0A8','#F7B267'),ground('#8BC34A')+
+  '<rect x="44" y="46" width="18" height="24" rx="6" fill="#FFF3DD" stroke="#D9BF95" stroke-width="2"/><path d="M36 48Q53 18 72 48z" fill="url(#z1b)" stroke="#C98A3A" stroke-width="1.5"/><circle cx="54" cy="36" r="3" fill="#fff"/><circle cx="64" cy="42" r="2" fill="#fff"/>'+
+  '<rect x="16" y="40" width="22" height="32" rx="8" fill="#FFF3DD" stroke="#D9BF95" stroke-width="2"/><rect x="22" y="56" width="10" height="16" rx="5" fill="#B07A3B"/><rect x="20" y="46" width="6" height="6" rx="1.5" fill="#8ED6F5" stroke="#B07A3B"/>'+
+  '<path d="M4 44Q27 0 50 44z" fill="url(#z1a)" stroke="#A82C38" stroke-width="2"/><circle cx="18" cy="32" r="4" fill="#fff"/><circle cx="30" cy="20" r="5" fill="#fff"/><circle cx="40" cy="34" r="3.5" fill="#fff"/>'+
+  '<text x="27" y="42" font-size="10" text-anchor="middle" fill="#fff" font-family="Iansui,serif">字</text><path d="M58 66h10" stroke="#B07A3B" stroke-width="2"/>'),
+ /* 語詞實驗室：燒瓶＋試管＋泡泡 */
+ W(_lg('z2a','#D6C6FF','#9B6DF0')+_lg('z2b','#9FE0FF','#3FA6E0'),ground('#B9C6E0')+
+  '<path d="M30 10h16v18l16 32q4 12-8 12H22q-12 0-8-12l16-32z" fill="#F2FAFF" stroke="#7FB8D8" stroke-width="3" stroke-linejoin="round"/>'+
+  '<path d="M19 52h38l4 8q3 10-7 10H22q-10 0-7-10z" fill="url(#z2a)"/><path d="M24 30v20" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>'+
+  '<circle cx="32" cy="60" r="3" fill="#fff" opacity=".7"/><circle cx="44" cy="56" r="2" fill="#fff" opacity=".7"/>'+
+  '<circle cx="46" cy="38" r="4" fill="#C9B6FF"/><circle cx="54" cy="24" r="5" fill="url(#z2a)" opacity=".8"/><circle cx="62" cy="10" r="4" fill="url(#z2b)" opacity=".8"/><circle cx="52.5" cy="22.5" r="1.5" fill="#fff"/>'+
+  '<rect x="64" y="34" width="8" height="34" rx="4" fill="#F2FAFF" stroke="#7FB8D8" stroke-width="2"/><rect x="65.5" y="52" width="5" height="14" rx="2.5" fill="url(#z2b)"/>'+
+  '<text x="38" y="67" font-size="9" text-anchor="middle" fill="#fff" font-family="Iansui,serif">詞</text>'),
+ /* 複句連接橋：拱橋＋河＋兩岸 */
+ W(_lg('z3a','#B8EBFF','#4DB6E8')+_lg('z3b','#E3A35A','#A0622A'),
+  '<rect x="0" y="56" width="80" height="24" fill="url(#z3a)"/><path d="M6 66q6-3 12 0t12 0M46 70q6-3 12 0t12 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>'+
+  '<path d="M0 50h16v30H0zM64 50h16v30H64z" fill="#7BC67E"/><path d="M0 50h16M64 50h16" stroke="#4E9A54" stroke-width="3"/>'+
+  '<path d="M10 52Q40 14 70 52" stroke="url(#z3b)" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+  '<path d="M10 52h60" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/>'+
+  [18,26,34,40,46,54,62].map(x=>{const y=52-38*(1-Math.pow((x-40)/30,2))*.92;return '<path d="M'+x+' 52V'+y.toFixed(1)+'" stroke="#C77D2E" stroke-width="2.4"/>'}).join('')+
+  '<rect x="26" y="40" width="28" height="11" rx="3" fill="#FFF7E3" stroke="#C9A43A" stroke-width="1.5"/><text x="40" y="49" font-size="8.5" text-anchor="middle" fill="#7A4A00" font-family="Iansui,serif">因為…所以</text>'+
+  '<path d="M60 14q8-10 16-2q-8 6-16 2z" fill="#7BD389"/>'),
+ /* 修辭魔法森林：大樹＋魔法杖＋星光 */
+ W(_rg('z4a','#7FE3B4','#1F8F5E')+_lg('z4b','#FFF3A0','#F5B700'),ground('#2FA66A')+
+  '<path d="M36 74V50h8v24z" fill="#8A5A2B"/><path d="M36 60q-8-4-10-10M44 58q8-4 10-10" stroke="#8A5A2B" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="40" cy="30" r="22" fill="url(#z4a)"/><circle cx="22" cy="42" r="13" fill="url(#z4a)"/><circle cx="58" cy="42" r="13" fill="url(#z4a)"/>'+
+  '<circle cx="32" cy="22" r="4" fill="#fff" opacity=".35"/><circle cx="30" cy="34" r="3" fill="#FF8FAB"/><circle cx="50" cy="26" r="3" fill="#FFE066"/><circle cx="46" cy="44" r="2.5" fill="#C9B6FF"/>'+
+  '<path d="M60 70L72 22" stroke="#6B3FA0" stroke-width="3.5" stroke-linecap="round"/>'+_star(72,18,9,'url(#z4b)','#E0A000')+_spark(14,16,5,'#FFF7B0')+_spark(66,6,3.5,'#FFF7B0')),
+ /* 閱讀探險祕境：翻開的書＋地圖＋放大鏡 */
+ W(_lg('z5a','#FFFBEA','#FFE9A6')+_lg('z5b','#D7F5FF','#8ED6F5'),ground('#E4B93A')+
+  '<path d="M6 22q17-8 34 2v46q-17-8-34-2z" fill="url(#z5a)" stroke="#C99A2A" stroke-width="2.5" stroke-linejoin="round"/>'+
+  '<path d="M74 22q-17-8-34 2v46q17-8 34-2z" fill="url(#z5a)" stroke="#C99A2A" stroke-width="2.5" stroke-linejoin="round"/>'+
+  '<path d="M12 32h22M12 40h22M12 48h16" stroke="#D3B25A" stroke-width="2.2" stroke-linecap="round"/>'+
+  '<path d="M46 34q6-6 10 0t10 2" stroke="#E8505B" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M64 33l4 4M68 33l-4 4" stroke="#E8505B" stroke-width="2.2"/>'+
+  '<circle cx="56" cy="54" r="11" fill="url(#z5b)" opacity=".85" stroke="#5B6E63" stroke-width="4"/><path d="M51 50q3-3 7-3" stroke="#fff" stroke-width="2" fill="none"/><path d="M64 62l9 9" stroke="#5B6E63" stroke-width="6" stroke-linecap="round"/>'),
+ /* 期末大魔王 */
+ W(_rg('z6a','#9B6DF0','#3C1F6B')+_lg('z6b','#FFF3A0','#F5B700'),
+  [[10,12],[70,16],[14,60],[68,64]].map(([x,y])=>_spark(x,y,3.5,'#FFF7B0')).join('')+
+  '<path d="M12 40Q2 26 8 14Q18 26 22 34zM68 40Q78 26 72 14Q62 26 58 34z" fill="#5A2E95"/>'+
+  '<circle cx="40" cy="46" r="26" fill="url(#z6a)" stroke="#2A1B4C" stroke-width="2"/>'+
+  '<ellipse cx="40" cy="50" rx="38" ry="8" fill="none" stroke="url(#z6b)" stroke-width="3" transform="rotate(-8 40 50)"/>'+
+  '<path d="M24 24L28 8L35 18L40 4L45 18L52 8L56 24z" fill="url(#z6b)" stroke="#C98A00" stroke-width="1.5" stroke-linejoin="round"/>'+
+  '<path d="M28 40l8 4M52 40l-8 4" stroke="#FFE066" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="48" rx="4" ry="3" fill="#FFE066"/><ellipse cx="48" cy="48" rx="4" ry="3" fill="#FFE066"/>'+
+  '<path d="M30 58q10 6 20 0" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M34 60l2 4 2-3 2 3 2-3 2 3 2-4" stroke="#fff" stroke-width="1.6" fill="none"/>')]})();
+
+/* 魔王：每一區都不一樣 */
+function monsterSvg(z,size=90,hurt=false){const g='mn'+(++_gid)+'_';
+ const eyes=(x1,x2,y,c='#fff',r=8)=>hurt?'<path d="M'+(x1-6)+' '+(y-6)+'l12 12M'+(x1+6)+' '+(y-6)+'l-12 12M'+(x2-6)+' '+(y-6)+'l12 12M'+(x2+6)+' '+(y-6)+'l-12 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
+  :'<circle cx="'+x1+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/><circle cx="'+x2+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/><circle cx="'+(x1+2)+'" cy="'+(y+1)+'" r="'+(r*.5)+'" fill="#24152F"/><circle cx="'+(x2-2)+'" cy="'+(y+1)+'" r="'+(r*.5)+'" fill="#24152F"/><circle cx="'+(x1+3)+'" cy="'+(y-1)+'" r="1.4" fill="#fff"/><circle cx="'+(x2-1)+'" cy="'+(y-1)+'" r="1.4" fill="#fff"/>'+
+   '<path d="M'+(x1-9)+' '+(y-12)+'l16 6M'+(x2+9)+' '+(y-12)+'l-16 6" stroke="#24152F" stroke-width="4" stroke-linecap="round"/>';
+ const fang=(y)=>'<path d="M34 '+y+'q16 12 32 0" stroke="#24152F" stroke-width="3" fill="#7A1F3D"/><path d="M40 '+(y+2)+'l3 6 3-5M54 '+(y+1)+'l3 5 3-6" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>';
+ const sh='<ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>';
+ const fx=hurt?'<g opacity=".9">'+_star(16,20,7,'#FFE066')+_star(86,26,6,'#FFE066')+'</g>':'';
+ let b='';
+ if(z===0)b='<defs>'+_rg(g+'a','#D9A6F0','#8E3FC0')+'</defs>'+sh+ /* 成語巨獸：有角、背著竹簡 */
+  '<path d="M20 40L8 12L32 30zM80 40L92 12L68 30z" fill="#FFE066" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/>'+
+  '<rect x="70" y="40" width="20" height="40" rx="3" fill="#E8C98A" stroke="#A0622A" stroke-width="2" transform="rotate(12 80 60)"/><path d="M74 48h12M74 56h12M74 64h12M74 72h12" stroke="#A0622A" stroke-width="1.5" transform="rotate(12 80 60)"/>'+
+  '<path d="M50 20C78 20 90 42 88 64C86 86 70 94 50 94S14 86 12 64C10 42 22 20 50 20z" fill="url(#'+g+'a)" stroke="#5E2585" stroke-width="2.5"/>'+
+  '<path d="M30 80q20 10 40 0" fill="none" stroke="#B57AD9" stroke-width="10" opacity=".5"/>'+eyes(36,64,50)+fang(68)+'<path d="M8 78q-6-6 0-12M92 78q6-6 0-12" stroke="#8E3FC0" stroke-width="7" stroke-linecap="round" fill="none"/>';
+ else if(z===1)b='<defs>'+_lg(g+'a','#FF7A84','#C42A3A')+'</defs>'+sh+ /* 錯字菇王 */
+  '<rect x="28" y="50" width="44" height="44" rx="16" fill="#FFF0D6" stroke="#D9BF95" stroke-width="2.5"/>'+
+  '<path d="M4 54C6 12 94 12 96 54C80 62 20 62 4 54z" fill="url(#'+g+'a)" stroke="#8A1F2B" stroke-width="2.5"/>'+
+  '<circle cx="26" cy="34" r="7" fill="#fff"/><circle cx="50" cy="24" r="8" fill="#fff"/><circle cx="74" cy="34" r="6" fill="#fff"/><circle cx="14" cy="48" r="3.5" fill="#fff"/><circle cx="86" cy="48" r="3.5" fill="#fff"/>'+
+  '<path d="M36 18L40 4L46 12L50 0L54 12L60 4L64 18z" fill="#FFD54A" stroke="#C98A00" stroke-width="1.5" stroke-linejoin="round"/>'+
+  '<g transform="translate(0 16)">'+eyes(40,60,50,'#fff',6.5)+'</g><path d="M40 84q10-6 20 0" stroke="#24152F" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<text x="14" y="90" font-size="14" fill="#E8505B" font-family="Iansui,serif" transform="rotate(-15 14 90)">錯</text>';
+ else if(z===2)b='<defs>'+_lg(g+'a','#9FE0FF','#4F6BFF')+'</defs>'+sh+ /* 失控實驗體：破燒瓶裡的黏液 */
+  '<path d="M38 8h24v18l22 42q6 18-14 24H30Q10 86 16 68l22-42z" fill="#F2FAFF" stroke="#7FB8D8" stroke-width="3" opacity=".7"/>'+
+  '<path d="M14 72C8 52 30 40 50 40S92 52 86 72C84 88 70 94 50 94S16 88 14 72z" fill="url(#'+g+'a)" stroke="#2F3FA8" stroke-width="2.5"/>'+
+  '<path d="M20 86q-4 8 2 10M78 86q6 6 0 10M60 92q2 6-2 6" stroke="#4F6BFF" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+  '<path d="M44 14l6 8-4 4 6 6" stroke="#7FB8D8" stroke-width="2" fill="none"/>'+
+  '<circle cx="30" cy="30" r="5" fill="#C9B6FF" opacity=".8"/><circle cx="72" cy="22" r="6" fill="#9FE0FF" opacity=".8"/><circle cx="66" cy="34" r="3" fill="#C9B6FF"/>'+
+  eyes(38,62,62,'#fff',7)+'<path d="M36 78q6 6 12 0t12 0t8 0" stroke="#24152F" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="52" r="4" fill="#fff" opacity=".5"/>';
+ else if(z===3)b='<defs>'+_lg(g+'a','#C9A27A','#7A5536')+'</defs>'+sh+ /* 斷橋守護獸：石頭巨人＋斷木板 */
+  '<path d="M18 34L30 18L70 18L82 34L86 80L72 94H28L14 80z" fill="url(#'+g+'a)" stroke="#4A3220" stroke-width="2.5" stroke-linejoin="round"/>'+
+  '<path d="M30 30l8 6M66 26l-6 8M24 70l10-4M76 72l-8-6" stroke="#4A3220" stroke-width="2" opacity=".6"/>'+
+  '<path d="M26 18q4-10 12-8q2-8 10-6M74 18q-4-10-12-8" stroke="#5CC27A" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="8" r="4" fill="#FF8FAB"/>'+
+  '<rect x="-2" y="58" width="22" height="8" rx="2" fill="#C77D2E" stroke="#7A4A1A" stroke-width="1.5" transform="rotate(-20 9 62)"/><rect x="80" y="58" width="22" height="8" rx="2" fill="#C77D2E" stroke="#7A4A1A" stroke-width="1.5" transform="rotate(20 91 62)"/>'+
+  eyes(38,62,48,'#FFE066',7)+'<rect x="36" y="66" width="28" height="10" rx="3" fill="#3A2616"/><path d="M40 66v10M46 66v10M52 66v10M58 66v10" stroke="#E9D3B0" stroke-width="2"/>';
+ else if(z===4)b='<defs>'+_rg(g+'a','#7FE3B4','#1F7A55')+_lg(g+'h','#7B4FC8','#3C1F6B')+'</defs>'+sh+ /* 森林魔法師：樹精＋巫師帽＋法杖 */
+  '<path d="M84 94L90 30" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/>'+_star(90,24,10,'#FFE066','#E0A000')+
+  '<path d="M50 30C76 30 86 50 84 68C82 88 68 94 50 94S18 88 16 68C14 50 24 30 50 30z" fill="url(#'+g+'a)" stroke="#145238" stroke-width="2.5"/>'+
+  '<path d="M14 40Q50 22 86 40Q70 46 50 46T14 40z" fill="url(#'+g+'h)"/><path d="M28 38Q40 -4 66 2Q56 14 62 36z" fill="url(#'+g+'h)" stroke="#2A1B4C" stroke-width="2" stroke-linejoin="round"/>'+
+  _star(46,24,5,'#FFE066')+'<circle cx="62" cy="4" r="4" fill="#FFE066"/>'+
+  eyes(38,62,58,'#fff',7)+'<path d="M32 74q18 22 36 0q-6 14-18 14T32 74z" fill="#E9F7EE" stroke="#145238" stroke-width="2"/>'+
+  '<path d="M20 74q-10 4-8 14" stroke="#1F7A55" stroke-width="7" fill="none" stroke-linecap="round"/>';
+ else if(z===5)b='<defs>'+_rg(g+'a','#E9EEF2','#8A99A3')+'</defs>'+ /* 迷霧謎團：霧之幽靈＋問號 */
+  '<path d="M18 92C14 70 14 50 20 38C28 20 72 20 80 38C86 50 86 70 82 92L74 84L66 94L58 84L50 94L42 84L34 94L26 84z" fill="url(#'+g+'a)" stroke="#5B6E63" stroke-width="2.5" stroke-linejoin="round"/>'+
+  '<path d="M4 56q10-6 20 0t20 0M56 70q10-6 20 0t20 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>'+
+  '<text x="8" y="30" font-size="20" fill="#6C7BFF" font-family="Iansui,serif" font-weight="bold">?</text><text x="80" y="22" font-size="16" fill="#9B5DE5" font-family="Iansui,serif" font-weight="bold">?</text><text x="84" y="56" font-size="12" fill="#6C7BFF" font-family="Iansui,serif">?</text>'+
+  (hurt?eyes(38,62,52):'<ellipse cx="38" cy="52" rx="8" ry="10" fill="#24152F"/><ellipse cx="62" cy="52" rx="8" ry="10" fill="#24152F"/><circle cx="39" cy="54" r="3.5" fill="#FFE066"/><circle cx="61" cy="54" r="3.5" fill="#FFE066"/>')+'<ellipse cx="50" cy="72" rx="8" ry="6" fill="#24152F"/>';
+ else b='<defs>'+_rg(g+'a','#8C5BD9','#2A1150')+_lg(g+'g','#FFF3A0','#F5B700')+'</defs>'+sh+ /* 期末終極大魔王 */
+  '<path d="M20 50Q-2 30 4 8Q18 26 30 32zM80 50Q102 30 96 8Q82 26 70 32z" fill="#4A2585" stroke="#24104A" stroke-width="2" stroke-linejoin="round"/>'+
+  '<path d="M10 22l10 14M90 22l-10 14" stroke="#7B4FC8" stroke-width="2"/>'+
+  '<path d="M50 24C80 24 90 46 88 66C86 88 70 96 50 96S14 88 12 66C10 46 20 24 50 24z" fill="url(#'+g+'a)" stroke="#1A0838" stroke-width="2.5"/>'+
+  '<path d="M28 30L30 6L40 18L50 0L60 18L70 6L72 30z" fill="url(#'+g+'g)" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="18" r="4" fill="#E8505B"/>'+
+  eyes(36,64,52,'#FFE066',8)+fang(70)+'<path d="M24 84q26 14 52 0" stroke="#FFD54A" stroke-width="3" fill="none" opacity=".6"/>';
+ return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" aria-hidden="true" style="overflow:visible">'+b+fx+'</svg>'}
 /* ====================== 互動引擎 ====================== */
 let S=null; /* 目前這一場 */
 function dragify(node,onDrop){let st=null,ghost=null,moved=false;
