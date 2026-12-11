@@ -670,7 +670,7 @@ function makeLab({sub='砂糖',spoons=1,lv=.6,cap=Infinity,temp=1,mul=2.5,label=
       if(hitWall&&sp>14&&t>warnT){warnT=t+1600;clink();L.onEvent&&L.onEvent('wall')}
       if(sp>46){for(let i=0;i<5;i++)L.splash.push({x:rnd(BX0+30,BX1-30),y:wy-8,vx:rnd(-6,6),vy:rnd(-13,-6),l:40});if(t>warnT){warnT=t+1600;L.onEvent&&L.onEvent('splash')}}}
     const cy=CY(),a=Math.atan2(p.y-cy,p.x-CX);
-    if(lastAng!==null){let d=a-lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const r=Math.hypot(p.x-CX,p.y-cy)/110;L.om+=d*Math.min(1,r)*.35;L.acc+=d;L.turns=Math.floor(Math.abs(L.acc)/(2*Math.PI))}
+    if(lastAng!==null){let d=a-lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const r=Math.hypot(p.x-CX,p.y-cy)/110;if(L.assist&&!auto){const nw=performance.now(),dt=Math.max(8,nw-(L.lastT||nw-16));L.lastT=nw;L.uw+=(Math.abs(d)/dt*1000/6.283-L.uw)*.15;if(Math.abs(d)>.005){L.lastMove=nw;L.dir=Math.sign(d)}}else L.om+=d*Math.min(1,r)*.35;L.acc+=d;L.turns=Math.floor(Math.abs(L.acc)/(2*Math.PI))}
     lastAng=a;last={x,y,t};L.rod.x=x;L.rod.y=y}
   L.demo=(sec=4)=>{L.lens=false;L.demoT=performance.now();L.demoLen=sec;lastAng=null};
   function clink(){try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),gg=A.createGain();o.frequency.value=1800;o.connect(gg);gg.connect(A.destination);gg.gain.setValueAtTime(.12,A.currentTime);gg.gain.exponentialRampToValueAtTime(.001,A.currentTime+.4);o.start();o.stop(A.currentTime+.4)}catch(e){}}
@@ -679,6 +679,7 @@ function makeLab({sub='砂糖',spoons=1,lv=.6,cap=Infinity,temp=1,mul=2.5,label=
     const now=performance.now();
     if(L.demoT){const k=(now-L.demoT)/1000;if(k>L.demoLen){L.demoT=0;lastAng=null;L.onEvent&&L.onEvent('demoEnd')}else{const a=k*4.2;move({x:CX+110*Math.cos(a),y:CY()+60*Math.sin(a)},true)}}
     L.om*=L.rod.on||L.demoT?.985:.972;if(Math.abs(L.om)>.09)L.om=.09*Math.sign(L.om);
+    if(L.assist){if(!L.rod.on||now-(L.lastMove||0)>200)L.uw*=.95;const tg=Math.min(1,L.uw/3)*.06*(L.dir||1);L.om+=(tg-L.om)*.05}
     const sp=Math.abs(L.om);L.speedS+=(sp-L.speedS)*.08;L.still=sp<.004?(L.still||0)+1:0;
     const wy=WY(),HW=(BX1-BX0)/2-14;const surf=x=>wy+Math.min(40,sp*600)*(1-Math.pow((x-CX)/((BX1-BX0)/2),2));L.surf=surf;
     const capN=L.cap*S().n;const full=L.dissolved>=capN;
@@ -922,15 +923,15 @@ function trial(ctx,{tag,title,band,temp=1,pic='sci-stir'}){
   return new Promise(res=>{
     const S=ctx.stage;head(S,tag);let t=0,run=false,out=0,done=false,last=performance.now();
     const gd=guide(pic,title);
-    const L=makeLab({sub:'砂糖',spoons:1,lv:.5,temp,mul:1.6,turns:false,lensBtn:false,meter:{band}});window.__L=L;
+    const L=makeLab({sub:'砂糖',spoons:1,lv:.5,temp,mul:6,turns:false,lensBtn:false,meter:{band}});L.assist=true;L.uw=0;window.__L=L;
     const clock=el('div',{class:'cnt'},'⏱ 0.0 秒');
     L.onEvent=k=>{if(k==='splash'||k==='wall')gd.say(k==='wall'?'叮！不要撞到燒杯。':'水濺出來了，輕輕攪！','bad')};
     L.onTick=()=>{const now=performance.now(),dt=(now-last)/1000;last=now;if(done)return;
       if(!run&&L.speedS>.004){run=true}
       if(run){t+=dt;clock.textContent='⏱ '+t.toFixed(1)+' 秒';const v=Math.min(1,L.speedS/.06);
-        if(v<band[0]||v>band[1]){out+=dt;if(out>.8){out=-1.5;gd.say(v<band[0]?'💡 太慢了！讓速度表停在<b>綠色區</b>。':'💡 太快了！讓速度表停在<b>綠色區</b>。','bad')}}else if(out>0)out=0}
+        if(v<band[0]||v>band[1]){out+=dt;if(out>1.6){out=-2.5;gd.say(v<band[0]?'💡 太慢了！讓速度表停在<b>綠色區</b>。':'💡 太快了！讓速度表停在<b>綠色區</b>。','bad')}}else if(out>0)out=0}
       if(L.left()===0){done=true;sfx(true);gd.say('🎉 砂糖全部溶解了！用了 <b>'+t.toFixed(1)+' 秒</b>。','ok','sci-hi');nextBtn(S,'記下來 →',()=>res(Math.round(t*10)/10))}};
-    window.__solve=()=>{t=band[0]>.5||temp>1.2?4.2:temp<.8?13.5:9.8;L.P.forEach(p=>p.gone=true)};
+    window.__solve=()=>{t=band[0]>=.5||temp>1.2?4.2:temp<.8?13.5:9.8;L.P.forEach(p=>p.gone=true)};
     S.append(gd,L.el,el('div',{class:'ctrl',style:'justify-content:center'},clock));
   });
 }
@@ -980,11 +981,11 @@ async function w3(ctx){
 async function w4(ctx){
   ctx.N=2+2+VARS.length+1;
   await story(ctx,'第四關 加速溶解大挑戰','sci-stir','怎樣才能讓砂糖<b>溶解得更快</b>？我們做兩個實驗，每次都<b>真的計時</b>！<br>攪拌時看右上角的<b>速度表</b>，要讓它停在綠色區。');if(!ctx.alive())return;
-  const slow=await trial(ctx,{tag:'實驗一　慢慢攪',title:'第 1 杯：50 毫升冷水＋一平匙砂糖。<b>慢慢地</b>攪，速度表停在綠色區，看要幾秒才溶完。',band:[.1,.42]});if(!ctx.alive())return;
-  const fast=await trial(ctx,{tag:'實驗一　快快攪',title:'第 2 杯：一樣的水、一樣的砂糖。這次<b>快快地</b>攪（但不要讓水濺出來）！',band:[.5,.85]});if(!ctx.alive())return;
+  const slow=await trial(ctx,{tag:'實驗一　慢慢攪',title:'第 1 杯：50 毫升冷水＋一平匙砂糖。<b>慢慢地</b>攪，速度表停在綠色區，看要幾秒才溶完。',band:[.06,.46]});if(!ctx.alive())return;
+  const fast=await trial(ctx,{tag:'實驗一　快快攪',title:'第 2 杯：一樣的水、一樣的砂糖。這次<b>快快地</b>攪（但不要讓水濺出來）！',band:[.5,.96]});if(!ctx.alive())return;
   await qStep(ctx,'實驗一　結論',{q:chart2({n:'慢慢攪',v:slow,c:'#9AD5F5',u:'秒'},{n:'快快攪',v:fast,c:'#1FA2A8',u:'秒'}).outerHTML+'從計時結果可以知道什麼？',opts:['攪拌得愈快，砂糖溶解得愈快','攪拌得愈快，砂糖溶解得愈慢','攪拌快慢沒有影響'],hint:'看看哪一杯用的秒數比較少。',explain:'快快攪只花 '+fast+' 秒，慢慢攪花了 '+slow+' 秒：<b>攪拌可以加快溶解</b>。'});if(!ctx.alive())return;
-  const cold=await trial(ctx,{tag:'實驗二　冷水',title:'實驗二：這杯是<b>冷水</b>（加了冰塊）。用<b>中等速度</b>攪拌，速度表停在綠色區。',band:[.28,.62],temp:.55});if(!ctx.alive())return;
-  const hot=await trial(ctx,{tag:'實驗二　熱水',title:'這杯放在<b>熱水盆</b>裡。一樣用<b>中等速度</b>攪拌。',band:[.28,.62],temp:2});if(!ctx.alive())return;
+  const cold=await trial(ctx,{tag:'實驗二　冷水',title:'實驗二：這杯是<b>冷水</b>（加了冰塊）。用<b>中等速度</b>攪拌，速度表停在綠色區。',band:[.22,.72],temp:.55});if(!ctx.alive())return;
+  const hot=await trial(ctx,{tag:'實驗二　熱水',title:'這杯放在<b>熱水盆</b>裡。一樣用<b>中等速度</b>攪拌。',band:[.22,.72],temp:2});if(!ctx.alive())return;
   await qStep(ctx,'實驗二　結論',{q:chart2({n:'冷水',v:cold,c:'#9CC9EE',u:'秒'},{n:'熱水',v:hot,c:'#F0644F',u:'秒'}).outerHTML+'從計時結果可以知道什麼？',opts:['水溫愈高，砂糖溶解得愈快','水溫愈低，砂糖溶解得愈快','水溫沒有影響'],hint:'看看熱水那杯的秒數。',explain:'熱水只花 '+hot+' 秒，冷水花了 '+cold+' 秒：<b>提高水溫可以加快溶解</b>。'});if(!ctx.alive())return;
   await story(ctx,'第四關 C','sci-lens','剛剛的冷水、熱水實驗，為什麼兩杯都要用<b>一樣多的水、一樣多的糖、一樣的速度</b>？<br>當個公平小法官，把條件分一分！');if(!ctx.alive())return;
   await sortGame(ctx,{tag:'第四關 C　公平小法官',title:'冷水熱水實驗：這個條件要怎麼安排？',items:VARS,
