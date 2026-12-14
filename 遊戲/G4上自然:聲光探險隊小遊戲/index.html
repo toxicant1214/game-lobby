@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#5B57D6"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聲光探險隊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/* 版面：實驗室青綠＋紫色；上方題目，下方操作區 */
+:root{
+  --bg:#ECEBFB; --panel:#FFFFFF; --panel2:#F1F0FC; --ink:#26244A; --soft:#67658A; --line:#CFCCF0;
+  --leaf:#5B57D6; --leaf-d:#3C38A6; --sun:#FFC83D; --sun-d:#C99512; --sky:#4FB3EA; --coral:#F0644F; --coral-d:#B4412F;
+  --soil:#C98A4B; --water:#3D9BE0; --air:#9AD5F5;
+  --display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px;
+  background-image:radial-gradient(circle at 90% 6%,#FFF1B8 0 70px,transparent 71px),radial-gradient(ellipse at 50% 110%,#CFCBF5,transparent 60%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+b{color:var(--leaf-d);font-weight:700}
+button{font-family:var(--display);font-size:18px;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;background:var(--sun);color:#3A2A00;box-shadow:0 3px 0 var(--sun-d);transition:transform .08s;min-height:48px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sun-d)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 #B4B0E4;border:2px solid var(--line)}
+button.warn{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral-d)}
+button:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:28px;color:var(--leaf-d)}
+.chip{font-family:var(--display);background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:16px}
+.panel{background:var(--panel);border-radius:20px;padding:18px;border:2px solid var(--line);box-shadow:0 4px 0 #C4C0EC}
+.hero{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:center;background:linear-gradient(135deg,#FFFFFF 55%,#FFF1B8)}
+.hero>*,.world>*,.stage>*,.gamehead>*{min-width:0}
+.hero p{margin:4px 0 0;color:var(--soft)}
+.namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.namerow input{flex:1 1 200px;width:100%;min-width:0;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--body)}
+.players{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.players button{font-size:15px;padding:4px 12px;min-height:36px;box-shadow:none;background:var(--panel2);color:var(--ink)}
+.players button.on{background:var(--sun)}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.worlds .boss{grid-column:1/-1}
+@media (max-width:520px){.worlds{grid-template-columns:1fr}.hero{grid-template-columns:1fr 90px}.namerow button{flex:1 1 100%}.logo h1{font-size:24px}.world{grid-template-columns:56px 1fr}.world .ico{width:56px;height:56px}.world .ico svg{width:44px;height:44px}}
+.world{position:relative;text-align:left;background:#fff;color:var(--ink);box-shadow:0 4px 0 #B4B0E4;border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.world.boss{border-color:#E7B74A;background:linear-gradient(120deg,#FFFFFF,#FFF1C4)}
+.world .ico{width:72px;height:72px;border-radius:16px;display:grid;place-items:center}
+.world h3{font-size:21px}
+.world .sub{font-family:var(--body);font-size:14px;color:var(--soft);line-height:1.4}
+.world .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.stars{color:#F2A900;letter-spacing:2px}
+.stars .off{color:#DAD8F0}
+.world.locked{opacity:.55}
+.world .lock{font-family:var(--body);font-size:14px;color:var(--coral)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.gamehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gamehead h2{font-size:23px;flex:1 1 auto}
+.score{font-family:var(--display);font-size:20px;color:var(--leaf-d);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#DAD8F6;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);width:0;transition:width .3s}
+.stage{background:var(--panel);border-radius:20px;border:2px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 0 #C4C0EC}
+.sub-h{font-family:var(--display);font-size:15px;color:#fff;background:var(--leaf);border-radius:999px;padding:2px 12px;align-self:flex-start}
+.tag{font-family:var(--display);color:var(--soft);font-size:15px}
+.q{font-family:var(--display);font-size:21px;line-height:1.5}
+.qbox{display:flex;flex-direction:column;gap:10px}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 #B4B0E4;border:2px solid var(--line);text-align:left;font-size:18px}
+.opts button.ok,.ok-b{background:var(--leaf)!important;color:#fff!important;box-shadow:0 3px 0 var(--leaf-d)!important;opacity:1}
+.opts button.bad{background:var(--coral)!important;color:#fff!important;box-shadow:0 3px 0 var(--coral-d)!important}
+.fb{border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.55}
+.fb.ok{background:#E2F6E9;color:#1C5E3A;border:2px solid #8FD3AC}
+.fb.bad{background:#FFE9E4;color:#8A2E20;border:2px solid #F3A797}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-size:22px;padding:14px 26px}
+.small{font-size:14px;color:var(--soft)}
+/* 物質圖卡 */
+.ac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:86px;min-height:92px;padding:6px 4px;border-radius:16px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #B4B0E4;font-family:var(--display);font-size:15px;line-height:1.2;color:var(--ink);text-align:center;user-select:none;-webkit-user-select:none}
+.ac .em{font-size:38px;line-height:1.1;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBEA,#FFE9A8)}
+.ac .em img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.emj,.hero-art text{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.em svg,.e svg{width:96%;height:96%}
+.e svg{width:30px;height:30px;vertical-align:middle}
+.ac.drag{cursor:grab;touch-action:none}
+.ac.sel{outline:4px solid var(--sky);outline-offset:1px;transform:translateY(-3px)}
+.ac.lift{opacity:.35}
+.ac.placed{box-shadow:none;cursor:default;width:72px;min-height:78px;font-size:13px}
+.ac.placed .em{width:42px;height:42px;font-size:28px}
+.ac.missed{border-color:var(--coral);border-style:dashed}
+.dragghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;opacity:.95;transform-origin:center}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:16px;background:var(--panel2);border:2px dashed var(--line);min-height:60px}
+.zones{display:grid;gap:8px}
+.zones.z3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zones.z2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zone{border-radius:16px;padding:8px;min-height:150px;border:3px solid transparent;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s}
+.zone.hot{border-color:var(--sun)}
+.zone .zh{font-family:var(--display);font-size:19px;text-align:center;color:#fff;text-shadow:0 1px 2px #0005}
+.zone .zin{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+@media (max-width:520px){.zone .zh{font-size:16px}.ac{width:76px;font-size:14px}.ac .em{width:46px;height:46px;font-size:32px}.ac.placed{width:62px}}
+.cd{font-family:var(--display);font-size:20px;color:var(--coral);font-variant-numeric:tabular-nums}
+/* 配對卡 */
+.pairbox{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.target{border:3px dashed var(--sun);border-radius:18px;padding:10px 14px;min-height:64px;flex:1 1 240px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft);font-family:var(--display);background:#FFFBEA}
+.target.hot{background:#FFF0B8}
+.texts{display:grid;gap:8px}
+.tcard{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #B4B0E4;text-align:left;font-family:var(--body);font-size:17px;touch-action:none}
+.tcard.lift{opacity:.35}
+.tcard.bad{background:#FFE9E4;border-color:var(--coral)}
+.ac.big{width:120px;min-height:130px;font-size:19px}
+.ac.big .em{width:80px;height:80px;font-size:56px}
+.ac.big .em img{width:80px;height:80px}
+/* 跑道 */
+.track{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:linear-gradient(90deg,#C98A4B 0,#D9A066 100%)}
+.lane{position:relative;height:74px;border-radius:10px;background:repeating-linear-gradient(90deg,#E8B983 0 28px,#E1AE74 28px 56px);border:2px solid #B3773C}
+.lane::after{content:"🏁";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:26px}
+.runner{position:absolute;left:4px;top:4px;height:62px;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;border-radius:999px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #B4B0E4;font-family:var(--display);font-size:16px;transition:left 1.1s cubic-bezier(.4,1.4,.6,1);min-height:0;color:var(--ink)}
+.runner .em{font-size:34px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBEA,#FFE9A8)}
+.runner .em img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.runner:disabled{opacity:1}
+.runner.no{opacity:.75}
+.runner.win{left:calc(100% - 150px);background:var(--leaf);color:#fff;box-shadow:0 3px 0 var(--leaf-d)}
+.runner.no{background:#FFE9E4;border-color:var(--coral)}
+/* 連連看 */
+.link{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 60px;touch-action:none}
+.link svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.link .col{display:flex;flex-direction:column;gap:10px}
+.link button{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #B4B0E4;font-size:17px;text-align:left;padding:8px 10px;touch-action:none}
+.link button .e{font-size:28px}
+.link button.sel{outline:4px solid var(--sky)}
+.link button.done{background:#E2F6E9;border-color:var(--leaf)}
+@media (max-width:520px){.link{gap:10px 34px}.link button{font-size:15px;padding:6px 8px}.link button .e{font-size:22px}}
+/* ○× */
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{font-size:48px;padding:14px;line-height:1}
+.ox .o{background:var(--leaf);color:#fff;box-shadow:0 4px 0 var(--leaf-d)}
+.ox .x{background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coral-d)}
+.scene{font-family:var(--display);font-size:22px;line-height:1.5;background:#FFFBEA;border:2px solid #F2D78A;border-radius:18px;padding:16px}
+.tbar{height:8px;border-radius:99px;background:#F7D9D2;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--coral);width:100%}
+/* 魔王 */
+.boss-row{display:flex;align-items:center;gap:12px}
+.boss-row svg{width:72px;height:72px;flex:none}
+.hp{flex:1;height:18px;border-radius:99px;background:#F5E2EC;overflow:hidden;border:2px solid #C8669A}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#F07A6A,#C94E8A);transition:width .4s}
+.result{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.result .bigstars{font-size:56px;color:#F2A900;letter-spacing:6px}
+.result .bigstars .off{color:#DAD8F0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:6px 12px;min-height:40px;background:var(--panel2);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.tabs button.on{background:var(--sun)}
+table.lb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lb td,.lb th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.lb th{font-family:var(--display);font-weight:400;color:var(--soft)}
+.lb td.n{text-align:right;font-family:var(--display);font-size:19px}
+.lb tr.me td{background:#FFF4C9}
+.card{border:3px dashed var(--sun);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;background:#FFFBEA}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- 聲光探險隊 ---- */
+.ac{width:96px}
+.ac .em{width:72px;height:72px;border-radius:14px;background:#fff;overflow:hidden}
+.ac .em img{width:72px;height:72px;border-radius:12px;object-fit:contain}
+.ac.wide{width:156px}
+.ac.wide .em{width:146px;height:72px}
+.ac.wide .em img{width:146px;height:72px;object-fit:cover}
+.ac.placed{width:80px;min-height:84px}
+.ac.placed .em,.ac.placed .em img{width:56px;height:56px}
+.ac.wide.placed{width:112px}.ac.wide.placed .em,.ac.wide.placed .em img{width:104px;height:52px}
+.zones.z4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zone{min-height:120px}
+@media (max-width:520px){.ac{width:84px}.ac .em,.ac .em img{width:60px;height:60px}.ac.wide{width:140px}.ac.wide .em,.ac.wide .em img{width:130px;height:66px}.ac.placed{width:66px}.ac.placed .em,.ac.placed .em img{width:46px;height:46px}.ac.wide.placed{width:92px}.ac.wide.placed .em,.ac.wide.placed .em img{width:84px;height:42px}}
+.guide{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center}
+.guide .mas{width:70px;height:84px}
+.guide .mas.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-10px)}}
+.tip{font-family:var(--display);font-size:18px;line-height:1.55;background:#FFFBEA;border:2px solid #F2D78A;border-radius:16px;padding:10px 14px}
+.tip.bad{background:#FFE9E4;border-color:#F3A797;color:#8A2E20}.tip.ok{background:#E2F6E9;border-color:#8FD3AC;color:#1C5E3A}
+@media (max-width:520px){.guide{grid-template-columns:56px 1fr}.guide .mas{width:56px;height:68px}.tip{font-size:16px}}
+.lab{display:block;width:100%;height:auto;max-height:60vh;border-radius:18px;border:2px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;background:#fff}
+.lab .hit{cursor:pointer}
+.lab text{font-family:var(--display)}
+.ray{stroke:#FFC83D;stroke-width:6;stroke-linecap:round;fill:none;stroke-dasharray:12 8;animation:flow .5s linear infinite}
+.ray.snd{stroke:#9B6BEB;stroke-dasharray:4 7}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.glow{filter:drop-shadow(0 0 6px #FFD84D)}
+.obj.sel image,.obj.sel circle.ring{filter:drop-shadow(0 0 6px #FFC83D)}
+.obj.done .ring{stroke:#2EAF6B}
+.qimg{display:block;width:100%;max-width:420px;margin:6px auto;border-radius:14px;border:2px solid var(--line)}
+.qimgs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.qimgs img{width:150px;height:96px;object-fit:cover;border-radius:12px;border:2px solid var(--line)}
+.skin.vib{animation:vib .08s linear 6}@keyframes vib{50%{transform:translateY(-3px)}}
+.grain.jump{animation:jump .55s ease-out}@keyframes jump{40%{transform:translateY(-26px)}}
+.wave{fill:none;stroke:#9B6BEB;stroke-width:3;opacity:0}
+.wave.go{animation:wave 1.1s ease-out forwards}@keyframes wave{0%{opacity:.9;transform:translateX(0)}100%{opacity:0;transform:translateX(150px)}}
+.wave2.go{animation:wave2 1.1s ease-out forwards}@keyframes wave2{0%{opacity:.5;transform:translateX(0)}100%{opacity:0;transform:translateX(150px)}}
+.air.jig{animation:jig .12s linear 6}@keyframes jig{50%{transform:translateX(3px)}}
+.dark{background:#1E1C3A}
+.boss-stage{position:relative;height:220px;border-radius:20px;overflow:hidden;border:3px solid #3C38A6;background:#15132B;transition:background .8s}
+.boss-stage .mon{position:absolute;left:50%;bottom:10px;width:180px;margin-left:-90px;transition:transform .8s,opacity .8s}
+.beam{position:absolute;left:0;top:50%;height:16px;width:100%;margin-top:-8px;background:linear-gradient(90deg,#FFF6C2,#FFC83D);border-radius:8px;animation:beam .6s forwards;transform-origin:left}
+@keyframes beam{0%{transform:scaleX(0);opacity:1}60%{transform:scaleX(1);opacity:1}100%{opacity:0}}
+.hp i{background:linear-gradient(90deg,#8C86F0,#3C38A6)}
+.hp{border-color:#5B57D6;background:#E4E2FA}
+.foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
+</style>
+</head><body style="margin:0">
+</head><body style="margin:0">
+<a class="bz-back"  href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
+<script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
+<script class="bz-session">(function(){var U="https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/ping_code",K="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function kick(m){try{["bz_code","bz_name","yb_name"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("bz_msg",m)}catch(e){}location.replace("../index.html")}function ping(){var c=g("bz_code"),s=g("bz_sid");if(!c||!s||document.hidden)return;fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_code:c,p_sid:s})}).then(function(r){return r.ok?r.json():null}).then(function(r){if(!r)return;if(r.ok===false)kick("這組代碼已停用，請向老師確認。");else if(r.mine===false)kick("這組代碼已經在其他裝置登入，這台裝置先登出了。")}).catch(function(){})}setTimeout(ping,2000);setInterval(ping,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()})})();</script>
+<script src="../bz-stats.js"></script>
+<div class="wrap" id="app"></div>
+<footer class="foot">© 倍思學院 版權所有</footer>
+
+<script>
+(()=>{
+/* ---------- 工具 ---------- */
+const app=document.getElementById('app');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AUTOTEST=location.hash==='#autotest';
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+let actx=null;
+function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+const ptsFor=(pts,wrong)=>[pts,Math.round(pts*.6),Math.round(pts*.3)][wrong]||0;
+
+/* 拖曳（手指或滑鼠）；放開時回傳座標。也支援「先點卡片再點位置」 */
+function dragable(node,onDrop,onHover){
+  node.addEventListener('pointerdown',e=>{
+    if(node.classList.contains('placed')||node.disabled)return;
+    const r=node.getBoundingClientRect();const sx=e.clientX,sy=e.clientY;let moved=false,ghost=null;
+    const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;
+      if(!moved){moved=true;ghost=node.cloneNode(true);ghost.classList.add('dragghost');ghost.classList.remove('sel');ghost.style.width=r.width+'px';document.body.append(ghost);node.classList.add('lift')}
+      ghost.style.transform=`translate(${ev.clientX-r.width/2}px,${ev.clientY-r.height/2}px) scale(1.05)`;if(onHover)onHover(ev.clientX,ev.clientY);ev.preventDefault()};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+      if(moved){ghost.remove();node.classList.remove('lift');node._dragged=true;setTimeout(()=>node._dragged=false,60);if(onHover)onHover(-1,-1);if(ev.type==='pointerup')onDrop(ev.clientX,ev.clientY)}};
+    addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  });
+}
+const under=(x,y,sel)=>{const t=x<0?null:document.elementFromPoint(x,y);return t&&t.closest(sel)};
+
+/* ---------- 紀錄 ---------- */
+const GAME='soundlight';
+const KEY='soundlight_v1',NW=6;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let DB=load();
+function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:Array(NW).fill(0),stars:Array(NW).fill(0),time:Array(NW).fill(0),plays:0};const p=DB.players[n];['best','stars','time'].forEach(k=>{while(p[k].length<NW)p[k].push(0)});return p}
+function better(s,t,os,ot){return s>os||(s===os&&s>0&&t>0&&(!ot||t<ot))}
+function fmt(sec){if(!sec)return '—';sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
+
+/* ====== Supabase（和其他遊戲同一個專案，資料存在 soundlight_scores 表） ====== */
+const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
+const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
+const WKEY=['w1','w2','w3','w4','w5','boss'];
+const REMOTE=/*CLOUD_ON*/true;
+function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
+function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
+async function pullMine(){if(!REMOTE||!DB.current)return;try{
+  const rows=await sb('/rest/v1/soundlight_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,w4,w5,boss)&select=world,score,secs,stars')||[];
+  const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
+    if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
+async function pushScore(i,secs){const p=player();const id=pid(DB.current);
+  const rank=await sb('/rest/v1/rpc/submit_soundlight',{p_world:WKEY[i],p_id:id,p_name:DB.current,p_score:p.best[i],p_secs:p.time[i]||secs,p_stars:p.stars[i]});
+  const tot=p.best.reduce((a,b)=>a+b,0),ts=p.time.reduce((a,b,k)=>a+(p.best[k]>0?(b||0):0),0)||secs;
+  await sb('/rest/v1/rpc/submit_soundlight',{p_world:'total',p_id:id,p_name:DB.current,p_score:tot,p_secs:ts,p_stars:p.stars.reduce((a,b)=>a+b,0)});
+  return rank}
+async function cloudBoard(world){const rows=await sb('/rest/v1/soundlight_scores?world=eq.'+world+'&select=name,score,secs&order=score.desc,secs.asc&limit=30')||[];return rows.map(r=>({n:r.name,v:r.score,t:r.secs}))}
+function starsFor(s,m){const r=s/m;return r>=.9?3:r>=.7?2:r>=.4?1:0}
+function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span></span>'}
+
+/* ---------- 圖片與圖示 ---------- */
+const NS='http://www.w3.org/2000/svg';
+function sv(tag,attrs={},...kids){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}kids.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
+const PIC={太陽:'sun',亮著的手電筒:'torch',燭火:'candle',亮著的燈泡:'bulb',蘋果:'apple',鏡子:'mirror',反光背心:'vest',
+ 在教室聽見下課鐘聲:'bell',在操場聽見打球聲:'playground',水中舞者聽見音樂:'dancer',海豚用聲音溝通:'dolphin',耳朵貼桌面聽敲桌聲:'desk',耳朵貼門板聽門外聲音:'door',
+ 救護車警示燈:'ambulance',一氧化碳偵測警報器:'codet',腳踏車車鈴:'bikebell',路燈:'streetlamp',行人穿越號誌:'walksign',燈塔:'lighthouse',聖誕燈飾:'xmas',光雕音樂會:'lightshow',煙火音樂秀:'fireworks'};
+const WIDE=new Set(['在教室聽見下課鐘聲','在操場聽見打球聲','水中舞者聽見音樂','海豚用聲音溝通','耳朵貼桌面聽敲桌聲','耳朵貼門板聽門外聲音']);
+const SVGI={
+ 月亮:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2B2A5C"/><circle cx="12" cy="14" r="1.5" fill="#fff"/><circle cx="52" cy="50" r="1.5" fill="#fff"/><circle cx="50" cy="12" r="1" fill="#fff"/><path d="M38 10a22 22 0 1 0 14 34A18 18 0 0 1 38 10z" fill="#FFE58A"/><circle cx="30" cy="36" r="3" fill="#F2CC5A"/><circle cx="24" cy="26" r="2" fill="#F2CC5A"/></svg>',
+ 沒開的手電筒:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#fff"/><g transform="rotate(-25 32 32)"><rect x="8" y="26" width="30" height="14" rx="4" fill="#8A93A0"/><path d="M38 22h12l4-4v30l-4-4H38z" fill="#6C7581"/><ellipse cx="54" cy="33" rx="3" ry="14" fill="#C9D2DC"/><rect x="18" y="30" width="7" height="6" rx="1.5" fill="#4C5560"/></g><text x="10" y="58" font-size="9" fill="#8A93A0" font-family="sans-serif">OFF</text></svg>',
+ 螢火蟲:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1F2B4A"/><circle cx="40" cy="40" r="16" fill="#E9FF7A" opacity=".35"/><circle cx="40" cy="40" r="9" fill="#F4FF9E"/><ellipse cx="28" cy="30" rx="10" ry="7" fill="#3A3226" transform="rotate(35 28 30)"/><circle cx="20" cy="22" r="5" fill="#E2523A"/><path d="M18 18l-5-7M22 17l1-8" stroke="#3A3226" stroke-width="1.6"/><ellipse cx="26" cy="22" rx="9" ry="4" fill="#ffffff99" transform="rotate(-30 26 22)"/></svg>',
+};
+const face=n=>PIC[n]?`<img src="img/${PIC[n]}.webp" alt="">`:(SVGI[n]||'');
+function acard(n,cls=''){return el('div',{class:'ac '+cls+(WIDE.has(n)?' wide':'')},el('span',{class:'em',html:face(n)}),el('span',{class:'nm'},n))}
+const qimg=(n,extra='')=>`<img class="qimg" src="img/${n}.webp" alt="" ${extra}>`;
+
+/* 小光（嚮導） */
+const MAS='<svg class="mas" viewBox="0 0 80 96" aria-hidden="true"><g stroke="#FFC83D" stroke-width="4" stroke-linecap="round"><path d="M8 20l8 6M72 20l-8 6M40 2v8"/></g><path d="M40 10a28 28 0 0 1 16 51v9H24v-9A28 28 0 0 1 40 10z" fill="#FFE27A" stroke="#E0A800" stroke-width="3"/><circle cx="30" cy="38" r="4" fill="#26244A"/><circle cx="50" cy="38" r="4" fill="#26244A"/><circle cx="31.5" cy="36.5" r="1.3" fill="#fff"/><circle cx="51.5" cy="36.5" r="1.3" fill="#fff"/><path d="M32 48q8 7 16 0" stroke="#26244A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="46" r="4" fill="#FFB0A0"/><circle cx="56" cy="46" r="4" fill="#FFB0A0"/><rect x="24" y="70" width="32" height="8" rx="3" fill="#8A93A0"/><rect x="26" y="78" width="28" height="7" rx="3" fill="#6C7581"/><path d="M32 86h16l-3 6h-10z" fill="#4C5560"/></svg>';
+function guide(html,cls=''){const t=el('div',{class:'tip '+cls,html});const m=el('div',{html:MAS});
+  const box=el('div',{class:'guide'},m,t);box.say=(h,c='')=>{t.className='tip '+c;t.innerHTML=h;const s=m.firstChild;s.classList.remove('hop');void s.getBoundingClientRect();s.classList.add('hop')};return box}
+function head(S,tag,right){S.innerHTML='';S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),right||null))}
+function nextBtn(S,label,res){const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();window.__solve=null;res()};S.append(b);b.scrollIntoView&&b.scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'nearest'});return b}
+function story(ctx,tag,html){const S=ctx.stage;head(S,tag);S.append(guide(html));return waitBtn(S,'開始 →')}
+async function qStep(ctx,tag,q,pts=10){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag));const g=await pick(S,{...q,pts});ctx.tick(g,pts);return g}
+/* SVG 座標換算 */
+function svgPt(svg,e){const r=svg.getBoundingClientRect();const vb=svg.viewBox.baseVal;return{x:(e.clientX-r.left)/r.width*vb.width,y:(e.clientY-r.top)/r.height*vb.height}}
+function thump(f=90,dur=.35,vol=.35){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.08);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur)}catch(e){}}
+
+/* 眼睛、耳朵、手電筒等 SVG 小物 */
+const EYE='<g><path d="M-30 0Q0-24 30 0Q0 24-30 0z" fill="#fff" stroke="#26244A" stroke-width="3"/><circle r="11" fill="#7A4A2A"/><circle r="5" fill="#26244A"/><circle cx="3" cy="-4" r="2.5" fill="#fff"/><path d="M-22-12l-6-8M-10-18l-3-9M4-19l1-9M17-14l5-8" stroke="#26244A" stroke-width="2.5" stroke-linecap="round"/></g>';
+const EAR='<g><path d="M-14-26q26-12 30 14q2 16-12 22q-8 4-6 16q0 8-10 6" fill="#FFD3B5" stroke="#C07A50" stroke-width="3"/><path d="M-4-12q12-4 14 8q0 8-8 10" fill="none" stroke="#C07A50" stroke-width="3"/></g>';
+const AIR='<g fill="#9B6BEB">'+[[-20,-14],[0,-18],[20,-12],[-24,4],[-6,0],[12,6],[26,0],[-14,18],[6,18],[22,16]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5"/>`).join('')+'</g>';
+const DRUMG=`<g><ellipse cx="0" cy="22" rx="34" ry="8" fill="#B23A2A"/><rect x="-34" y="-8" width="68" height="30" fill="#E0503A"/><path d="M-34-8l17 30 17-30 17 30 17-30" stroke="#FFD84D" stroke-width="3" fill="none"/><ellipse cx="0" cy="-8" rx="34" ry="9" fill="#FFF3DD" stroke="#B23A2A" stroke-width="3"/><path d="M20-40L4-14" stroke="#8B5A2B" stroke-width="5" stroke-linecap="round"/><circle cx="4" cy="-14" r="5" fill="#C98A4B"/></g>`;
+const DESK='<g><rect x="-40" y="-6" width="80" height="12" rx="3" fill="#C98A4B"/><path d="M-34 6v26M34 6v26" stroke="#A06A33" stroke-width="7"/><path d="M-6-22l6 12" stroke="#26244A" stroke-width="3"/><circle cx="-8" cy="-26" r="6" fill="#FFD3B5"/></g>';
+function torchSvg(on=true){return `<g><rect x="-26" y="-8" width="30" height="16" rx="4" fill="#3E5BA9"/><path d="M4-12h12l6-4v32l-6-4H4z" fill="#2E4687"/><ellipse cx="22" cy="0" rx="3" ry="16" fill="${on?'#FFF3A8':'#C9D2DC'}"/><rect x="-16" y="-4" width="7" height="8" rx="1.5" fill="#FFC83D"/></g>`}
+
+/* ====== 玩法：點一點，畫出光（聲音）的旅程 ======
+   objs:[{k,x,y,img|g,label,w}] order:[k...]  why(k,step) 答錯的說明 */
+function tripGame(ctx,{tag,intro,objs,order,why,ok,snd=false,dark=false,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag,el('span',{class:'small'},'依照順序點一點'));
+    const g=guide(intro);S.append(g);
+    const svg=sv('svg',{viewBox:'0 0 360 210',class:'lab'});
+    svg.append(sv('defs',{html:'<radialGradient id="rg" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#3A3870"/><stop offset="1" stop-color="#1E1C3A"/></radialGradient>'}));
+    svg.append(sv('rect',{width:360,height:210,fill:dark?'url(#rg)':'#F7F6FF'}));
+    const lines=sv('g');svg.append(lines);
+    const O={};let step=0,wrong=0,done=false;
+    objs.forEach(o=>{const w=o.w||72;const gg=sv('g',{class:'obj hit',transform:`translate(${o.x} ${o.y})`});
+      gg.append(sv('circle',{class:'ring',r:w/2+6,fill:'#ffffffcc',stroke:'#CFCCF0','stroke-width':3}));
+      if(o.img)gg.append(sv('image',{href:'img/'+o.img+'.webp',x:-w/2,y:-w/2,width:w,height:w,preserveAspectRatio:'xMidYMid meet'}));else gg.append(sv('g',{html:o.g}));
+      gg.append(sv('text',{y:w/2+22,'text-anchor':'middle','font-size':15,fill:dark?'#fff':'#26244A'},o.label));
+      if(AUTOTEST)gg.dataset.k=o.k;
+      gg.addEventListener('click',()=>tap(o.k));O[o.k]={o,g:gg};svg.append(gg)});
+    S.append(svg);
+    function seg(a,b){const A=O[a].o,B=O[b].o;const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);const ra=(A.w||72)/2+8,rb=(B.w||72)/2+10;
+      lines.append(sv('line',{class:'ray'+(snd?' snd':''),x1:A.x+dx/L*ra,y1:A.y+dy/L*ra,x2:B.x-dx/L*rb,y2:B.y-dy/L*rb}));
+      const ang=Math.atan2(dy,dx),hx=B.x-dx/L*rb,hy=B.y-dy/L*rb;
+      lines.append(sv('path',{d:`M${hx} ${hy}l${-14*Math.cos(ang-0.5)} ${-14*Math.sin(ang-0.5)}M${hx} ${hy}l${-14*Math.cos(ang+0.5)} ${-14*Math.sin(ang+0.5)}`,stroke:snd?'#9B6BEB':'#FFB000','stroke-width':5,'stroke-linecap':'round'}))}
+    function tap(k){if(done)return;
+      if(k===order[step]){if(step>0)seg(order[step-1],k);O[k].g.classList.add('done');step++;sfx(true);
+        if(step===order.length){done=true;ctx.tick(ptsFor(pts,Math.min(wrong,2)),pts);g.say('✔ '+ok,'ok');nextBtn(S,'下一步 →',res)}
+        else g.say('對！接下來呢？','')}
+      else{wrong++;sfx(false);shake(O[k].g);g.say('✘ '+why(k,step),'bad')}}
+    window.__solve=()=>order.slice(step).forEach(tap);
+  });
+}
+
+/* ====== 玩法：雷射煙霧盒（光沿直線前進） ====== */
+function laserBox(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);
+    const g=guide('先照<b>空盒子</b>：在盒子上拖動手指（或滑鼠），轉動雷射筆，讓<b style="color:#E2523A">紅點</b>照到星星。');S.append(g);
+    const svg=sv('svg',{viewBox:'0 0 360 230',class:'lab'});
+    const P={x:36,y:115},R=340,T=30,B=200;
+    svg.append(sv('rect',{width:360,height:230,fill:'#F7F6FF'}));
+    const smoke=sv('g',{opacity:0,html:'<defs><filter id="bl"><feGaussianBlur stdDeviation="10"/></filter></defs><g filter="url(#bl)" fill="#B8B6C8">'+[[90,80,40],[160,140,50],[230,90,45],[290,150,40],[130,170,35],[260,60,35],[200,120,40]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')+'</g>'});
+    svg.append(smoke);
+    svg.append(sv('rect',{x:40,y:T,width:R-40,height:B-T,rx:8,fill:'#ffffff22',stroke:'#7D8FB0','stroke-width':4}));
+    svg.append(sv('rect',{x:34,y:22,width:312,height:12,rx:4,fill:'#C9D6E6',stroke:'#7D8FB0','stroke-width':2}));
+    const star=sv('g');svg.append(star);
+    const beam=sv('line',{stroke:'#FF3B3B','stroke-width':4,'stroke-linecap':'round',opacity:0});const beamGlow=sv('line',{stroke:'#FF8A8A','stroke-width':12,'stroke-linecap':'round',opacity:0});
+    svg.append(beamGlow,beam);
+    const dot=sv('circle',{r:6,fill:'#FF3B3B',stroke:'#fff','stroke-width':2});svg.append(dot);
+    const pen=sv('g',{html:'<rect x="-34" y="-6" width="34" height="12" rx="4" fill="#26244A"/><rect x="-12" y="-6" width="5" height="12" fill="#E2523A"/><rect x="-2" y="-4" width="4" height="8" fill="#888"/>'});svg.append(pen);
+    const hand=sv('g',{html:'<ellipse cx="-30" cy="10" rx="14" ry="10" fill="#FFD3B5" stroke="#C07A50" stroke-width="2"/>'});svg.append(hand);
+    S.append(svg);
+    const targets=[115,shuffle([62,72])[0],shuffle([160,170])[0]];let ti=0,ang=0.25,phase=0,lock=false;
+    function drawStar(){star.innerHTML='';const y=targets[ti];star.append(sv('path',{d:`M${R} ${y-12}l3.5 8 8.5 1-6.5 5.5 2 8.5-7.5-4.5-7.5 4.5 2-8.5-6.5-5.5 8.5-1z`,fill:'#FFC83D',stroke:'#C99512','stroke-width':1.5,transform:`translate(-8 0)`}))}
+    function end(){const dx=Math.cos(ang),dy=Math.sin(ang);let t=(R-P.x)/dx,y=P.y+dy*t,x=R;if(y<T+6){t=(T+6-P.y)/dy;x=P.x+dx*t;y=T+6}else if(y>B-6){t=(B-6-P.y)/dy;x=P.x+dx*t;y=B-6}return{x,y}}
+    function draw(){const e=end();pen.setAttribute('transform',`translate(${P.x} ${P.y}) rotate(${ang*180/Math.PI})`);hand.setAttribute('transform',`translate(${P.x} ${P.y}) rotate(${ang*180/Math.PI})`);
+      [beam,beamGlow].forEach(l=>{l.setAttribute('x1',P.x);l.setAttribute('y1',P.y);l.setAttribute('x2',e.x);l.setAttribute('y2',e.y)});dot.setAttribute('cx',e.x);dot.setAttribute('cy',e.y);
+      beam.setAttribute('opacity',phase?1:0);beamGlow.setAttribute('opacity',phase?.35:0);return e}
+    function check(){if(lock)return;const e=draw();if(e.x>=R-1&&Math.abs(e.y-targets[ti])<9)hit()}
+    function hit(){lock=true;sfx(true);ctx.tick(pts,pts);ang=Math.atan2(targets[ti]-P.y,R-P.x);draw();
+      if(ti===0){g.say('照到了！可是空盒子裡<b>看不到光走的路</b>，只看到紅點。<br>老師在盒子裡加一點<b>煙霧</b>，再照一次！','ok');
+        const b=el('button',{},'💨 加入煙霧');b.onclick=()=>{b.remove();smoke.setAttribute('opacity',.9);phase=1;ti=1;lock=false;drawStar();draw();g.say('哇！看到光路了，是<b>一條直直的線</b>。<br>這次把雷射筆<b>斜斜地</b>照，讓光照到新的星星。')};S.append(b)}
+      else if(ti===1){g.say('斜著照，光還是走<b>直線</b>！再挑戰一顆星。','ok');setTimeout(()=>{ti=2;lock=false;drawStar();draw()},REDUCE?0:900)}
+      else{g.say('✔ 不管往哪個方向照，<b>光都是沿著直線前進</b>，直到碰到東西。','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+    let down=false;
+    const mv=e=>{if(!down||lock)return;const p=svgPt(svg,e);ang=Math.max(-.62,Math.min(.62,Math.atan2(p.y-P.y,Math.max(20,p.x-P.x))));check();e.preventDefault()};
+    svg.addEventListener('pointerdown',e=>{down=true;svg.setPointerCapture(e.pointerId);mv(e)});svg.addEventListener('pointermove',mv);svg.addEventListener('pointerup',()=>down=false);svg.addEventListener('pointercancel',()=>down=false);
+    drawStar();draw();
+    window.__solve=()=>{if(ti===0&&!lock)hit();else if(ti===0){S.querySelector('button:not(.big)')?.click()}else if(!lock)hit()};
+  });
+}
+
+/* ====== 玩法：移動手電筒，變出影子 ====== */
+function shadowGame(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);
+    const g=guide('');S.append(g);
+    const svg=sv('svg',{viewBox:'0 0 360 220',class:'lab'});
+    const F=184,CL=166,CR=194,CT=128,WL=22,WR=338;
+    svg.append(sv('rect',{width:360,height:220,fill:'#F0EFFA'}));
+    svg.append(sv('rect',{x:0,y:F,width:360,height:36,fill:'#E6C489'}));
+    svg.append(sv('rect',{x:WL-10,y:18,width:10,height:F-18,fill:'#fff',stroke:'#B4B0E4','stroke-width':2}),sv('rect',{x:WR,y:18,width:10,height:F-18,fill:'#fff',stroke:'#B4B0E4','stroke-width':2}));
+    svg.append(sv('text',{x:WL-5,y:14,'text-anchor':'middle','font-size':12,fill:'#67658A'},'白紙'),sv('text',{x:WR+5,y:14,'text-anchor':'middle','font-size':12,fill:'#67658A'},'白紙'));
+    const sh=sv('polygon',{fill:'#26244A',opacity:.55});const shW=sv('polygon',{fill:'#26244A',opacity:.55});svg.append(sh,shW);
+    const cone=sv('polygon',{fill:'#FFF3A8',opacity:.45});svg.append(cone);
+    svg.append(sv('g',{html:`<path d="M${CL} ${CT}h${CR-CL}v${F-CT-4}q0 4-4 4h${-(CR-CL-8)}q-4 0-4-4z" fill="#7CC4EE" stroke="#3D7FA6" stroke-width="3"/><path d="M${CR} ${CT+10}q16 0 16 14t-16 14" fill="none" stroke="#3D7FA6" stroke-width="5"/>`}));
+    const tor=sv('g',{html:torchSvg(true),style:'cursor:grab'});svg.append(tor);
+    S.append(svg);
+    let L={x:70,y:90};
+    function calc(){const res={side:L.x<CL?'R':L.x>CR?'L':'0',floor:0,wall:0,poly:'',wpoly:''};if(res.side==='0')return res;
+      const right=res.side==='R';const top={x:right?CR:CL,y:CT},base=right?CR:CL,W=right?WR:WL;
+      const dx=top.x-L.x,dy=top.y-L.y;let fx=null,wy=null;
+      if(dy>0){const t=(F-L.y)/dy;fx=L.x+dx*t}
+      if(fx===null||(right?fx>W:fx<W)){const t=(W-L.x)/dx;wy=Math.max(18,L.y+dy*t);fx=W}
+      res.poly=`${base},${F} ${fx},${F} ${fx},${F+2} ${base},${F+2}`;res.floor=Math.abs(fx-base);
+      if(wy!==null&&wy<F){res.wall=F-wy;res.wpoly=`${W},${F} ${W},${wy} ${right?W-0:W},${wy} ${W+(right?0:0)},${F}`;
+        res.poly=`${base},${F} ${base},${F-1} ${fx},${wy}`;}
+      return res}
+    function draw(){const c=calc();
+      // 地上的影子（梯形：杯底到落點）
+      if(c.side==='0'){sh.setAttribute('points','');shW.setAttribute('points','')}
+      else{const right=c.side==='R',base=right?CR:CL,W=right?WR:WL;
+        if(c.wall>0){sh.setAttribute('points',`${base},${F} ${W},${F} ${W},${F+10} ${base},${F+10}`);shW.setAttribute('points',`${W},${F} ${W},${F-c.wall} ${W+(right?10:-10)},${F-c.wall} ${W+(right?10:-10)},${F}`)}
+        else{sh.setAttribute('points',`${base},${F} ${base+(right?c.floor:-c.floor)},${F} ${base+(right?c.floor:-c.floor)},${F+10} ${base},${F+10}`);shW.setAttribute('points','')}}
+      const a=Math.atan2(CT+20-L.y,(CL+CR)/2-L.x);tor.setAttribute('transform',`translate(${L.x} ${L.y}) rotate(${a*180/Math.PI})`);
+      cone.setAttribute('points',`${L.x+Math.cos(a)*22},${L.y+Math.sin(a)*22} ${L.x+Math.cos(a-.35)*260},${L.y+Math.sin(a-.35)*260} ${L.x+Math.cos(a+.35)*260},${L.y+Math.sin(a+.35)*260}`);return c}
+    const TASKS=[
+      {say:'把<b>手電筒</b>拖到不同位置照杯子。<br>任務 1：讓杯子的影子出現在<b>右邊的白紙</b>上。',ok:c=>c.side==='R'&&c.wall>6,hint:c=>c.side==='L'?'手電筒在右邊，影子跑到<b>左邊</b>去了。影子會出現在杯子<b>背光</b>的那一側喔！':'影子還沒爬上白紙。手電筒放<b>低一點</b>、離杯子近一點試試。'},
+      {say:'任務 2：換讓影子出現在<b>左邊的白紙</b>上。',ok:c=>c.side==='L'&&c.wall>6,hint:c=>c.side==='R'?'手電筒在左邊，影子在<b>右邊</b>。想讓影子到左邊，手電筒要放到哪裡？':'影子還沒爬上白紙。手電筒放<b>低一點</b>試試。'},
+      {say:'任務 3：讓影子在<b>右邊</b>，而且<b>很短</b>，只躺在地上、碰不到白紙。',ok:c=>c.side==='R'&&c.wall===0&&c.floor<70,hint:c=>c.side!=='R'?'影子要在<b>右邊</b>，手電筒要在杯子的<b>左邊</b>。':'影子還太長。把手電筒<b>舉高</b>一點，從上面斜斜往下照。'}];
+    let ti=0,wrong=0,lock=false;
+    function start(){lock=false;wrong=0;g.say(TASKS[ti].say)}
+    function release(){if(lock)return;const c=draw();const T=TASKS[ti];
+      if(T.ok(c)){lock=true;sfx(true);ctx.tick(ptsFor(pts,Math.min(wrong,2)),pts);
+        if(ti<TASKS.length-1){g.say('✔ 成功！'+(ti===0?'手電筒在<b>左邊</b>，影子在<b>右邊</b>。':'手電筒在<b>右邊</b>，影子在<b>左邊</b>。'),'ok');setTimeout(()=>{ti++;start()},REDUCE?0:1400)}
+        else{g.say('✔ 手電筒舉高，影子變短了！<br>記住：物體<b>擋住光</b>，在<b>背光</b>的那一側就會形成影子。','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+      else{wrong++;sfx(false);g.say(T.hint(c),'bad')}}
+    let down=false;
+    const mv=e=>{if(!down)return;const p=svgPt(svg,e);L={x:Math.max(40,Math.min(320,p.x)),y:Math.max(30,Math.min(F-24,p.y))};if(L.x>CL-26&&L.x<CR+26&&L.y>CT-30)L.y=CT-30;draw();e.preventDefault()};
+    svg.addEventListener('pointerdown',e=>{if(lock)return;down=true;svg.setPointerCapture(e.pointerId);mv(e)});svg.addEventListener('pointermove',mv);
+    svg.addEventListener('pointerup',()=>{if(down){down=false;release()}});svg.addEventListener('pointercancel',()=>down=false);
+    draw();start();
+    const SOL=[{x:60,y:150},{x:300,y:150},{x:150,y:36}];
+    window.__solve=()=>{if(lock)return;L=SOL[ti];release()};
+  });
+}
+
+/* ====== 玩法：點鏡子轉方向，把光送到終點 ====== */
+const DIRS={R:[1,0],L:[-1,0],U:[0,-1],D:[0,1]};
+function reflect(d,o){const[dx,dy]=d;return o==='/'?[-dy,-dx]:[dy,dx]}
+function mirrorMaze(ctx,{tag,lv,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag,el('span',{class:'small'},'點鏡子可以轉方向'));
+    const g=guide(lv.say);S.append(g);
+    const C=56,cols=6,rows=5;const svg=sv('svg',{viewBox:`0 0 ${cols*C} ${rows*C}`,class:'lab dark'});
+    svg.append(sv('rect',{width:cols*C,height:rows*C,fill:'#1E1C3A'}));
+    for(let c=0;c<=cols;c++)svg.append(sv('path',{d:`M${c*C} 0V${rows*C}`,stroke:'#33315C','stroke-width':1}));
+    for(let r=0;r<=rows;r++)svg.append(sv('path',{d:`M0 ${r*C}H${cols*C}`,stroke:'#33315C','stroke-width':1}));
+    if(lv.tube)svg.append(sv('rect',{x:lv.tube[0]*C+4,y:lv.tube[1]*C+4,width:C-8,height:(lv.tube[2]-lv.tube[1]+1)*C-8,rx:8,fill:'#8B5A2B55',stroke:'#C98A4B','stroke-width':3}));
+    (lv.walls||[]).forEach(([c,r])=>svg.append(sv('rect',{x:c*C+6,y:r*C+2,width:C-12,height:C-4,rx:4,fill:'#F4F1E6',stroke:'#C9C2A8','stroke-width':2})));
+    if(lv.wallLabel)svg.append(sv('text',{x:lv.wallLabel[0],y:lv.wallLabel[1],'text-anchor':'middle','font-size':13,fill:'#8A7F5A'},'紙牆'));
+    const beam=sv('polyline',{fill:'none',stroke:'#FFE27A','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round',class:'glow'});svg.append(beam);
+    const cx=c=>c*C+C/2;
+    const s=lv.src;const sg=sv('g',{transform:`translate(${cx(s.c)} ${cx(s.r)}) rotate(${{R:0,D:90,L:180,U:-90}[s.d]})`,html:s.toy?'':torchSvg(true)});svg.append(sg);
+    if(s.toy)svg.append(sv('g',{transform:`translate(${cx(s.c)} ${cx(s.r)})`,html:'<circle cx="-10" cy="-14" r="7" fill="#C98A4B"/><circle cx="10" cy="-14" r="7" fill="#C98A4B"/><circle r="16" fill="#D9A066"/><circle cx="-5" cy="-2" r="2.5" fill="#26244A"/><circle cx="5" cy="-2" r="2.5" fill="#26244A"/><ellipse cy="6" rx="5" ry="3.5" fill="#8B5A2B"/><path d="M-8 16l8-5 8 5z" fill="#E2523A"/>'}));
+    const t=lv.tgt;const tg=sv('g',{transform:`translate(${cx(t.c)} ${cx(t.r)})`,html:t.eye?`<g transform="scale(.7)">${EYE}</g>`:'<path d="M0-20l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#FFC83D" stroke="#C99512" stroke-width="2"/>'});svg.append(tg);
+    const M=lv.mirrors.map(m=>({...m}));
+    M.forEach(m=>{const gg=sv('g',{class:'hit',transform:`translate(${cx(m.c)} ${cx(m.r)})`});gg.append(sv('rect',{x:-C/2+3,y:-C/2+3,width:C-6,height:C-6,rx:10,fill:'#ffffff14',stroke:'#8C86F0','stroke-width':2,'stroke-dasharray':'4 4'}));
+      const ln=sv('g');gg.append(ln);m.ln=ln;gg.addEventListener('click',()=>{if(done)return;m.o=m.o==='/'?'\\':'/';taps++;thump(600,.08,.12);drawM(m);trace()});svg.append(gg);drawM(m)});
+    function drawM(m){const a=m.o==='/'?-45:45;m.ln.setAttribute('transform',`rotate(${a})`);m.ln.innerHTML=`<rect x="-24" y="-4" width="48" height="8" rx="2" fill="#DCE6F2" stroke="#fff" stroke-width="2"/><rect x="-24" y="2" width="48" height="4" fill="#7D8FB0"/>`}
+    S.append(svg);
+    let done=false,taps=0;const isWall=(c,r)=>(lv.walls||[]).some(w=>w[0]===c&&w[1]===r);
+    function trace(){let c=s.c,r=s.r,d=DIRS[s.d];const pts=[[cx(c),cx(r)]];let hit=false;
+      for(let i=0;i<40;i++){c+=d[0];r+=d[1];
+        if(c<0||r<0||c>=cols||r>=rows){pts.push([cx(c-d[0])+d[0]*C/2,cx(r-d[1])+d[1]*C/2]);break}
+        if(isWall(c,r)){pts.push([cx(c)-d[0]*C/2+d[0]*6,cx(r)-d[1]*C/2+d[1]*2]);break}
+        if(c===t.c&&r===t.r){pts.push([cx(c)-d[0]*18,cx(r)-d[1]*18]);hit=true;break}
+        const m=M.find(m=>m.c===c&&m.r===r);if(m){pts.push([cx(c),cx(r)]);d=reflect(d,m.o)}}
+      beam.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
+      if(hit&&!done){done=true;sfx(true);tg.classList.add('glow');const extra=Math.max(0,taps-lv.min);ctx.tick(ptsFor(pts_,extra<=1?0:extra<=3?1:2),pts_);g.say('✔ '+lv.ok,'ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+    const pts_=pts;trace();
+    window.__solve=()=>{M.forEach((m,i)=>{m.o=lv.mirrors[i].need;drawM(m)});taps=lv.min;trace()};
+  });
+}
+
+/* ====== 玩法：轉動鏡子，讓光點移動 ====== */
+function spotGame(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);
+    const g=guide('手電筒固定不動。左右拖動畫面來<b>轉動鏡子</b>，讓牆上的光點照到星星！');S.append(g);
+    const svg=sv('svg',{viewBox:'0 0 360 230',class:'lab'});
+    const Fp={x:40,y:205},Mp={x:200,y:160},WY=24;
+    svg.append(sv('rect',{width:360,height:230,fill:'#F0EFFA'}),sv('rect',{x:16,y:10,width:328,height:WY-10,fill:'#fff',stroke:'#B4B0E4','stroke-width':2}),sv('text',{x:340,y:220,'text-anchor':'end','font-size':12,fill:'#67658A'},'上方是白紙（牆）'));
+    const star=sv('g');svg.append(star);
+    const b1=sv('line',{stroke:'#FFD84D','stroke-width':7,'stroke-linecap':'round',class:'glow'}),b2=sv('line',{stroke:'#FFD84D','stroke-width':7,'stroke-linecap':'round',class:'glow'});svg.append(b1,b2);
+    const spot=sv('ellipse',{rx:16,ry:6,fill:'#FFF3A8',stroke:'#FFC83D','stroke-width':2,class:'glow'});svg.append(spot);
+    const a0=Math.atan2(Mp.y-Fp.y,Mp.x-Fp.x);
+    svg.append(sv('g',{transform:`translate(${Fp.x} ${Fp.y}) rotate(${a0*180/Math.PI})`,html:torchSvg(true)}));
+    const mir=sv('g',{html:'<rect x="-34" y="-4" width="68" height="8" rx="2" fill="#DCE6F2" stroke="#7D8FB0" stroke-width="2"/><rect x="-34" y="3" width="68" height="4" fill="#7D8FB0"/>'});svg.append(mir);
+    svg.append(sv('path',{d:`M${Mp.x-10} ${Mp.y+8}l-14 38M${Mp.x+10} ${Mp.y+8}l14 38`,stroke:'#C98A4B','stroke-width':5,'stroke-linecap':'round'}));
+    S.append(svg);
+    const T=[shuffle([90,110])[0],shuffle([260,280])[0],180];let ti=0,th=-0.95,lock=false;
+    function drawStar(){star.innerHTML='';const x=T[ti];star.append(sv('path',{d:`M${x} ${WY-12}l3.5 8 8.5 1-6.5 5.5 2 8.5-7.5-4.5-7.5 4.5 2-8.5-6.5-5.5 8.5-1z`,fill:'#FFC83D',stroke:'#C99512','stroke-width':1.5,transform:'translate(0 10)'}))}
+    function draw(){mir.setAttribute('transform',`translate(${Mp.x} ${Mp.y}) rotate(${th*180/Math.PI})`);
+      const d=[Math.cos(a0),Math.sin(a0)],n=[-Math.sin(th),Math.cos(th)],k=2*(d[0]*n[0]+d[1]*n[1]);const r=[d[0]-k*n[0],d[1]-k*n[1]];
+      let sx=null;if(r[1]<-0.05){const t=(WY+6-Mp.y)/r[1];sx=Mp.x+r[0]*t}
+      [b1].forEach(l=>{l.setAttribute('x1',Fp.x+Math.cos(a0)*24);l.setAttribute('y1',Fp.y+Math.sin(a0)*24);l.setAttribute('x2',Mp.x);l.setAttribute('y2',Mp.y)});
+      const ex=sx===null?Mp.x+r[0]*200:sx,ey=sx===null?Mp.y+r[1]*200:WY+6;b2.setAttribute('x1',Mp.x);b2.setAttribute('y1',Mp.y);b2.setAttribute('x2',ex);b2.setAttribute('y2',ey);
+      spot.setAttribute('cx',sx===null?-50:sx);spot.setAttribute('cy',WY+6);return sx}
+    function hit(){lock=true;sfx(true);ctx.tick(pts,pts);
+      if(ti<T.length-1){g.say('✔ 照到了！手電筒沒動，只是<b>鏡子的角度</b>變了，光點就移動了。再一顆！','ok');setTimeout(()=>{ti++;lock=false;drawStar();g.say('轉動鏡子，讓光點照到新的星星。')},REDUCE?0:1100)}
+      else{g.say('✔ <b>鏡面角度改變，反射的方向也跟著改變</b>。','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+    let down=false,sx0=0,th0=0;
+    svg.addEventListener('pointerdown',e=>{if(lock)return;down=true;svg.setPointerCapture(e.pointerId);sx0=svgPt(svg,e).x;th0=th});
+    svg.addEventListener('pointermove',e=>{if(!down||lock)return;const p=svgPt(svg,e);th=Math.max(-1.3,Math.min(-.55,th0+(p.x-sx0)/260));const x=draw();if(x!==null&&Math.abs(x-T[ti])<10)hit();e.preventDefault()});
+    svg.addEventListener('pointerup',()=>down=false);svg.addEventListener('pointercancel',()=>down=false);
+    drawStar();draw();
+    window.__solve=()=>{if(!lock)hit()};
+  });
+}
+
+/* ====== 玩法：反光小偵探（手電筒照白紙和反光貼） ====== */
+function reflectDetect(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);
+    const g=guide('晚上的路邊，車燈照過來…拖著<b>手電筒的光圈</b>，照一照<b>白紙</b>和<b>反光貼</b>，看哪一個比較亮。');S.append(g);
+    const svg=sv('svg',{viewBox:'0 0 360 200',class:'lab'});
+    svg.append(sv('rect',{width:360,height:200,fill:'#1E1C3A'}),sv('rect',{y:150,width:360,height:50,fill:'#2C2A4E'}),sv('path',{d:'M0 175h360',stroke:'#4A4880','stroke-width':3,'stroke-dasharray':'20 14'}));
+    const sides=shuffle(['paper','tape']);const P={};
+    sides.forEach((k,i)=>{const x=i?230:70;const gg=sv('g');const base=sv('rect',{x,y:50,width:70,height:80,rx:6,fill:'#3A3866'});gg.append(base);
+      const pat=k==='tape'?sv('g',{opacity:0,html:Array.from({length:20},(_,j)=>`<path d="M${x+5+(j%5)*13} ${52+Math.floor(j/5)*19}l6 9-6 9-6-9z" fill="#fff"/>`).join('')}):null;if(pat)gg.append(pat);
+      gg.append(sv('text',{x:x+35,y:148,'text-anchor':'middle','font-size':14,fill:'#CFCCF0'},k==='tape'?'反光貼':'白紙'));svg.append(gg);P[k]={x,base,pat,seen:false}});
+    const lightC=sv('circle',{r:46,fill:'#FFF6C2',opacity:.25,style:'pointer-events:none'});svg.append(lightC);
+    S.append(svg);
+    function lit(cx,cy){Object.entries(P).forEach(([k,p])=>{const on=cx>p.x-30&&cx<p.x+100&&cy>30&&cy<150;
+      p.base.setAttribute('fill',on?(k==='tape'?'#FFFFFF':'#8D8BAE'):'#3A3866');if(p.pat)p.pat.setAttribute('opacity',on?1:0);p.base.classList.toggle('glow',on&&k==='tape');if(on)p.seen=true});
+      if(P.paper.seen&&P.tape.seen&&!asked)ask()}
+    let asked=false;
+    async function ask(){asked=true;window.__solve=null;const gg=await pick(S,{q:'哪一個看起來比較亮？',opts:['反光貼','白紙','一樣亮'],ans:0,hint:'再拖著光圈照照看，哪一張閃閃發亮？',explain:'反光貼表面有很多小小的反光構造，能把光<b>反射回來</b>，所以特別亮。'});ctx.tick(gg,pts);res()}
+    let down=false;const mv=e=>{if(!down)return;const p=svgPt(svg,e);lightC.setAttribute('cx',p.x);lightC.setAttribute('cy',p.y);lit(p.x,p.y);e.preventDefault()};
+    svg.addEventListener('pointerdown',e=>{down=true;svg.setPointerCapture(e.pointerId);mv(e)});svg.addEventListener('pointermove',mv);svg.addEventListener('pointerup',()=>down=false);
+    lightC.setAttribute('cx',180);lightC.setAttribute('cy',100);
+    window.__solve=()=>{P.paper.seen=P.tape.seen=true;lit(-999,-999)};
+  });
+}
+
+/* ====== 玩法：敲鼓（聲音由振動產生） ====== */
+function drumGame(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);
+    const g=guide('鼓面上撒了一些<b>米粒</b>。點一下<b>鼓</b>敲敲看，仔細看米粒和鼓面！（敲 3 下）');S.append(g);
+    const svg=sv('svg',{viewBox:'0 0 360 210',class:'lab'});svg.append(sv('rect',{width:360,height:210,fill:'#F7F6FF'}));
+    const drum=sv('g',{class:'hit',transform:'translate(80 130) scale(1.5)'});
+    drum.append(sv('ellipse',{cx:0,cy:22,rx:34,ry:8,fill:'#B23A2A'}),sv('rect',{x:-34,y:-8,width:68,height:30,fill:'#E0503A'}),sv('path',{d:'M-34-8l17 30 17-30 17 30 17-30',stroke:'#FFD84D','stroke-width':3,fill:'none'}));
+    const skin=sv('g',{class:'skin'});skin.append(sv('ellipse',{cx:0,cy:-8,rx:34,ry:9,fill:'#FFF3DD',stroke:'#B23A2A','stroke-width':3}));
+    const grains=[[-18,-10],[-6,-7],[8,-11],[18,-7],[-2,-12],[24,-10],[-24,-7]].map(([x,y])=>{const e=sv('ellipse',{class:'grain',cx:x,cy:y,rx:2.6,ry:1.6,fill:'#fff',stroke:'#A08A60','stroke-width':.8});skin.append(e);return e});
+    drum.append(skin);const hand=sv('g',{opacity:0,html:'<path d="M-30-20q10-8 30-6q24 2 30 8l-4 10q-26-4-56-2z" fill="#FFD3B5" stroke="#C07A50" stroke-width="2"/>'});drum.append(hand);
+    const stick=sv('path',{d:'M36-46L10-16',stroke:'#8B5A2B','stroke-width':5,'stroke-linecap':'round'});drum.append(stick);
+    svg.append(drum);
+    const waves=[0,1,2].map(i=>{const w=sv('path',{class:'wave',d:`M${150+i*0} ${100-30}q16 30 0 60`,style:`animation-delay:${i*.18}s`});svg.append(w);return w});
+    const air=sv('g',{transform:'translate(205 100)',html:AIR});svg.append(air);svg.append(sv('text',{x:205,y:140,'text-anchor':'middle','font-size':12,fill:'#67658A'},'空氣'));
+    const ear=sv('g',{transform:'translate(312 100)',html:EAR});svg.append(ear);
+    const bang=sv('text',{x:312,y:60,'text-anchor':'middle','font-size':20,fill:'#E2523A',opacity:0},'咚！');svg.append(bang);
+    S.append(svg);
+    const btn=el('button',{class:'ghost'},'✋ 用手按住鼓面');
+    let n=0,press=false,phase=0;
+    btn.onclick=()=>{press=!press;hand.setAttribute('opacity',press?1:0);btn.textContent=press?'放開鼓面':'✋ 用手按住鼓面'};
+    function hitDrum(){
+      if(!press){thump(95,.5,.4);skin.classList.remove('vib');void skin.getBoundingClientRect();skin.classList.add('vib');
+        grains.forEach((e,i)=>{e.classList.remove('jump');void e.getBoundingClientRect();e.style.animationDelay=(i%3)*.04+'s';e.classList.add('jump')});
+        waves.forEach(w=>{w.classList.remove('go');void w.getBoundingClientRect();w.classList.add('go')});air.classList.remove('jig');void air.getBoundingClientRect();air.classList.add('jig');
+        bang.setAttribute('opacity',1);setTimeout(()=>bang.setAttribute('opacity',0),600);
+        if(phase===0){n++;if(n<3)g.say('鼓面在<b>上下抖動</b>，米粒跳起來了！再敲 '+(3-n)+' 下。');else{phase=1;g.say('現在按下面的按鈕「<b>用手按住鼓面</b>」，再敲一次，比比看有什麼不同。');S.append(btn)}}
+        else if(phase===1)g.say('要先按「用手按住鼓面」，再敲喔！')}
+      else{thump(70,.08,.12);if(phase===1){phase=2;g.say('✔ 按住鼓面，鼓面<b>不能振動</b>，米粒不跳，聲音也只有很小的「啪」。<br>聲音是由<b>物體振動</b>產生的！','ok');sfx(true);ctx.tick(pts,pts);btn.remove();window.__solve=null;nextBtn(S,'下一步 →',res)}}}
+    drum.addEventListener('pointerdown',hitDrum);
+    window.__solve=()=>{if(phase===0){n=2;hitDrum()}if(phase===1){press=true;hitDrum()}};
+  });
+}
+
+/* ====== 玩法：太陽能計算機（遮住、放開） ====== */
+function solarGame(ctx,{tag,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag);
+    const g=guide('這台計算機<b>沒有電池</b>，靠上面的<b>太陽能板</b>工作。把<b>紙卡</b>拖過去<b>遮住</b>太陽能板，看看螢幕會怎樣？');S.append(g);
+    const svg=sv('svg',{viewBox:'0 0 360 230',class:'lab'});svg.append(sv('rect',{width:360,height:230,fill:'#FFF9E3'}));
+    svg.append(sv('g',{html:'<circle cx="320" cy="34" r="20" fill="#FFC83D"/><g stroke="#FFC83D" stroke-width="3" stroke-linecap="round"><path d="M320 4v-0M290 34h-6M296 12l-4-4M344 12l4-4"/></g>'}));
+    svg.append(sv('g',{html:'<rect x="110" y="40" width="140" height="180" rx="16" fill="#C9D2DC" stroke="#6C7581" stroke-width="3"/><rect x="128" y="54" width="104" height="22" rx="3" fill="#3B3F8C"/><path d="M154 54v22M180 54v22M206 54v22" stroke="#6C77C8" stroke-width="2"/><rect x="128" y="84" width="104" height="40" rx="5" fill="#C9E6B0" stroke="#6C7581" stroke-width="2"/>'+Array.from({length:12},(_,i)=>`<rect x="${130+(i%4)*26}" y="${134+Math.floor(i/4)*26}" width="20" height="18" rx="4" fill="#8A93A0"/>`).join('')}));
+    const num=sv('text',{x:224,y:114,'text-anchor':'end','font-size':26,fill:'#26244A','font-family':'monospace'},'123');svg.append(num);
+    const card=sv('g',{style:'cursor:grab',html:'<rect x="-40" y="-24" width="80" height="48" rx="6" fill="#fff" stroke="#B4B0E4" stroke-width="3"/><text y="6" text-anchor="middle" font-size="14" fill="#67658A">紙卡</text>'});svg.append(card);
+    S.append(svg);
+    let C={x:56,y:190},phase=0,covered=false;
+    function draw(){card.setAttribute('transform',`translate(${C.x} ${C.y})`);const cov=Math.abs(C.x-180)<34&&Math.abs(C.y-65)<22;
+      if(cov!==covered){covered=cov;num.style.transition='opacity .5s';num.setAttribute('opacity',cov?0:1);
+        if(cov&&phase===0){phase=1;g.say('螢幕上的數字<b>不見了</b>！太陽能板照不到光，就沒有電。<br>現在把紙卡<b>拿開</b>。')}
+        else if(!cov&&phase===1){phase=2;sfx(true);ctx.tick(pts,pts);g.say('✔ 拿開紙卡，數字又出現了！<b>太陽能板能把光能轉換成電能</b>。','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}}
+    let down=false,off={x:0,y:0};
+    svg.addEventListener('pointerdown',e=>{const p=svgPt(svg,e);if(Math.abs(p.x-C.x)<50&&Math.abs(p.y-C.y)<34&&phase<2){down=true;off={x:p.x-C.x,y:p.y-C.y};svg.setPointerCapture(e.pointerId)}});
+    svg.addEventListener('pointermove',e=>{if(!down)return;const p=svgPt(svg,e);C={x:Math.max(40,Math.min(320,p.x-off.x)),y:Math.max(24,Math.min(206,p.y-off.y))};draw();e.preventDefault()});
+    svg.addEventListener('pointerup',()=>down=false);
+    draw();
+    window.__solve=()=>{C={x:180,y:65};draw();C={x:56,y:190};draw()};
+  });
+}
+
+/* ====== 魔王關：黑暗噪音怪（答對一題射出一道光） ====== */
+const BOSS_SVG='<svg viewBox="0 0 180 170"><path d="M20 160Q4 70 50 40Q90 10 130 40Q176 70 160 160Q140 146 124 160Q108 146 90 160Q72 146 56 160Q40 146 20 160Z" fill="#3A3570" stroke="#5B57D6" stroke-width="3"/><circle cx="66" cy="84" r="16" fill="#fff"/><circle cx="116" cy="84" r="16" fill="#fff"/><circle cx="70" cy="88" r="7" fill="#E2523A"/><circle cx="112" cy="88" r="7" fill="#E2523A"/><path d="M60 124q30-22 60 0" stroke="#fff" stroke-width="5" fill="none"/><path d="M8 60q-6-14 6-22M2 80q-10-24 8-40M172 60q6-14-6-22M178 80q10-24-8-40" stroke="#9B6BEB" stroke-width="3" fill="none"/><path d="M50 40l-10-24 22 16M130 40l10-24-22 16" fill="#3A3570" stroke="#5B57D6" stroke-width="3"/></svg>';
+const bg=f=>{const a=[21,19,43],b=[255,246,210];return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(',')+')'};
+async function bossGame(ctx,Q){
+  const S=ctx.stage;S.innerHTML='';
+  const st=el('div',{class:'boss-stage'});const mon=el('div',{class:'mon',html:BOSS_SVG});st.append(mon);
+  const hp=el('i',{style:'width:100%'});S.append(el('div',{class:'boss-row'},el('span',{class:'small'},'噪音怪'),el('div',{class:'hp'},hp)),st);
+  let hit=0;
+  for(const q of Q){if(!ctx.alive())return;
+    const g=await pick(S,{...q,ans:0});ctx.tick(g,10);
+    if(g>0){hit++;const f=hit/Q.length;hp.style.width=(100-f*100)+'%';st.style.background=bg(f*.85);mon.style.transform='scale('+(1-.5*f)+')';
+      const b=el('div',{class:'beam'});st.append(b);setTimeout(()=>b.remove(),700)}
+    else{mon.classList.remove('pop');void mon.offsetWidth;mon.classList.add('pop');thump(60,.4,.3)}}
+  if(hit>=Q.length*.7){mon.style.transform='translateY(140%) scale(.3)';mon.style.opacity=0;st.style.background=bg(1);await sleep(REDUCE?0:1200)}
+}
+
+/* ======================= 題目資料 ======================= */
+const LSRC=[
+ {n:'太陽',z:'yes',why:'太陽自己會發出光和熱，是光源。'},
+ {n:'亮著的手電筒',z:'yes',why:'打開開關的手電筒自己會發光，是光源。'},
+ {n:'燭火',z:'yes',why:'點燃的燭火自己會發光，是光源。'},
+ {n:'亮著的燈泡',z:'yes',why:'通電的燈泡自己會發光，是光源。'},
+ {n:'螢火蟲',z:'yes',why:'螢火蟲的尾巴自己會發光，是光源。'},
+ {n:'蘋果',z:'no',why:'蘋果自己不會發光，我們看到它是因為光照到蘋果再反射進眼睛。'},
+ {n:'鏡子',z:'no',why:'鏡子只會<b>反射</b>別的光，自己不會發光。'},
+ {n:'月亮',z:'no',why:'月亮自己不會發光，它是<b>反射太陽的光</b>，所以不是光源。'},
+ {n:'沒開的手電筒',z:'no',why:'沒打開的手電筒不會發光，這時候不是光源。'},
+ {n:'反光背心',z:'no',why:'反光背心很亮，是因為它把車燈的光<b>反射</b>回來，自己不會發光。'},
+];
+const MEDIUM=[
+ {n:'在教室聽見下課鐘聲',z:'gas',why:'鐘聲是透過教室裡的<b>空氣</b>傳到耳朵。'},
+ {n:'在操場聽見打球聲',z:'gas',why:'打球聲、嬉鬧聲是透過操場上的<b>空氣</b>傳來的。'},
+ {n:'水中舞者聽見音樂',z:'liq',why:'舞者在水裡，音樂是透過<b>水</b>（液體）傳到耳朵。'},
+ {n:'海豚用聲音溝通',z:'liq',why:'海豚在海裡，聲音透過<b>海水</b>（液體）傳播。'},
+ {n:'耳朵貼桌面聽敲桌聲',z:'sol',why:'耳朵貼著桌子，敲桌聲是透過<b>桌面</b>（固體）傳來的。'},
+ {n:'耳朵貼門板聽門外聲音',z:'sol',why:'耳朵貼著門，門外的聲音透過<b>門板</b>（固體）傳來。'},
+];
+const MED_OX=[
+ {s:'聲音只能在空氣中傳播。',ok:false,exp:'',why:'聲音也可以在<b>水</b>（液體）和<b>桌子、門板</b>（固體）中傳播。'},
+ {s:'把耳朵貼在桌面上，可以聽到同學敲桌子的聲音。',ok:true,exp:'聲音可以透過固體（桌面）傳播。'},
+ {s:'海豚在海裡可以用聲音互相溝通。',ok:true,exp:'聲音可以透過液體（海水）傳播。'},
+ {s:'聲音是由物體振動產生的。',ok:true,exp:'敲鼓時鼓面振動，就發出聲音。'},
+ {s:'在水裡游泳時，完全聽不到任何聲音。',ok:false,exp:'',why:'水中舞者能聽見水中播放的音樂，聲音可以在液體中傳播。'},
+ {s:'用手按住正在響的鼓面，鼓面停止振動，聲音也很快停止。',ok:true,exp:'振動停止，聲音就停了。'},
+];
+const PURPOSE=[
+ {n:'救護車警示燈',z:'warn',why:'救護車的燈光和鳴笛聲提醒大家「注意、讓路」，是<b>警示</b>。'},
+ {n:'一氧化碳偵測警報器',z:'warn',why:'偵測到危險氣體就發出聲音和燈號，是<b>警示</b>。'},
+ {n:'腳踏車車鈴',z:'warn',why:'按車鈴提醒前面的人注意，是<b>警示</b>。'},
+ {n:'路燈',z:'guide',why:'路燈照亮道路，幫我們看清楚方向，是<b>指示</b>。'},
+ {n:'行人穿越號誌',z:'guide',why:'小綠人告訴行人什麼時候可以過馬路，是<b>指示</b>。'},
+ {n:'燈塔',z:'guide',why:'燈塔的光指引船隻方向，是<b>指示</b>。'},
+ {n:'聖誕燈飾',z:'deco',why:'聖誕燈讓聖誕樹更漂亮，是<b>裝飾</b>。'},
+ {n:'光雕音樂會',z:'fun',why:'光雕配上音樂讓大家欣賞，是<b>娛樂</b>。'},
+ {n:'煙火音樂秀',z:'fun',why:'煙火配音樂讓大家觀賞同樂，是<b>娛樂</b>。'},
+];
+const BOSSQ=[
+ {q:'本身能發光的物體叫作什麼？',opts:['光源','反光體','影子','介質'],hint:'太陽、燭火、亮著的燈泡都是它。',explain:'本身能發光的物體叫作<b>光源</b>。'},
+ {q:'下面哪一個<b>不是</b>光源？',opts:['月亮','太陽','燭火','亮著的燈泡'],hint:'有一個是反射太陽光才亮的。',explain:'月亮是<b>反射太陽光</b>，自己不會發光。'},
+ {q:'我們能看見桌上的蘋果，是因為？',opts:['光照到蘋果，再反射進入眼睛','眼睛發出光照到蘋果','蘋果自己會發光','空氣把蘋果的樣子傳過來'],hint:'光要怎樣才能進入眼睛？',explain:'光源的光照到蘋果，蘋果把光<b>反射進入眼睛</b>，我們就看見了。'},
+ {q:'樹林間一道一道的陽光，告訴我們光是怎麼走的？',opts:['沿直線前進','會轉彎繞過樹葉','彎彎曲曲地走','只往下走'],hint:'看看那些光束的形狀。',explain:'光是<b>沿直線前進</b>的。'},
+ {q:'手電筒放在杯子的<b>左邊</b>照，影子會在哪裡？',opts:['杯子的右邊','杯子的左邊','杯子的正上方','不會有影子'],hint:'影子在背光的那一側。',explain:'物體擋住光，在<b>背光側</b>（右邊）形成影子。'},
+ {q:'影子是怎麼形成的？',opts:['物體擋住了光','物體自己發出黑色的光','光被吸進物體裡','空氣變黑了'],hint:'想想手電筒照杯子的實驗。',explain:'光沿直線前進，被物體<b>擋住</b>，後面照不到光就形成影子。'},
+ {q:'下面哪一種表面最容易反光？',opts:['平滑又亮的鏡子','粗糙的紙箱','毛茸茸的毛巾','黑色的棉布'],hint:'平滑、亮亮的表面。',explain:'<b>平滑光亮</b>的表面容易反射光。'},
+ {q:'手電筒不動，轉動鏡子，牆上的光點會？',opts:['跟著移動','完全不動','消失不見','變成彩虹'],hint:'鏡面角度變了，反射方向呢？',explain:'<b>鏡面角度改變，反射方向也改變</b>，光點就會移動。'},
+ {q:'潛望鏡為什麼能看見紙牆後面的玩偶？',opts:['光經過兩面鏡子反射兩次，進入眼睛','光會穿過紙牆','眼睛會轉彎','玩偶自己會發光'],hint:'潛望鏡裡面放了什麼？',explain:'潛望鏡裡斜放兩面平行的鏡子，光<b>經過兩次反射</b>進入眼睛。'},
+ {q:'敲鼓時，鼓面上的米粒為什麼會跳起來？',opts:['鼓面在振動','米粒怕吵','風把米粒吹起來','米粒自己會跳'],hint:'用手按住鼓面，米粒就不跳了。',explain:'敲鼓時<b>鼓面振動</b>，所以米粒跳動，也發出聲音。'},
+ {q:'海豚在海中用聲音溝通，聲音是透過什麼傳播？',opts:['液體','固體','只有空氣','光'],hint:'海豚住在哪裡？',explain:'海水是<b>液體</b>，聲音可以在液體中傳播。'},
+ {q:'耳朵貼在門板上，聽到門外的聲音，聲音是透過什麼傳播？',opts:['固體','液體','真空','光'],hint:'門板是什麼狀態的物質？',explain:'門板是<b>固體</b>，聲音可以在固體中傳播。'},
+ {q:'行人穿越號誌的小綠人，是利用光來達成什麼目的？',opts:['指示','裝飾','娛樂','保暖'],hint:'它告訴我們什麼時候可以過馬路。',explain:'告訴行人可以通行，是<b>指示</b>。'},
+ {q:'救護車的警示燈和鳴笛聲，主要的目的是？',opts:['警示','裝飾','娛樂','照明讀書'],hint:'要大家注意、讓路。',explain:'提醒大家注意、讓路，是<b>警示</b>。'},
+ {q:'晚上騎腳踏車，怎樣能讓汽車駕駛更容易看見你？',opts:['穿反光背心、裝反光片','穿黑色衣服','關掉車燈','走在路中間'],hint:'什麼東西會把車燈的光反射回去？',explain:'反光材料能<b>反射車燈的光</b>，讓別人更容易看見你。'},
+ {q:'太陽能計算機的太陽能板被遮住，螢幕數字不見了，說明了什麼？',opts:['太陽能板能把光能轉成電能','計算機壞掉了','光會讓數字變多','計算機要用聲音開機'],hint:'拿開遮住的紙卡，數字又出現了。',explain:'太陽能板能<b>把光能轉換成電能</b>。'},
+];
+
+/* ======================= 世界 ======================= */
+const TORCH_ICO='<g transform="translate(26 34) rotate(-30)"><rect x="-20" y="-7" width="24" height="14" rx="4" fill="#3E5BA9"/><path d="M4-11h10l5-4v30l-5-4H4z" fill="#2E4687"/><ellipse cx="19" cy="0" rx="3" ry="15" fill="#FFF3A8"/></g><path d="M38 14L60 4L60 34Z" fill="#FFE27A" opacity=".8"/>';
+const WORLDS=[
+ {name:'光的特性',sub:'點出光的旅程：光源→物體→眼睛，再把光源找出來',color:'#FFF1B8',ico:'<circle cx="22" cy="22" r="12" fill="#FFC83D"/><g stroke="#FFC83D" stroke-width="3" stroke-linecap="round"><path d="M22 4v4M22 36v4M4 22h4M36 22h4M9 9l3 3M32 32l3 3M9 35l3-3M35 9l-3 3"/></g><path d="M30 42q14-10 28 0q-14 10-28 0z" fill="#fff" stroke="#26244A" stroke-width="2.5"/><circle cx="44" cy="42" r="4" fill="#26244A"/>',run:w1},
+ {name:'光走直線・影子',sub:'轉動雷射筆照星星，移動手電筒變出影子',color:'#E4E2FA',ico:'<rect x="6" y="14" width="52" height="36" rx="5" fill="#fff" stroke="#7D8FB0" stroke-width="3"/><path d="M8 40L56 24" stroke="#FF3B3B" stroke-width="3"/><circle cx="56" cy="24" r="3" fill="#FF3B3B"/><path d="M26 54h12v-8H26z" fill="#26244A" opacity=".5"/>',run:w2},
+ {name:'光的反射',sub:'點鏡子轉方向、做潛望鏡、讓光點移動、找反光貼',color:'#DDEBFA',ico:'<rect x="6" y="40" width="52" height="8" rx="2" fill="#DCE6F2" stroke="#7D8FB0" stroke-width="2"/><path d="M8 8L32 40L56 8" stroke="#FFC83D" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 8l-2 9M56 8l-9 2" stroke="#FFC83D" stroke-width="4" stroke-linecap="round"/>',run:w3},
+ {name:'聲音的傳播',sub:'敲鼓看振動，聲音穿過空氣、水和桌子',color:'#EBDDF7',ico:'<g transform="translate(22 36) scale(.55)">'+DRUMG+'</g><path d="M42 22q8 10 0 20M50 16q12 16 0 32" stroke="#9B6BEB" stroke-width="3" fill="none" stroke-linecap="round"/>',run:w4},
+ {name:'生活中的聲與光',sub:'警示、指示、裝飾、娛樂分一分，遮住太陽能板試試看',color:'#DFF3E6',ico:'<rect x="10" y="6" width="22" height="44" rx="5" fill="#3A3F48"/><circle cx="21" cy="18" r="7" fill="#5A606A"/><circle cx="21" cy="38" r="7" fill="#2EEA7A"/><path d="M36 26l8-6M38 34h10M36 42l8 6" stroke="#2EAF6B" stroke-width="3" stroke-linecap="round"/>',run:w5},
+ {name:'魔王關：黑暗噪音怪',sub:'綜合挑戰！答對一題射出一道光，把噪音怪趕走',color:'#2B2850',ico:'<g transform="translate(6 6) scale(.29)">'+BOSS_SVG.replace(/<\/?svg[^>]*>/g,'')+'</g>',run:w6,boss:true}
+];
+function header(){const p=DB.current;
+  return el('div',{class:'top'},el('div',{class:'logo'},el('span',{html:'<svg width="42" height="42" viewBox="0 0 64 64">'+TORCH_ICO+'</svg>'}),el('h1',{},'聲光探險隊')),p?el('span',{class:'chip'},'玩家：'+p):null)}
+const HERO_ART='<svg class="hero-art" viewBox="0 0 150 130" style="width:100%;height:auto" aria-hidden="true"><rect width="150" height="130" rx="20" fill="#2B2850"/><circle cx="20" cy="18" r="1.6" fill="#fff"/><circle cx="130" cy="24" r="1.6" fill="#fff"/><circle cx="96" cy="12" r="1.2" fill="#fff"/><path d="M40 78L140 40L140 116Z" fill="#FFF3A8" opacity=".35"/><g transform="translate(34 80) rotate(-20) scale(1.3)">'+torchSvg(true)+'</g><path d="M92 96h22v14H92z" fill="#7CC4EE" stroke="#3D7FA6" stroke-width="2"/><path d="M114 98q8 0 8 6t-8 6" fill="none" stroke="#3D7FA6" stroke-width="3"/><path d="M92 110l-30 8h52z" fill="#000" opacity=".35"/><g transform="translate(110 40) scale(.5)">'+EAR+'</g><path d="M86 30q6 8 0 16M94 26q10 12 0 24" stroke="#C9B6F7" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+
+async function w1(ctx){
+  ctx.N=3+1+LSRC.length;
+  await story(ctx,'第一關 光的特性','嗨！我是<b>小光</b>。<br>我們怎麼「看見」東西呢？跟著光走一趟，<b>依照光走的順序</b>點一點！');if(!ctx.alive())return;
+  const W0=(k,s)=>k==='eye'?'眼睛不會發出光，光是從<b>光源</b>出發的。先找會發光的東西！':'';
+  await tripGame(ctx,{tag:'第一關 A　看見燈泡',intro:'房間裡開著燈。你看見<b>燈泡</b>了！光是怎麼走的？依照順序點一點。',
+    objs:[{k:'bulb',img:'bulb',x:60,y:110,label:'亮著的燈泡'},{k:'apple',img:'apple',x:180,y:55,label:'蘋果',w:56},{k:'eye',g:EYE,x:300,y:110,label:'眼睛'}],order:['bulb','eye'],
+    why:(k,s)=>k==='eye'?W0(k):'這一次你看的是燈泡，光從燈泡<b>直接</b>進入眼睛，不用經過蘋果。',ok:'燈泡是光源，它發出的光<b>直接進入眼睛</b>，我們就看見燈泡。'});if(!ctx.alive())return;
+  await tripGame(ctx,{tag:'第一關 A　看見蘋果',intro:'手電筒照著蘋果。你要怎麼<b>看見蘋果</b>呢？依照光走的順序點一點。',
+    objs:[{k:'torch',img:'torch',x:60,y:70,label:'亮著的手電筒'},{k:'apple',img:'apple',x:190,y:130,label:'蘋果',w:60},{k:'eye',g:EYE,x:305,y:60,label:'眼睛'}],order:['torch','apple','eye'],
+    why:(k,s)=>k==='eye'?(s===0?W0(k):'這樣看到的是手電筒的光。要看見蘋果，光要先<b>照到蘋果</b>。'):'蘋果自己<b>不會發光</b>，光要先從手電筒出發。',ok:'光照到蘋果，蘋果把光<b>反射</b>進入眼睛，我們就看見蘋果了！'});if(!ctx.alive())return;
+  await tripGame(ctx,{tag:'第一關 A　看見月亮',intro:'晚上你看見了<b>月亮</b>。月亮的光是從哪裡來的？依照順序點一點。',dark:true,
+    objs:[{k:'sun',img:'sun',x:60,y:120,label:'太陽'},{k:'moon',g:'<g transform="translate(-30 -30) scale(.94)">'+SVGI.月亮.replace(/<\/?svg[^>]*>/g,'').replace('<rect width="64" height="64" fill="#2B2A5C"/>','')+'</g>',x:180,y:60,label:'月亮',w:62},{k:'eye',g:EYE,x:300,y:120,label:'眼睛'}],order:['sun','moon','eye'],
+    why:(k,s)=>k==='eye'?(s===0?W0(k):'眼睛直接看到的是太陽光。這一題要看的是月亮喔！'):'月亮自己<b>不會發光</b>，它的光是從哪裡來的呢？',ok:'月亮<b>反射太陽的光</b>，光再進入眼睛。所以月亮<b>不是光源</b>！'});if(!ctx.alive())return;
+  await qStep(ctx,'第一關 A　關燈想一想',{q:'把房間的燈全部關掉，窗簾拉上，一點光都沒有。這時候看得到桌上的蘋果嗎？',opts:['看不到，因為沒有光照到蘋果再進入眼睛','看得到，因為眼睛會發光','看得到，因為蘋果會發光','看得到，只是顏色變黑'],hint:'看見東西需要什麼？',explain:'沒有光，就沒有光能反射進入眼睛，所以<b>看不見</b>。'});if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第一關 B　找出光源',title:'本身能發光的物體叫作<b>光源</b>。它是光源嗎？',items:LSRC,
+    zones:[{k:'yes',label:'💡 是光源',bg:'linear-gradient(#FFC83D,#E09A00)'},{k:'no',label:'🪞 不是光源',bg:'linear-gradient(#8C86F0,#5B57D6)'}],okMsg:'光源<b>本身能發光</b>；月亮、鏡子、反光背心只是<b>反射</b>別的光。'});
+}
+async function w2(ctx){
+  ctx.N=3+1+1+3+2;
+  await story(ctx,'第二關 光走直線・影子','光是怎麼走的？我們用透明盒子和<b>雷射筆</b>來看看。<br>（真的做實驗時，雷射筆和線香要<b>由老師操作</b>，光不能照眼睛！）');if(!ctx.alive())return;
+  await laserBox(ctx,{tag:'第二關 A　雷射煙霧盒'});if(!ctx.alive())return;
+  await qStep(ctx,'第二關 A　光怎麼走？',{q:'手電筒朝前方照，光從手電筒出發後會怎麼走？',opts:['直直地前進，直到碰到東西','彎彎曲曲地前進','走一段就自己轉彎','繞過前面的東西'],hint:'想想雷射盒裡那條紅線。',explain:'光<b>沿直線前進</b>，碰到東西才會被擋住或反射。'});if(!ctx.alive())return;
+  await qStep(ctx,'第二關 A　看圖想一想',{q:qimg('forest')+'樹林間的陽光一條一條、直直的，這說明了什麼？',opts:['光是沿直線前進的','光會繞過樹葉','陽光會轉彎','樹會發光'],hint:'看看光束的形狀是彎的還是直的。',explain:'雲縫間的陽光、樹林間的陽光、舞臺燈光、車燈，都看得出<b>光沿直線前進</b>。'});if(!ctx.alive())return;
+  await shadowGame(ctx,{tag:'第二關 B　影子魔術師'});if(!ctx.alive())return;
+  await qStep(ctx,'第二關 B　影子在哪裡？',{q:'手電筒在杯子的<b>右邊</b>照過來，影子會出現在哪裡？',opts:['杯子的左邊','杯子的右邊','杯子的上面','不會有影子'],hint:'影子在「背光」的那一側。',explain:'物體擋住光，在<b>背光側</b>形成影子。光從右邊來，影子就在<b>左邊</b>。'});if(!ctx.alive())return;
+  await qStep(ctx,'第二關 B　猜影子',{q:qimg('cupshadow','style="max-width:300px"')+'手電筒從<b>側面</b>照馬克杯（杯耳朝旁邊），白紙上的影子會是什麼樣子？',opts:['有杯耳的杯子形狀','一個圓形','一個三角形','沒有影子'],hint:'從側面看，杯子是什麼形狀？',explain:'影子的形狀和物體<b>擋住光的那一面</b>有關，從側面照就看得到杯耳。'});
+}
+async function w3(ctx){
+  ctx.N=3+1+3+1+1+1;
+  await story(ctx,'第三關 光的反射','光碰到<b>平滑光亮</b>的表面（像鏡子）會<b>反射</b>，改變前進的方向。<br>點一點鏡子，轉它的方向，把光送到終點！');if(!ctx.alive())return;
+  await mirrorMaze(ctx,{tag:'第三關 A　鏡子迷宮 1',lv:{say:'點一下<b>鏡子</b>轉方向，讓光照到<b>星星</b>。',src:{c:0,r:2,d:'R'},tgt:{c:3,r:0},mirrors:[{c:3,r:2,o:'\\',need:'/'}],min:1,ok:'光碰到鏡子，<b>反射</b>改變了方向！'}});if(!ctx.alive())return;
+  await mirrorMaze(ctx,{tag:'第三關 A　鏡子迷宮 2',lv:{say:'這次有<b>兩面</b>鏡子要用，還有一面是用不到的。',src:{c:0,r:4,d:'R'},tgt:{c:5,r:1},mirrors:[{c:2,r:4,o:'\\',need:'/'},{c:2,r:1,o:'\\',need:'/'},{c:4,r:3,o:'/',need:'/'}],min:2,ok:'光可以經過好幾次反射，一直改變方向。'}});if(!ctx.alive())return;
+  await mirrorMaze(ctx,{tag:'第三關 A　做個潛望鏡',lv:{say:'玩偶躲在<b>紙牆</b>後面！調整潛望鏡（咖啡色紙盒）裡的兩面鏡子，讓玩偶反射的光進入<b>眼睛</b>。',src:{c:0,r:0,d:'R',toy:1},tgt:{c:5,r:4,eye:1},walls:[[1,2],[1,3],[1,4]],wallLabel:[84,196],tube:[3,0,4],mirrors:[{c:3,r:0,o:'/',need:'\\'},{c:3,r:4,o:'/',need:'\\'}],min:2,ok:'兩面鏡子<b>平行斜放</b>，光經過<b>兩次反射</b>進入眼睛，就看到紙牆後的玩偶了！'}});if(!ctx.alive())return;
+  await qStep(ctx,'第三關 A　潛望鏡',{q:'潛望鏡能看見紙牆後面的玩偶，是因為？',opts:['光經過兩次反射，進入眼睛','光可以穿過紙牆','眼睛的視線會轉彎','玩偶自己會發光'],hint:'剛剛的光碰到了幾面鏡子？',explain:'潛望鏡裡斜放兩面平行的鏡子，光<b>經過兩次反射</b>進入眼睛。'});if(!ctx.alive())return;
+  await spotGame(ctx,{tag:'第三關 B　讓光點移動'});if(!ctx.alive())return;
+  await qStep(ctx,'第三關 B　想一想',{q:'手電筒<b>不動</b>，只轉動鏡子，牆上的光點會怎樣？',opts:['跟著移動，因為反射的方向改變了','不會動，因為手電筒沒動','光點會消失','光點會變成彩色'],hint:'剛剛你是怎麼讓光點跑到星星上的？',explain:'<b>鏡面角度改變，反射方向也改變</b>。'});if(!ctx.alive())return;
+  await reflectDetect(ctx,{tag:'第三關 C　反光小偵探'});if(!ctx.alive())return;
+  await qStep(ctx,'第三關 C　夜間安全',{q:'<div class="qimgs"><img src="img/vest.webp" alt=""><img src="img/reflector.webp" alt=""></div>晚上走路或騎腳踏車，為什麼要穿<b>反光背心</b>、裝<b>反光片</b>？',opts:['反光材料能反射車燈的光，讓駕駛更容易看見我們','反光背心自己會發光','反光片可以讓腳踏車騎得更快','穿起來比較保暖'],hint:'反光貼被手電筒照到時發生了什麼事？',explain:'反光材料把車燈的光<b>反射</b>回去，讓別人更容易看見你，是<b>生活中的安全應用</b>。'});
+}
+async function w4(ctx){
+  ctx.N=1+2+2+MEDIUM.length+4;
+  await story(ctx,'第四關 聲音的傳播','聲音是怎麼來的？又是怎麼跑進耳朵的？<br>我們先來<b>敲鼓</b>！');if(!ctx.alive())return;
+  await drumGame(ctx,{tag:'第四關 A　敲敲鼓'});if(!ctx.alive())return;
+  await qStep(ctx,'第四關 A　米粒為什麼跳？',{q:'敲鼓時，鼓面上的米粒為什麼會跳起來？',opts:['因為鼓面在振動','因為米粒很輕會自己飛','因為有風吹','因為鼓棒碰到米粒'],hint:'用手按住鼓面後，米粒還跳嗎？',explain:'敲鼓時<b>鼓面振動</b>，米粒跟著跳。'});if(!ctx.alive())return;
+  await qStep(ctx,'第四關 A　聲音怎麼來？',{q:'從敲鼓實驗可以知道，聲音是怎麼產生的？',opts:['由物體振動產生','由光產生','由風產生','東西越大聲音越大'],hint:'鼓面不振動時，聲音就停了。',explain:'聲音是由<b>物體振動</b>產生的。'});if(!ctx.alive())return;
+  await tripGame(ctx,{tag:'第四關 B　聲音的旅程 1',intro:'在教室敲鼓，坐在後面的同學聽到了。聲音是怎麼跑過去的？依照順序點一點。',snd:true,
+    objs:[{k:'drum',g:'<g transform="scale(.9)">'+DRUMG+'</g>',x:60,y:100,label:'鼓（振動）'},{k:'air',g:AIR,x:180,y:100,label:'空氣'},{k:'ear',g:EAR,x:300,y:100,label:'耳朵'}],order:['drum','air','ear'],
+    why:(k,s)=>s===0?'聲音要先從<b>振動的物體</b>出發。':'鼓和耳朵之間隔著什麼？聲音要先讓它跟著振動。',ok:'鼓面振動 → <b>周圍的空氣跟著振動</b> → 聲音傳到耳朵。'});if(!ctx.alive())return;
+  await tripGame(ctx,{tag:'第四關 B　聲音的旅程 2',intro:'把耳朵貼在桌面上，同學在桌子另一頭輕輕敲。這次聲音主要是透過什麼傳過來的？',snd:true,
+    objs:[{k:'knock',g:'<g><circle r="14" fill="#FFD3B5" stroke="#C07A50" stroke-width="2.5"/><path d="M-8-4h16M-8 2h16M-8 8h16" stroke="#C07A50" stroke-width="2"/></g>',x:55,y:80,label:'敲桌子',w:50},{k:'desk',g:DESK,x:180,y:110,label:'桌面（固體）'},{k:'ear',g:EAR,x:305,y:80,label:'耳朵'}],order:['knock','desk','ear'],
+    why:(k,s)=>s===0?'聲音要先從<b>敲擊</b>（振動）的地方出發。':'耳朵貼著什麼？聲音是從那裡傳來的喔。',ok:'敲擊讓桌子振動，聲音透過<b>桌面（固體）</b>傳進耳朵。'});if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第四關 C　聲音坐哪班車？',title:'聲音是透過什麼物質傳播的？把場景卡放進對的地方。',items:MEDIUM,
+    zones:[{k:'gas',label:'☁️ 氣體',bg:'linear-gradient(#8FD3AC,#2EAF6B)'},{k:'liq',label:'💧 液體',bg:'linear-gradient(#7CC4EE,#3D9BE0)'},{k:'sol',label:'🪵 固體',bg:'linear-gradient(#F2B97A,#C98A4B)'}],okMsg:'聲音能透過<b>氣體、液體和固體</b>傳播。'});if(!ctx.alive())return;
+  await oxGame(ctx,{tag:'第四關 D　快問快答',items:shuffle(MED_OX).slice(0,4),secs:15});
+}
+async function w5(ctx){
+  ctx.N=PURPOSE.length+1+1+1;
+  await story(ctx,'第五關 生活中的聲與光','生活中到處都在利用<b>聲音和光</b>！它們可以達成<b>警示、指示、裝飾、娛樂</b>等目的。');if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第五關 A　聲光分類卡',title:'它主要的目的是什麼？',items:PURPOSE,
+    zones:[{k:'warn',label:'🚨 警示',bg:'linear-gradient(#F59A8A,#E2523A)'},{k:'guide',label:'🧭 指示',bg:'linear-gradient(#7CB6F2,#3B8BEB)'},{k:'deco',label:'🎄 裝飾',bg:'linear-gradient(#8FD3AC,#2EAF6B)'},{k:'fun',label:'🎆 娛樂',bg:'linear-gradient(#C9A6F5,#9B6BEB)'}],okMsg:'警示提醒危險、指示告訴方向、裝飾讓環境更漂亮、娛樂讓大家同樂。'});if(!ctx.alive())return;
+  await qStep(ctx,'第五關 A　想一想',{q:'腳踏車的<b>車鈴</b>和行人穿越號誌的<b>小綠人</b>，各是什麼目的？',opts:['車鈴是警示，小綠人是指示','車鈴是裝飾，小綠人是娛樂','兩個都是娛樂','車鈴是指示，小綠人是警示'],hint:'車鈴提醒別人注意；小綠人告訴你可以走了。',explain:'車鈴提醒注意是<b>警示</b>；小綠人告訴行人可以通行是<b>指示</b>。'});if(!ctx.alive())return;
+  await solarGame(ctx,{tag:'第五關 B　陽光變身'});if(!ctx.alive())return;
+  await qStep(ctx,'第五關 B　太陽能',{q:qimg('calc','style="max-width:180px"')+'太陽能計算機不用電池也能工作，是因為？',opts:['太陽能板把光能轉換成電能','計算機裡面有很多聲音','按鍵會自己發電','它其實藏了電池'],hint:'遮住太陽能板時，螢幕怎麼了？',explain:'<b>太陽能板能將光能轉換成電能</b>，生活中還有太陽能路燈、太陽能熱水器等。'});
+}
+async function w6(ctx){
+  const Q=shuffle(BOSSQ).slice(0,10);ctx.N=Q.length;
+  await story(ctx,'魔王關 黑暗噪音怪','糟糕！<b>黑暗噪音怪</b>把城市變得又黑又吵！<br>用你學到的聲光知識回答問題，每答對一題，就射出一道光打它！');if(!ctx.alive())return;
+  await bossGame(ctx,Q);
+}
+function shakeInput(i){i.focus();shake(i)}
+function home(){
+  const bzN=(function(){try{return localStorage.getItem('bz_name')||''}catch(e){return ''}})();
+  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(()=>{if(!CUR)home()});}
+  CUR=null;app.innerHTML='';app.append(header());
+  const pl=player();
+  const input=el('input',{id:'nm',placeholder:'輸入你的名字',maxlength:'12',value:DB.current||''});if(bzN)input.readOnly=true;
+  const names=Object.keys(DB.players);
+  app.append(el('div',{class:'panel hero'},
+    el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期・四上自然：有趣的聲光現象'),
+      el('p',{},'跟著小光動手玩實驗！找出光源、讓雷射光直直走、移動手電筒變影子、轉鏡子把光送到終點，再敲鼓聽聲音怎麼傳，最後打倒黑暗噪音怪。每關會計時，分數一樣時比誰的時間短。'),
+      el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(()=>{if(!CUR)home()})}},'就是我')),
+      names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
+    el('div',{html:HERO_ART})));
+  const grid=el('div',{class:'worlds'});
+  WORLDS.forEach((w,i)=>{
+    const unlocked=i===0||(pl&&pl.stars[i-1]>=1);
+    const b=el('button',{class:'world'+(w.boss?' boss':'')+(unlocked?'':' locked'),onclick:()=>{if(!pl)return shakeInput(input);if(unlocked)play(i)}},
+      el('div',{class:'ico',style:'background:'+w.color,html:'<svg width="56" height="56" viewBox="0 0 64 64">'+w.ico+'</svg>'}),
+      el('div',{},el('h3',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),el('div',{class:'sub'},w.sub),
+        el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(unlocked?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 上一關拿到 1 顆星就打開</span>')})));
+    if(!unlocked)b.setAttribute('aria-disabled','true');
+    grid.append(b)});
+  app.append(grid);
+  app.append(el('div',{class:'row'},el('button',{class:'ghost',onclick:()=>board(0)},'排行榜'),pl?el('button',{class:'ghost',onclick:card},'我的成績卡'):null));
+}
+
+/* ---------- 排行榜 ---------- */
+async function board(tab=0){
+  if(typeof tab!=='number')tab=0;
+  app.innerHTML='';app.append(header());
+  const tabs=['總分',...WORLDS.map(w=>w.boss?'魔王關':w.name)];
+  let rows=[],failed=false;
+  if(REMOTE){app.append(el('div',{class:'panel'},'正在讀取排行榜…'));try{rows=await cloudBoard(tab===0?'total':WKEY[tab-1])}catch(e){failed=true}if(window.bzStats)await bzStats(GAME);app.innerHTML='';app.append(header())}
+  else rows=Object.entries(DB.players).map(([n,p])=>{const tm=p.time||[];const b=p.best;return tab===0?{n,v:b.reduce((a,c)=>a+c,0),t:tm.reduce((a,c,i)=>a+(b[i]>0?(c||0):0),0)}:{n,v:b[tab-1]||0,t:tm[tab-1]}}).filter(r=>r.v>0).sort(cmpRow);
+  const tbl=el('table',{class:'lb'},el('tr',{},el('th',{},'名次'),el('th',{},'名字'),REMOTE?el('th',{style:'text-align:right'},'次數'):null,el('th',{style:'text-align:right'},'時間'),el('th',{style:'text-align:right'},'分數')));
+  rows.forEach((r,i)=>tbl.append(el('tr',{class:r.n===DB.current?'me':''},el('td',{},i<3?['🥇','🥈','🥉'][i]:String(i+1)),el('td',{},r.n+(REMOTE&&window.bzTag?bzTag(GAME,r.n):'')),REMOTE?el('td',{style:'text-align:right'},String(window.bzPlays?bzPlays(GAME,r.n):0)):null,el('td',{style:'text-align:right'},fmt(r.t)),el('td',{class:'n'},String(r.v)))));
+  let armed=false;
+  const clr=el('button',{class:'ghost',onclick:()=>{if(!armed){armed=true;clr.textContent='再按一次確定清除';clr.className='warn';return}DB={players:{},current:''};save();home()}},'清除這台裝置的紀錄');
+  app.append(el('div',{class:'panel',style:'display:flex;flex-direction:column;gap:12px'},
+    el('h2',{style:'font-size:24px'},REMOTE?'全校排行榜（前 30 名）':'排行榜（這台裝置）'),
+    el('div',{class:'tabs'},tabs.map((t,i)=>el('button',{class:i===tab?'on':'',onclick:()=>board(i)},t))),
+    failed?el('p',{class:'small'},'排行榜暫時連不上，請確認網路後按「重新整理」。'):rows.length?el('div',{style:'overflow-x:auto'},tbl):el('p',{class:'small'},'還沒有人上榜。輸入名字開始玩，第一名就是你！'),
+    el('p',{class:'small'},'分數高的排前面；分數一樣，時間短的排前面。'+(REMOTE?'🏆 = 每一關都過關；次數 = 總共玩了幾關。':'這個版本的排行榜只記在這台裝置上。'))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖'),REMOTE?el('button',{class:'ghost',onclick:()=>board(tab)},'重新整理'):clr));
+}
+
+/* ---------- 成績卡 ---------- */
+function card(){
+  const p=player();if(!p)return home();
+  const total=p.best.reduce((a,b)=>a+b,0);
+  const d=new Date();const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  app.innerHTML='';app.append(header());
+  app.append(el('div',{class:'panel'},el('div',{class:'card'},
+    el('h2',{style:'font-size:24px'},'聲光探險隊 成績卡'),
+    el('div',{},'名字：'+DB.current+'　　日期：'+ds),
+    WORLDS.map((w,i)=>el('div',{html:(w.boss?'魔王關':'世界 '+(i+1)+' '+w.name)+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])})),
+    el('div',{style:'font-family:var(--display);font-size:22px'},'總分 '+total+'　星星 '+p.stars.reduce((a,b)=>a+b,0)+' / '+(NW*3)))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖')));
+}
+
+/* ---------- 遊戲框架 ---------- */
+let CUR=null;
+function play(i){
+  const w=WORLDS[i];app.innerHTML='';
+  const sc=el('span',{class:'score'},'0 分');const tm=el('span',{class:'score',style:'color:var(--ink)'},'⏱ 0:00');
+  const bar=el('i');const stage=el('div',{class:'stage'});const t0=Date.now();
+  const token={};CUR=token;
+  const timer=setInterval(()=>{if(CUR!==token){clearInterval(timer);return}tm.textContent='⏱ '+fmt((Date.now()-t0)/1000||0.4)},500);
+  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 地圖'),el('h2',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
+  const ctx={stage,score:0,max:0,step:0,N:1,alive:()=>CUR===token,
+    add(n){this.score+=n;sc.textContent=this.score+' 分'},
+    tick(got,pts){this.max+=pts;this.add(got);bar.style.width=(++this.step/this.N*100)+'%'}};
+  window.scrollTo(0,0);
+  w.run(ctx).then(()=>{if(CUR!==token)return;clearInterval(timer);finish(i,ctx.score,ctx.max,Math.max(1,Math.round((Date.now()-t0)/1000)))});
+}
+function finish(i,score,max,secs){
+  const p=player();score=Math.max(0,score);let st=starsFor(score,max||1);if(WORLDS[i].boss&&score<max)st=Math.min(st,2);
+  const isBest=better(score,secs,p.best[i],p.time[i]);
+  if(isBest){p.best[i]=score;p.time[i]=secs}
+  p.stars[i]=Math.max(p.stars[i],st);p.plays++;save();
+  CUR=null;app.innerHTML='';app.append(header());
+  const msg=st===3?'太厲害了，你是聲光小博士！':st===2?'很棒！再挑戰一次拿三顆星？':st===1?(i<NW-1?'過關了！下一關已經打開。':'過關了！黑暗噪音怪被打倒，世界又亮又好聽了！'):'再練習一次，拿到 1 顆星就能過關。';
+  const up=REMOTE?el('div',{class:'small'},'成績上傳中…'):null;
+  if(REMOTE&&window.bzLog)bzLog(GAME,WKEY[i],score,st>=1);
+  if(REMOTE)pushScore(i,secs).then(r=>{up.textContent='已登記到全校排行榜！這一關你目前第 '+r+' 名。'}).catch(()=>{up.textContent='連線失敗，成績先存在這台裝置，下次玩完會一起上傳。'});
+  app.append(el('div',{class:'panel result'},
+    el('h2',{style:'font-size:26px'},WORLDS[i].name+' 完成'),
+    el('div',{class:'bigstars',html:'★'.repeat(st)+'<span class="off">'+'★'.repeat(3-st)+'</span>'}),
+    el('div',{style:'font-family:var(--display);font-size:30px;color:var(--leaf-d)'},score+' / '+max+' 分'),
+    el('div',{style:'font-family:var(--display);font-size:20px'},'用時 '+fmt(secs)+(p.time[i]&&!isBest?'　（最佳 '+p.best[i]+' 分・'+fmt(p.time[i])+'）':'')),
+    isBest&&score>0?el('div',{class:'chip'},'新紀錄！'):null,up,el('p',{},msg),
+    el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<NW-1&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一關'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
+  sfx(st>0);
+}
+function waitBtn(parent,label){return new Promise(r=>{const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();r()};parent.append(b);b.focus({preventScroll:true})})}
+function intro(ctx,tag,text){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:text}));return waitBtn(S,'開始 →')}
+
+/* ====== 玩法 1：拖曳分類（可限時） ======
+   zones:[{k,label,bg}]  items:[{n,z,why}]  答錯：卡片回到原處，說明為什麼 */
+function sortGame(ctx,{tag,title,zones,items,limit=0,pts=10,okMsg}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';
+    const cd=limit?el('span',{class:'cd'}):null;
+    S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),cd),el('div',{class:'q',html:title}),
+      el('div',{class:'small'},'把卡片拖到正確的地方；也可以先點卡片，再點地方。'));
+    const zw=el('div',{class:'zones z'+zones.length});const ZE={};
+    zones.forEach(z=>{const d=el('div',{class:'zone',style:'background:'+z.bg,'data-z':z.k},el('div',{class:'zh'},z.label),el('div',{class:'zin'}));ZE[z.k]=d;zw.append(d);
+      d.addEventListener('click',()=>{if(sel)drop(sel,z.k)})});
+    const tray=el('div',{class:'tray'});const fb=el('div',{class:'fb',hidden:''});
+    S.append(zw,tray,fb);
+    let sel=null,left=items.length,done=false,tid=0;const W=new Map();
+    const zl=k=>zones.find(z=>z.k===k).label;
+    shuffle(items).forEach(it=>{const c=acard(it.n,'drag');if(AUTOTEST)c.dataset.ans=it.z;it.el=c;tray.append(c);
+      c.addEventListener('click',e=>{if(c.classList.contains('placed'))return;e.stopPropagation();if(done||c._dragged)return;if(sel)sel.el.classList.remove('sel');if(sel===it){sel=null;return}sel=it;c.classList.add('sel')});
+      dragable(c,(x,y)=>{const z=under(x,y,'.zone');if(z)drop(it,z.dataset.z)},(x,y)=>{const z=under(x,y,'.zone');Object.values(ZE).forEach(d=>d.classList.toggle('hot',d===z))})});
+    function drop(it,k){if(done||it.el.classList.contains('placed'))return;it.el.classList.remove('sel');sel=null;
+      if(it.z===k){const p=ptsFor(pts,W.get(it)||0);ctx.tick(p,pts);sfx(true);it.el.classList.add('placed','pop');ZE[k].querySelector('.zin').append(it.el);
+        fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+it.n+' 放對了！'+(it.ok||'');if(--left===0)end()}
+      else{W.set(it,(W.get(it)||0)+1);sfx(false);shake(it.el);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+it.n+' 不是放在「'+zl(k)+'」。'+it.why}}
+    function end(timeout){if(done)return;done=true;clearInterval(tid);
+      if(timeout){const rest=items.filter(it=>!it.el.classList.contains('placed'));rest.forEach(it=>{ctx.tick(0,pts);it.el.classList.add('placed','missed');ZE[it.z].querySelector('.zin').append(it.el)});
+        fb.hidden=false;fb.className='fb bad';fb.innerHTML='⏰ 時間到！虛線框的卡片是你還沒放的，看看它們應該在哪一邊。'}
+      else if(okMsg){fb.hidden=false;fb.className='fb ok';fb.innerHTML='🎉 全部放好了！'+okMsg}
+      waitBtn(S,'下一步 →').then(res)}
+    if(limit){const t0=Date.now();const upd=()=>{if(!ctx.alive()){clearInterval(tid);return}const r=Math.max(0,limit-Math.floor((Date.now()-t0)/1000));cd.textContent='⏳ 剩 '+r+' 秒';if(r<=0)end(true)};upd();tid=setInterval(upd,250)}
+  });
+}
+
+/* ====== 玩法 5：○× 快問快答（每題限時） ====== */
+function oxGame(ctx,{tag,items,secs=15,pts=10,ask='這句話對嗎？'}){
+  return new Promise(async res=>{
+    const S=ctx.stage;
+    for(const [i,it] of shuffle(items).entries()){
+      if(!ctx.alive())return;
+      await new Promise(next=>{
+        S.innerHTML='';const bar=el('i');
+        S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'第 '+(i+1)+' / '+items.length+' 題')),
+          el('div',{class:'tbar'},bar),el('div',{class:'q'},ask),el('div',{class:'scene'},it.s));
+        const fb=el('div',{class:'fb',hidden:''});let done=false;const t0=Date.now();
+        const o=el('button',{class:'o','aria-label':'正確'},'○'),x=el('button',{class:'x','aria-label':'錯誤'},'×');
+        if(AUTOTEST)(it.ok?o:x).dataset.ans='1';
+        const ans=v=>{if(done)return;done=true;clearInterval(tid);o.disabled=x.disabled=true;
+          if(v===it.ok){sfx(true);ctx.tick(pts,pts);fb.className='fb ok';fb.innerHTML='✔ 答對了！'+it.exp}
+          else{sfx(false);ctx.tick(0,pts);fb.className='fb bad';fb.innerHTML=(v===null?'⏰ 時間到！':'✘ ')+(it.why||it.exp||'')}
+          fb.hidden=false;(it.ok?o:x).style.outline='5px solid var(--sun)';waitBtn(S,'下一題 →').then(next)};
+        o.onclick=()=>ans(true);x.onclick=()=>ans(false);
+        const tid=setInterval(()=>{if(!ctx.alive()){clearInterval(tid);return}const r=1-(Date.now()-t0)/1000/secs;bar.style.width=Math.max(0,r*100)+'%';if(r<=0)ans(null)},100);
+        S.append(el('div',{class:'ox'},o,x),fb);
+      });
+    }
+    res();
+  });
+}
+
+/* ====== 一般選擇題（魔王關用）：答錯給提示可重答，第 3 次才揭曉 ====== */
+function pick(parent,{q,opts,ans=0,hint,explain,pts=10}){
+  return new Promise(res=>{
+    const box=el('div',{class:'qbox'});box.append(el('div',{class:'q',html:q}));
+    const wrap=el('div',{class:'opts'});const fb=el('div',{class:'fb',hidden:''});const btns=[];let done=false,wrong=0;
+    const end=got=>{done=true;btns.forEach(b=>b.disabled=true);btns[ans].classList.add('ok');btns[ans].disabled=false;
+      const nx=el('button',{},'下一題 →');nx.onclick=()=>{box.remove();res(got)};box.append(el('div',{class:'ctrl'},nx));nx.focus({preventScroll:true})};
+    shuffle(opts.map((_,i)=>i)).forEach(i=>{const o=opts[i];
+      const b=el('button',{},o);if(AUTOTEST&&i===ans)b.dataset.ans='1';
+      b.onclick=()=>{if(done||b.disabled)return;
+        if(i===ans){b.classList.add('ok');sfx(true);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 答對了！'+explain;end(ptsFor(pts,wrong))}
+        else{wrong++;b.classList.add('bad');b.disabled=true;sfx(false);fb.hidden=false;fb.className='fb bad';
+          if(wrong>=2){fb.innerHTML='答案是「'+opts[ans]+'」。'+explain;end(0)}else fb.innerHTML='✘ 💡 提示：'+hint+' 再試一次！'}};
+      btns[i]=b;wrap.append(b)});
+    box.append(wrap,fb);parent.append(box);
+  });
+}
+
+
+if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
+home();
+})();
+</script>
+</body></html>
