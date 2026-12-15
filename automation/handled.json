@@ -6,5 +6,5 @@
   {"key": "三|揭開「溶解」的神秘面紗", "row": 18, "started": "2026-12-10", "branch": "game/dissolve-lab", "status": "PR 29 已上線（2026-12-10）；v2 改版 PR 35 已上線（2026-12-11）"},
   {"key": "四|文字星球探險記", "row": 20, "started": "2026-12-11", "branch": "game/word-planet", "status": "PR 已開，等 pi 測試合併"}
   ,{"key": "四|有趣的聲光現象-四年級自然", "row": 15, "started": "2026-12-14", "branch": "game/sound-light", "status": "PR 41 已上線（2026-12-15）"}
-  ,{"key": "五|神秘的天空", "row": 19, "started": "2026-12-15", "branch": "game/mystic-sky", "status": "PR 43 已開，等 pi 測試合併"}
+  ,{"key": "五|神秘的天空", "row": 19, "started": "2026-12-15", "branch": "game/mystic-sky", "status": "PR 43 已上線（2026-12-15）"}
 ] }
