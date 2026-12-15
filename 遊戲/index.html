@@ -453,9 +453,9 @@ const SUBJ_ORDER = ["國語","數學","自然","社會","英文","邏輯"];
 
 const grid = document.getElementById('grid');
 const hrefOf = g => './' + encodeURIComponent(g.folder) + '/' + g.file;
-/* 分享連結：網址後面加 ?g=卡片編號（例如 ?g=18），登入後直接進那個遊戲 */
+/* 分享連結：短網址 /卡片編號（例如 gamebook-beast.netlify.app/18，由 _redirects 轉成 ?g=18），登入後直接進那個遊戲 */
 const target = GAMES[(parseInt(new URLSearchParams(location.search).get('g'), 10) || 0) - 1] || null;
-const shareUrl = g => location.origin + location.pathname.replace(/index\.html$/, '') + '?g=' + (GAMES.indexOf(g) + 1);
+const shareUrl = g => location.origin + location.pathname.replace(/index\.html$/, '') + (GAMES.indexOf(g) + 1);
 const gameName = g => g.title + (g.ver ? `（${g.ver}版）` : '');
 const LS = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}} };
 /* 年級跟著學生代碼記（不是跟著手機）：兄弟姊妹用同一支手機，各自登入就看到各自的年級 */
@@ -671,7 +671,7 @@ const toast = document.createElement('div'); toast.className = 'toast'; toast.se
 let toastT; function showToast(t){ toast.textContent = t; toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>toast.classList.remove('show'), 2600); }
 async function shareGame(g){
   const url = shareUrl(g), text = `倍思學院遊戲書房：${gameName(g)}`;
-  if(navigator.share){ try{ await navigator.share({ title: text, text, url }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+  if(navigator.share){ try{ await navigator.share({ text, url }); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
   try{ await navigator.clipboard.writeText(url); showToast('已複製連結，可以貼到 LINE 給家長了'); }
   catch(e){ window.prompt('複製這個連結：', url); }
 }
