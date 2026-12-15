@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#A8401A"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>地下室科學怪人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/* 版面：披薩火焰橘＋實驗室青綠；上方題目，下方操作區 */
+:root{
+  --bg:#FBEFE6; --panel:#FFFFFF; --panel2:#FFF3EA; --ink:#2E211C; --soft:#7A6258; --line:#F0D2BE;
+  --leaf:#E2602A; --leaf-d:#A8401A; --sun:#FFC83D; --sun-d:#C99512; --sky:#2F9FB0; --coral:#E2523A; --coral-d:#A8321E;
+  --soil:#C98A4B; --water:#3D9BE0; --air:#9AD5F5;
+  --display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px;
+  background-image:radial-gradient(circle at 90% 6%,#FFD9B8 0 60px,transparent 61px),radial-gradient(ellipse at 50% 110%,#F3C9AE,transparent 60%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+b{color:var(--leaf-d);font-weight:700}
+button{font-family:var(--display);font-size:18px;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;background:var(--sun);color:#3A2A00;box-shadow:0 3px 0 var(--sun-d);transition:transform .08s;min-height:48px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sun-d)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 #E6B89C;border:2px solid var(--line)}
+button.warn{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral-d)}
+button:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:28px;color:var(--leaf-d)}
+.chip{font-family:var(--display);background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:16px}
+.panel{background:var(--panel);border-radius:20px;padding:18px;border:2px solid var(--line);box-shadow:0 4px 0 #EDC7B0}
+.hero{display:grid;grid-template-columns:1fr 150px;gap:14px;align-items:center;background:linear-gradient(135deg,#FFFFFF 55%,#FFE3CC)}
+.hero>*,.world>*,.stage>*,.gamehead>*{min-width:0}
+.hero p{margin:4px 0 0;color:var(--soft)}
+.namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.namerow input{flex:1 1 200px;width:100%;min-width:0;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--body)}
+.players{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.players button{font-size:15px;padding:4px 12px;min-height:36px;box-shadow:none;background:var(--panel2);color:var(--ink)}
+.players button.on{background:var(--sun)}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.worlds .boss{grid-column:1/-1}
+@media (max-width:520px){.worlds{grid-template-columns:1fr}.hero{grid-template-columns:1fr 90px}.namerow button{flex:1 1 100%}.logo h1{font-size:24px}.world{grid-template-columns:56px 1fr}.world .ico{width:56px;height:56px}.world .ico svg{width:44px;height:44px}}
+.world{position:relative;text-align:left;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E6B89C;border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.world.boss{border-color:#E7B74A;background:linear-gradient(120deg,#FFFFFF,#FFF1C4)}
+.world .ico{width:72px;height:72px;border-radius:16px;display:grid;place-items:center}
+.world h3{font-size:21px}
+.world .sub{font-family:var(--body);font-size:14px;color:var(--soft);line-height:1.4}
+.world .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.stars{color:#F2A900;letter-spacing:2px}
+.stars .off{color:#F3DCCD}
+.world.locked{opacity:.55}
+.world .lock{font-family:var(--body);font-size:14px;color:var(--coral)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.gamehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gamehead h2{font-size:23px;flex:1 1 auto}
+.score{font-family:var(--display);font-size:20px;color:var(--leaf-d);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#F3DCCD;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);width:0;transition:width .3s}
+.stage{background:var(--panel);border-radius:20px;border:2px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 0 #EDC7B0}
+.sub-h{font-family:var(--display);font-size:15px;color:#fff;background:var(--leaf);border-radius:999px;padding:2px 12px;align-self:flex-start}
+.tag{font-family:var(--display);color:var(--soft);font-size:15px}
+.q{font-family:var(--display);font-size:21px;line-height:1.5}
+.qbox{display:flex;flex-direction:column;gap:10px}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 #E6B89C;border:2px solid var(--line);text-align:left;font-size:18px}
+.opts button.ok,.ok-b{background:var(--leaf)!important;color:#fff!important;box-shadow:0 3px 0 var(--leaf-d)!important;opacity:1}
+.opts button.bad{background:var(--coral)!important;color:#fff!important;box-shadow:0 3px 0 var(--coral-d)!important}
+.fb{border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.55}
+.fb.ok{background:#E2F6E9;color:#1C5E3A;border:2px solid #8FD3AC}
+.fb.bad{background:#FFE9E4;color:#8A2E20;border:2px solid #F3A797}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big{font-size:22px;padding:14px 26px}
+.small{font-size:14px;color:var(--soft)}
+/* 物質圖卡 */
+.ac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:86px;min-height:92px;padding:6px 4px;border-radius:16px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #E6B89C;font-family:var(--display);font-size:15px;line-height:1.2;color:var(--ink);text-align:center;user-select:none;-webkit-user-select:none}
+.ac .em{font-size:38px;line-height:1.1;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBEA,#FFE9A8)}
+.ac .em img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.emj,.hero-art text{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.em svg,.e svg{width:96%;height:96%}
+.e svg{width:30px;height:30px;vertical-align:middle}
+.ac.drag{cursor:grab;touch-action:none}
+.ac.sel{outline:4px solid var(--sky);outline-offset:1px;transform:translateY(-3px)}
+.ac.lift{opacity:.35}
+.ac.placed{box-shadow:none;cursor:default;width:72px;min-height:78px;font-size:13px}
+.ac.placed .em{width:42px;height:42px;font-size:28px}
+.ac.missed{border-color:var(--coral);border-style:dashed}
+.dragghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;opacity:.95;transform-origin:center}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:16px;background:var(--panel2);border:2px dashed var(--line);min-height:60px}
+.zones{display:grid;gap:8px}
+.zones.z3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zones.z2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zone{border-radius:16px;padding:8px;min-height:150px;border:3px solid transparent;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s}
+.zone.hot{border-color:var(--sun)}
+.zone .zh{font-family:var(--display);font-size:19px;text-align:center;color:#fff;text-shadow:0 1px 2px #0005}
+.zone .zin{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+@media (max-width:520px){.zone .zh{font-size:16px}.ac{width:76px;font-size:14px}.ac .em{width:46px;height:46px;font-size:32px}.ac.placed{width:62px}}
+.cd{font-family:var(--display);font-size:20px;color:var(--coral);font-variant-numeric:tabular-nums}
+/* 配對卡 */
+.pairbox{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.target{border:3px dashed var(--sun);border-radius:18px;padding:10px 14px;min-height:64px;flex:1 1 240px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft);font-family:var(--display);background:#FFFBEA}
+.target.hot{background:#FFF0B8}
+.texts{display:grid;gap:8px}
+.tcard{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #E6B89C;text-align:left;font-family:var(--body);font-size:17px;touch-action:none}
+.tcard.lift{opacity:.35}
+.tcard.bad{background:#FFE9E4;border-color:var(--coral)}
+.ac.big{width:120px;min-height:130px;font-size:19px}
+.ac.big .em{width:80px;height:80px;font-size:56px}
+.ac.big .em img{width:80px;height:80px}
+/* 跑道 */
+.track{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:linear-gradient(90deg,#C98A4B 0,#D9A066 100%)}
+.lane{position:relative;height:74px;border-radius:10px;background:repeating-linear-gradient(90deg,#E8B983 0 28px,#E1AE74 28px 56px);border:2px solid #B3773C}
+.lane::after{content:"🏁";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:26px}
+.runner{position:absolute;left:4px;top:4px;height:62px;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;border-radius:999px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 #E6B89C;font-family:var(--display);font-size:16px;transition:left 1.1s cubic-bezier(.4,1.4,.6,1);min-height:0;color:var(--ink)}
+.runner .em{font-size:34px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFFBEA,#FFE9A8)}
+.runner .em img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.runner:disabled{opacity:1}
+.runner.no{opacity:.75}
+.runner.win{left:calc(100% - 150px);background:var(--leaf);color:#fff;box-shadow:0 3px 0 var(--leaf-d)}
+.runner.no{background:#FFE9E4;border-color:var(--coral)}
+/* 連連看 */
+.link{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px 60px;touch-action:none}
+.link svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.link .col{display:flex;flex-direction:column;gap:10px}
+.link button{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #E6B89C;font-size:17px;text-align:left;padding:8px 10px;touch-action:none}
+.link button .e{font-size:28px}
+.link button.sel{outline:4px solid var(--sky)}
+.link button.done{background:#E2F6E9;border-color:var(--leaf)}
+@media (max-width:520px){.link{gap:10px 34px}.link button{font-size:15px;padding:6px 8px}.link button .e{font-size:22px}}
+/* ○× */
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{font-size:48px;padding:14px;line-height:1}
+.ox .o{background:var(--leaf);color:#fff;box-shadow:0 4px 0 var(--leaf-d)}
+.ox .x{background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coral-d)}
+.scene{font-family:var(--display);font-size:22px;line-height:1.5;background:#FFFBEA;border:2px solid #F2D78A;border-radius:18px;padding:16px}
+.tbar{height:8px;border-radius:99px;background:#F7D9D2;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--coral);width:100%}
+/* 魔王 */
+.boss-row{display:flex;align-items:center;gap:12px}
+.boss-row svg{width:72px;height:72px;flex:none}
+.hp{flex:1;height:18px;border-radius:99px;background:#F5E2EC;overflow:hidden;border:2px solid #C8669A}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#F07A6A,#C94E8A);transition:width .4s}
+.result{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.result .bigstars{font-size:56px;color:#F2A900;letter-spacing:6px}
+.result .bigstars .off{color:#F3DCCD}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:6px 12px;min-height:40px;background:var(--panel2);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.tabs button.on{background:var(--sun)}
+table.lb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lb td,.lb th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.lb th{font-family:var(--display);font-weight:400;color:var(--soft)}
+.lb td.n{text-align:right;font-family:var(--display);font-size:19px}
+.lb tr.me td{background:#FFF4C9}
+.card{border:3px dashed var(--sun);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;background:#FFFBEA}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- 地下室科學怪人 ---- */
+.ac.txt{width:132px;min-height:60px;font-size:16px;padding:8px 6px}
+.ac.txt .em{display:none}
+.ac.txt.placed{width:112px;min-height:50px;font-size:14px}
+.zone{min-height:120px}
+@media (max-width:520px){.ac.txt{width:118px;font-size:15px}.ac.txt.placed{width:96px;font-size:13px}.zones.z3 .zone .zh{font-size:14px}}
+.guide{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center}
+.guide .mas{width:70px;height:84px}
+.guide .mas.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-10px)}}
+.tip{font-family:var(--display);font-size:18px;line-height:1.55;background:#FFFBEA;border:2px solid #F2D78A;border-radius:16px;padding:10px 14px}
+.tip.bad{background:#FFE9E4;border-color:#F3A797;color:#8A2E20}.tip.ok{background:#E2F6E9;border-color:#8FD3AC;color:#1C5E3A}
+@media (max-width:520px){.guide{grid-template-columns:56px 1fr}.guide .mas{width:56px;height:68px}.tip{font-size:16px}}
+.lab{display:block;width:100%;height:auto;max-height:56vh;border-radius:18px;border:2px solid var(--line);user-select:none;-webkit-user-select:none;background:#fff}
+.lab text{font-family:var(--display)}
+.flick{animation:flick .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flick{to{transform:scale(1.08,.94)}}
+.smoke{animation:smk 2s ease-out forwards}@keyframes smk{to{opacity:0;transform:translateY(-14px)}}
+/* LINE 式對話 */
+.chat{display:flex;flex-direction:column;gap:8px;background:#C9D9DC;border-radius:18px;padding:12px;min-height:200px;max-height:52vh;overflow-y:auto}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.msg .av{width:40px;height:40px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
+.msg .av svg{width:38px;height:38px}
+.msg .bb{background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:17px;line-height:1.5}
+.msg .who{font-size:12px;color:#2F5A60;margin-bottom:2px}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg.me .bb{background:#8DE07A;border-radius:16px 16px 4px 16px}
+.msg.pop{animation:pop .25s}
+.typing .bb{color:#7A86A8;letter-spacing:3px}
+.chopts{display:grid;gap:8px}
+.chopts button{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #E6B89C;text-align:left;font-family:var(--body);font-size:17px}
+/* 步驟排序 */
+.olist{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:st}
+.olist li::before{counter-increment:st;content:counter(st) '. ';color:#1C5E3A}
+.olist li{background:#E2F6E9;border:2px solid #8FD3AC;border-radius:14px;padding:8px 12px;font-family:var(--display);font-size:17px}
+.olist li .small{font-family:var(--body)}
+.otray{display:grid;gap:8px}
+.otray button{background:var(--panel2);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #E6B89C;text-align:left;font-family:var(--body);font-size:17px}
+/* 配對 */
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.match button{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #E6B89C;text-align:left;font-family:var(--body);font-size:16px;line-height:1.4;padding:8px 10px;flex:1}
+.match button.sel{outline:4px solid var(--sky)}
+.match button.done{background:#E2F6E9;border-color:#2EAF6B;box-shadow:none}
+.boss-stage{position:relative;height:230px;border-radius:20px;overflow:hidden;border:3px solid #5A2A10;background:#3A3230}
+.boss-stage svg{position:absolute;inset:0;width:100%;height:100%}
+.boss-stage .room{transition:fill .8s}
+.hp i{background:linear-gradient(90deg,#C98A5A,#8A3A12)}
+.hp{border-color:#8A3A12;background:#F3E2D6}
+.foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
+
+</style>
+</head><body style="margin:0">
+<a class="bz-back"  href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
+<script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
+<script class="bz-session">(function(){var U="https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/ping_code",K="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function kick(m){try{["bz_code","bz_name","yb_name"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("bz_msg",m)}catch(e){}location.replace("../index.html")}function ping(){var c=g("bz_code"),s=g("bz_sid");if(!c||!s||document.hidden)return;fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_code:c,p_sid:s})}).then(function(r){return r.ok?r.json():null}).then(function(r){if(!r)return;if(r.ok===false)kick("這組代碼已停用，請向老師確認。");else if(r.mine===false)kick("這組代碼已經在其他裝置登入，這台裝置先登出了。")}).catch(function(){})}setTimeout(ping,2000);setInterval(ping,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()})})();</script>
+<script src="../bz-stats.js"></script>
+<div class="wrap" id="app"></div>
+<footer class="foot">© 倍思學院 版權所有</footer>
+
+<script>
+(()=>{
+/* ---------- 工具 ---------- */
+const app=document.getElementById('app');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AUTOTEST=location.hash==='#autotest';
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+let actx=null;
+function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+const ptsFor=(pts,wrong)=>[pts,Math.round(pts*.6),Math.round(pts*.3)][wrong]||0;
+
+/* 拖曳（手指或滑鼠）；放開時回傳座標。也支援「先點卡片再點位置」 */
+function dragable(node,onDrop,onHover){
+  node.addEventListener('pointerdown',e=>{
+    if(node.classList.contains('placed')||node.disabled)return;
+    const r=node.getBoundingClientRect();const sx=e.clientX,sy=e.clientY;let moved=false,ghost=null;
+    const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;
+      if(!moved){moved=true;ghost=node.cloneNode(true);ghost.classList.add('dragghost');ghost.classList.remove('sel');ghost.style.width=r.width+'px';document.body.append(ghost);node.classList.add('lift')}
+      ghost.style.transform=`translate(${ev.clientX-r.width/2}px,${ev.clientY-r.height/2}px) scale(1.05)`;if(onHover)onHover(ev.clientX,ev.clientY);ev.preventDefault()};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+      if(moved){ghost.remove();node.classList.remove('lift');node._dragged=true;setTimeout(()=>node._dragged=false,60);if(onHover)onHover(-1,-1);if(ev.type==='pointerup')onDrop(ev.clientX,ev.clientY)}};
+    addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  });
+}
+const under=(x,y,sel)=>{const t=x<0?null:document.elementFromPoint(x,y);return t&&t.closest(sel)};
+
+/* ---------- 紀錄 ---------- */
+const GAME='burnrust';
+const KEY='burnrust_v1',NW=5;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let DB=load();
+function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:Array(NW).fill(0),stars:Array(NW).fill(0),time:Array(NW).fill(0),plays:0};const p=DB.players[n];['best','stars','time'].forEach(k=>{while(p[k].length<NW)p[k].push(0)});return p}
+function better(s,t,os,ot){return s>os||(s===os&&s>0&&t>0&&(!ot||t<ot))}
+function fmt(sec){if(!sec)return '—';sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
+
+/* ====== Supabase（和其他遊戲同一個專案，資料存在 burnrust_scores 表） ====== */
+const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
+const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
+const WKEY=['w1','w2','w3','w4','boss'];
+const REMOTE=/*CLOUD_ON*/true;
+function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
+function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
+async function pullMine(){if(!REMOTE||!DB.current)return;try{
+  const rows=await sb('/rest/v1/burnrust_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,w4,boss)&select=world,score,secs,stars')||[];
+  const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
+    if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
+async function pushScore(i,secs){const p=player();const id=pid(DB.current);
+  const rank=await sb('/rest/v1/rpc/submit_burnrust',{p_world:WKEY[i],p_id:id,p_name:DB.current,p_score:p.best[i],p_secs:p.time[i]||secs,p_stars:p.stars[i]});
+  const tot=p.best.reduce((a,b)=>a+b,0),ts=p.time.reduce((a,b,k)=>a+(p.best[k]>0?(b||0):0),0)||secs;
+  await sb('/rest/v1/rpc/submit_burnrust',{p_world:'total',p_id:id,p_name:DB.current,p_score:tot,p_secs:ts,p_stars:p.stars.reduce((a,b)=>a+b,0)});
+  return rank}
+async function cloudBoard(world){const rows=await sb('/rest/v1/burnrust_scores?world=eq.'+world+'&select=name,score,secs&order=score.desc,secs.asc&limit=30')||[];return rows.map(r=>({n:r.name,v:r.score,t:r.secs}))}
+function starsFor(s,m){const r=s/m;return r>=.9?3:r>=.7?2:r>=.4?1:0}
+function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span></span>'}
+/* ---------- 圖片與圖示（全部內嵌 SVG） ---------- */
+const NS='http://www.w3.org/2000/svg';
+function sv(tag,attrs={},...kids){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}kids.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
+function thump(f=90,dur=.35,vol=.35){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.08);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur)}catch(e){}}
+const T=ms=>sleep(AUTOTEST||REDUCE?Math.min(ms,30):ms);
+function acard(n,cls=''){return el('div',{class:'ac txt '+cls},el('span',{class:'em'}),el('span',{class:'nm'},n))}
+
+/* 嚮導：實驗室小老鼠「起司」 */
+const MAS='<svg class="mas" viewBox="0 0 80 96" aria-hidden="true"><circle cx="18" cy="30" r="14" fill="#C9C3CF"/><circle cx="18" cy="30" r="8" fill="#F4B6C2"/><circle cx="62" cy="30" r="14" fill="#C9C3CF"/><circle cx="62" cy="30" r="8" fill="#F4B6C2"/><ellipse cx="40" cy="52" rx="24" ry="22" fill="#DCD6E2"/><path d="M22 80q18-14 36 0v12H22z" fill="#fff" stroke="#C9C3CF" stroke-width="2"/><path d="M38 70v22" stroke="#C9C3CF" stroke-width="2"/><circle cx="31" cy="48" r="8" fill="#fff" stroke="#2F7F86" stroke-width="3"/><circle cx="49" cy="48" r="8" fill="#fff" stroke="#2F7F86" stroke-width="3"/><path d="M39 48h2" stroke="#2F7F86" stroke-width="3"/><circle cx="32" cy="49" r="3" fill="#2A2230"/><circle cx="48" cy="49" r="3" fill="#2A2230"/><circle cx="40" cy="60" r="3.5" fill="#E2602A"/><path d="M34 64q6 4 12 0" stroke="#7A5A60" stroke-width="2" fill="none"/><path d="M22 60h-12M22 64h-11M58 60h12M58 64h11" stroke="#9A93A0" stroke-width="1.5"/><path d="M60 88q16 0 14-14" stroke="#F4B6C2" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 86h8v6h-8z" fill="#FFC83D"/></svg>';
+function guide(html,cls=''){const t=el('div',{class:'tip '+cls,html});const m=el('div',{html:MAS});
+  const box=el('div',{class:'guide'},m,t);box.say=(h,c='')=>{t.className='tip '+c;t.innerHTML=h;const s=m.firstChild;s.classList.remove('hop');void s.getBoundingClientRect();s.classList.add('hop')};return box}
+function head(S,tag,right){S.innerHTML='';S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),right||null))}
+function nextBtn(S,label,res){const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();window.__solve=null;res()};S.append(b);b.scrollIntoView&&b.scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'nearest'});return b}
+function story(ctx,tag,html){const S=ctx.stage;head(S,tag);S.append(guide(html));return waitBtn(S,'開始 →')}
+async function qStep(ctx,tag,q,pts=10){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag));const g=await pick(S,{...q,pts});ctx.tick(g,pts);return g}
+
+/* 對話頭像 */
+const AV={
+ 老闆:'<svg viewBox="0 0 40 40"><path d="M9 14q11-12 22 0v3H9z" fill="#fff" stroke="#ccc"/><circle cx="20" cy="23" r="10" fill="#F3C9A4"/><circle cx="16" cy="22" r="1.6" fill="#333"/><circle cx="24" cy="22" r="1.6" fill="#333"/><path d="M13 27q3-3 7 0q4-3 7 0" stroke="#5A3A1A" stroke-width="2.4" fill="none"/><path d="M6 40q14-10 28 0" fill="#C0392B"/></svg>',
+ 店員小美:'<svg viewBox="0 0 40 40"><path d="M8 26q0-20 12-20t12 20" fill="#3A2A2A"/><circle cx="20" cy="22" r="10" fill="#FFE0C4"/><circle cx="16" cy="22" r="1.6" fill="#333"/><circle cx="24" cy="22" r="1.6" fill="#333"/><path d="M16 26q4 3 8 0" stroke="#A0522D" stroke-width="1.6" fill="none"/><path d="M8 12h24v4H8z" fill="#E2602A"/><path d="M6 40q14-10 28 0" fill="#E2602A"/></svg>',
+ 合夥人:'<svg viewBox="0 0 40 40"><path d="M10 15q10-12 20 0z" fill="#2A2A3A"/><circle cx="20" cy="23" r="10" fill="#F0C8A0"/><circle cx="16" cy="22" r="1.6" fill="#333"/><circle cx="24" cy="22" r="1.6" fill="#333"/><path d="M16 27q4 2 8 0" stroke="#7A3E1E" stroke-width="1.6" fill="none"/><path d="M6 40q14-10 28 0" fill="#2F7F86"/><path d="M18 31l2 6 2-6z" fill="#FFC83D"/></svg>',
+ 我:'<svg viewBox="0 0 40 40"><path d="M8 18l2-10 4 5 3-8 3 7 4-7 3 8 4-5 1 10z" fill="#6B4A8A"/><circle cx="20" cy="23" r="10" fill="#C8E6C0"/><rect x="11" y="18" width="18" height="6" rx="3" fill="#2F7F86"/><circle cx="16" cy="21" r="2.2" fill="#BDF0F4"/><circle cx="24" cy="21" r="2.2" fill="#BDF0F4"/><path d="M16 28q4 3 8 0" stroke="#3A5A30" stroke-width="1.6" fill="none"/><path d="M6 40q14-10 28 0" fill="#fff" stroke="#ccc"/></svg>'
+};
+
+/* ====== 玩法：LINE 式連續對話（自動往下播，選出對的回覆） ====== */
+function chatGame(ctx,{tag,script}){
+  return new Promise(async res=>{
+    const S=ctx.stage;head(S,tag,el('span',{class:'small'},'選出最好的回覆'));
+    const box=el('div',{class:'chat'});const opts=el('div',{class:'chopts'});const fb=el('div',{class:'fb',hidden:''});S.append(box,fb,opts);
+    const add=(who,t)=>{const me=who==='我';const m=el('div',{class:'msg pop'+(me?' me':'')},el('div',{class:'av',html:AV[who]||AV.我}),el('div',{},me?null:el('div',{class:'who'},who),el('div',{class:'bb',html:t})));box.append(m);box.scrollTop=box.scrollHeight;return m};
+    for(const st of script){if(!ctx.alive())return;
+      if(st.who){const ty=el('div',{class:'msg typing'},el('div',{class:'av',html:AV[st.who]||''}),el('div',{class:'bb'},'•••'));box.append(ty);box.scrollTop=box.scrollHeight;
+        await sleep(AUTOTEST||REDUCE?30:650);ty.remove();add(st.who,st.t);await sleep(AUTOTEST?10:250);continue}
+      await new Promise(next=>{let wrong=0;opts.innerHTML='';const pts=st.pts||10;
+        shuffle(st.ask).forEach(o=>{const b=el('button',{},o.t);if(AUTOTEST&&o.ok)b.dataset.ans='1';
+          b.onclick=()=>{if(b.disabled)return;
+            if(o.ok){sfx(true);opts.innerHTML='';fb.hidden=true;add('我',o.t);ctx.tick(ptsFor(pts,Math.min(wrong,2)),pts);window.__solve=null;next()}
+            else{wrong++;sfx(false);b.disabled=true;shake(b);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+o.why}};
+          opts.append(b)});
+        window.__solve=()=>opts.querySelector('[data-ans]')?.click()});
+    }
+    await sleep(AUTOTEST?10:400);nextBtn(S,'下一步 →',res);
+  });
+}
+
+/* ====== 實驗器材（SVG） ====== */
+function candle(x,base,h=46){const g=sv('g',{transform:`translate(${x} ${base})`});
+  g.append(sv('ellipse',{cx:0,cy:0,rx:26,ry:6,fill:'#B9C3C9'}),sv('rect',{x:-8,y:-h,width:16,height:h,rx:3,fill:'#E2523A'}),sv('path',{d:`M0 ${-h}v-7`,stroke:'#333','stroke-width':2}));
+  const fl=sv('g',{transform:`translate(0 ${-h-8})`});const f=sv('g',{class:'flick'},sv('path',{d:'M0 0c-9-6-7-16 0-26c7 10 9 20 0 26z',fill:'#FFB020'}),sv('path',{d:'M0 -2c-4-3-3-8 0-13c3 5 4 10 0 13z',fill:'#FFF3B0'}));fl.append(f);g.append(fl);
+  g.flame=fl;g.setFlame=s=>{fl.style.transition='transform 1.2s, opacity 1.2s';fl.setAttribute('transform',`translate(0 ${-h-8}) scale(${Math.max(s,.01)})`);fl.style.opacity=s<=0?0:1;if(s<=0){g.append(sv('path',{class:'smoke',d:`M0 ${-h-10}q-6-8 0-16t0-16`,stroke:'#999','stroke-width':2,fill:'none',opacity:.7}))}};return g}
+function jar(x,base,w=86,h=120,lid=false){const g=sv('g',{transform:`translate(${x} ${base})`});
+  g.append(sv('path',{d:`M${-w/2} 0V${-h+16}q0-10 10-12h${w-20}q10 2 10 12V0`,fill:'rgba(190,230,240,.28)',stroke:'#7FB3C0','stroke-width':3}));
+  g.append(sv('path',{d:`M${-w/2+10} ${-h+20}v${h-34}`,stroke:'#fff','stroke-width':4,opacity:.7,'stroke-linecap':'round'}));
+  if(lid)g.append(sv('rect',{x:-w/2-8,y:-h-6,width:w+16,height:6,rx:2,fill:'#9FD6E6',stroke:'#5E9DAF'}));return g}
+function wool(x,y,c='#9AA0A6',r=18){const g=sv('g',{transform:`translate(${x} ${y})`});let d='';for(let i=0;i<9;i++){const a=i*0.7;d+=`M${(Math.cos(a)*r*.8).toFixed(1)} ${(Math.sin(a)*r*.5).toFixed(1)}q${(r*.6).toFixed(1)} ${(-r*.5).toFixed(1)} ${(r*.2).toFixed(1)} ${(r*.7).toFixed(1)}`}
+  const p=sv('path',{d,stroke:c,'stroke-width':3,fill:'none','stroke-linecap':'round'});const b=sv('ellipse',{rx:r,ry:r*.6,fill:c,opacity:.35});g.append(b,p);g.paint=col=>{p.style.transition=b.style.transition='stroke 1.5s, fill 1.5s';p.setAttribute('stroke',col);b.setAttribute('fill',col)};return g}
+function lab(w=360,h=230,bg='#FFF8F1'){const s=sv('svg',{viewBox:`0 0 ${w} ${h}`,class:'lab'});s.append(sv('rect',{width:w,height:h,fill:bg}),sv('rect',{y:h-26,width:w,height:26,fill:'#E8D6C4'}));return s}
+const txt=(x,y,t,o={})=>sv('text',Object.assign({x,y,'text-anchor':'middle','font-size':14,fill:'#3A2A22'},o),t);
+
+/* 場景：蠟燭罩廣口瓶 */
+function sceneCandleJar(svg){const B=204;const L=candle(110,B),R=candle(250,B);svg.append(L,R);
+  const j=jar(110,B-150,92,124);svg.append(j);
+  svg.append(txt(110,224,'實驗組：用廣口瓶蓋住'),txt(250,224,'對照組：不蓋'));
+  return async()=>{j.style.transition='transform .8s';j.setAttribute('transform',`translate(110 ${B})`);await T(900);L.setFlame(.6);await T(1300);L.setFlame(.3);await T(1300);L.setFlame(0);await T(900)}}
+/* 場景：點燃的線香伸入氧氣瓶 */
+function sceneIncense(svg){const j=jar(180,204,110,130,true);svg.append(j);svg.append(txt(180,150,'氧氣',{'font-size':18,fill:'#2F7F86'}));
+  svg.append(wool(180,192,'#E8D9A8',22));svg.append(txt(180,224,'剪碎的金針菇＋雙氧水'));
+  const st=sv('g',{transform:'translate(290 40) rotate(35)'},sv('line',{x1:0,y1:0,x2:0,y2:110,stroke:'#8B5A2B','stroke-width':4}));const tip=sv('circle',{cx:0,cy:0,r:4,fill:'#E2523A'});const fl=sv('path',{d:'M0 0c-9-6-7-16 0-26c7 10 9 20 0 26z',fill:'#FFB020',opacity:0});st.append(tip,fl);svg.append(st);
+  return async()=>{st.style.transition='transform 1s';st.setAttribute('transform','translate(190 88) rotate(10)');await T(1100);tip.setAttribute('r',7);tip.setAttribute('fill','#FF7A2A');fl.style.transition='opacity .6s';fl.setAttribute('opacity',1);fl.setAttribute('transform','scale(1.4)');sfx(true);await T(1200)}}
+/* 場景：加熱紙張和木炭 */
+function sceneHeat(svg){const items=[{x:110,n:'紙張',ign:230,draw:()=>sv('rect',{x:-30,y:-6,width:60,height:6,fill:'#F4F1E8',stroke:'#C9C2B0'})},{x:250,n:'木炭',ign:400,draw:()=>sv('path',{d:'M-28 0l6-14h44l6 14z',fill:'#2E2A2A'})}];
+  const R=items.map(it=>{const g=sv('g',{transform:`translate(${it.x} 120)`});g.append(it.draw());svg.append(g);
+    svg.append(sv('path',{d:`M${it.x-34} 132h68`,stroke:'#666','stroke-width':3}),sv('path',{d:`M${it.x-14} 204v-36h28v36z`,fill:'#BFE3EA',stroke:'#5E9DAF'}),sv('path',{d:`M${it.x} 166c-7-5-6-14 0-22c6 8 7 17 0 22z`,fill:'#FFB020',class:'flick'}),txt(it.x,224,it.n));
+    const t=txt(it.x,30,'25°C',{'font-size':16,fill:'#2F7F86'});svg.append(t);const fire=sv('path',{d:'M0 -6c-18-10-14-34 0-52c14 18 18 42 0 52z',fill:'#FF7A2A',opacity:0});g.append(fire);return{...it,g,t,fire}});
+  return async()=>{let temp=25;for(let k=0;k<26;k++){temp+=18;R.forEach(r=>{const v=Math.min(temp,r.ign+60);r.t.textContent=(temp>=r.ign?'🔥 ':'')+v+'°C';if(temp>=r.ign&&r.fire.getAttribute('opacity')==='0'){r.fire.style.transition='opacity .4s';r.fire.setAttribute('opacity',.9);thump(120,.3,.2)}});await T(140)}}}
+/* 場景：鋼絲絨球生鏽實驗（無水、滴水、滴醋） */
+function sceneRust(svg){const C=[{x:70,n:'不滴水',c:'#9AA0A6'},{x:180,n:'滴水',c:'#B5713A'},{x:290,n:'滴醋',c:'#8A3A12'}];
+  const W=C.map(c=>{svg.append(sv('path',{d:`M${c.x-40} 204l6-80h68l6 80z`,fill:'rgba(255,255,255,.6)',stroke:'#C9B8A8','stroke-width':2}),sv('rect',{x:c.x-38,y:118,width:76,height:6,rx:2,fill:'#9FD6E6'}),txt(c.x,224,c.n));const w=wool(c.x,184,'#9AA0A6',22);svg.append(w);return w});
+  const clock=txt(180,40,'⏰ 實驗開始',{'font-size':18,fill:'#2F7F86'});svg.append(clock);
+  return async()=>{clock.textContent='⏰ 過了 1 天……';await T(700);W.forEach((w,i)=>w.paint(C[i].c));await T(1700)}}
+/* 場景：鋼絲絨球會不會用掉氧氣？ */
+function sceneWoolCandle(svg){const B=204;const j1=jar(110,B,92,124,true),j2=jar(250,B,92,124,true);svg.append(j1,j2);svg.append(wool(110,B-14,'#8A3A12',20));
+  svg.append(txt(110,224,'滴醋的鋼絲絨球'),txt(250,224,'空瓶'),txt(180,30,'蓋緊放 20 分鐘後……',{'font-size':15,fill:'#2F7F86'}));
+  const c1=candle(110,B-36,30),c2=candle(250,B-36,30);[c1,c2].forEach(c=>{c.style.opacity=0;svg.append(c)});
+  return async()=>{[c1,c2].forEach(c=>{c.style.transition='opacity .6s';c.style.opacity=1});await T(1000);c1.setFlame(.4);await T(1000);c1.setFlame(0);await T(1400)}}
+
+/* ====== 玩法：先猜再動手（預測→看實驗結果） ====== */
+function predictGame(ctx,{tag,say,scene,opts,ok,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag,el('span',{class:'small'},'先猜再動手'));
+    const g=guide(say);const svg=lab();const play=scene(svg);S.append(g,svg);
+    const box=el('div',{class:'opts'});S.append(box);let wrong=0,done=false;
+    const btns=shuffle(opts).map(o=>{const b=el('button',{},o.t);if(AUTOTEST&&o.ok)b.dataset.ans='1';
+      b.onclick=async()=>{if(done||b.disabled)return;
+        if(o.ok){done=true;b.classList.add('ok');btns.forEach(x=>x.disabled=true);b.disabled=false;sfx(true);ctx.tick(ptsFor(pts,Math.min(wrong,2)),pts);window.__solve=null;
+          g.say('猜得好！來看看實驗結果……');await play();if(!ctx.alive())return;g.say('✔ '+ok,'ok');nextBtn(S,'下一步 →',res)}
+        else{wrong++;sfx(false);b.classList.add('bad');b.disabled=true;shake(b);g.say('✘ '+o.why+'<br>再猜一次！','bad')}};
+      box.append(b);return b});
+    window.__solve=()=>box.querySelector('[data-ans]')?.click();
+  });
+}
+
+/* ====== 玩法：依順序點步驟 ====== */
+function orderGame(ctx,{tag,say,steps,ok,pts=5}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag,el('span',{class:'small'},'依照順序點'));
+    const g=guide(say);const list=el('ol',{class:'olist'});const tray=el('div',{class:'otray'});S.append(g,list,tray);
+    let step=0,wrong=0;
+    shuffle(steps.map((s,i)=>({...s,i}))).forEach(s=>{const b=el('button',{html:s.t});if(AUTOTEST)b.dataset.i=s.i;
+      b.onclick=()=>{if(b.disabled)return;
+        if(s.i===step){sfx(true);ctx.tick(ptsFor(pts,Math.min(wrong,2)),pts);wrong=0;b.remove();list.append(el('li',{class:'pop',html:s.t+(s.why?'<div class="small">'+s.why+'</div>':'')}));step++;
+          if(step===steps.length){g.say('✔ '+ok,'ok');window.__solve=null;nextBtn(S,'下一步 →',res)}else g.say('對！第 '+(step+1)+' 步是什麼？')}
+        else{wrong++;sfx(false);shake(b);g.say('✘ 這不是第 '+(step+1)+' 步。'+(steps[step].hint||''),'bad')}};
+      tray.append(b)});
+    window.__solve=()=>{for(let i=step;i<steps.length;i++)tray.querySelector(`[data-i="${i}"]`)?.click()};
+  });
+}
+
+/* ====== 玩法：配對（先點左邊，再點右邊） ====== */
+function matchGame(ctx,{tag,say,pairs,ok,pts=10}){
+  return new Promise(res=>{
+    const S=ctx.stage;head(S,tag,el('span',{class:'small'},'先點左邊，再點右邊'));
+    const g=guide(say);const L=el('div',{class:'col'}),R=el('div',{class:'col'});S.append(g,el('div',{class:'match'},L,R));
+    let sel=null,left=pairs.length;const W=new Map();
+    const LB=pairs.map((p,i)=>{const b=el('button',{html:p.a});b.onclick=()=>{if(b.classList.contains('done'))return;LB.forEach(x=>x.classList.remove('sel'));sel=i;b.classList.add('sel')};return b});
+    const RB=pairs.map((p,i)=>{const b=el('button',{html:p.b});b.onclick=()=>tap(i,b);return b});
+    shuffle(LB).forEach(b=>L.append(b));shuffle(RB).forEach(b=>R.append(b));
+    function tap(i,b){if(b.classList.contains('done'))return;if(sel==null){g.say('先點<b>左邊</b>的一張卡！');return}
+      if(sel===i){sfx(true);ctx.tick(ptsFor(pts,W.get(i)||0),pts);LB[i].classList.add('done');LB[i].classList.remove('sel');b.classList.add('done');g.say('✔ '+(pairs[i].ok||'配對成功！'),'ok');sel=null;
+        if(--left===0){g.say('✔ '+ok,'ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+      else{W.set(sel,(W.get(sel)||0)+1);sfx(false);shake(b);g.say('✘ '+(pairs[sel].why||'這兩個不是一對，再想想！'),'bad')}}
+    window.__solve=()=>{pairs.forEach((p,i)=>{if(!LB[i].classList.contains('done')){LB[i].click();RB[i].click()}})};
+  });
+}
+
+/* ====== 魔王關：鏽鐵怪（答對一題，噴一次防鏽漆） ====== */
+async function bossGame(ctx,Q){
+  const S=ctx.stage;S.innerHTML='';
+  const st=el('div',{class:'boss-stage'});
+  const svg=sv('svg',{viewBox:'0 0 360 230',preserveAspectRatio:'xMidYMid slice'});
+  svg.append(sv('rect',{width:360,height:230,fill:'#3A3230',class:'room'}),sv('rect',{y:190,width:360,height:40,fill:'#2A2422'}));
+  for(let i=0;i<14;i++)svg.append(sv('circle',{cx:(i*53+20)%360,cy:(i*37+14)%170,r:6+i%4*3,fill:'#6B4A2A',opacity:.5,class:'drip'}));
+  const mon=sv('g',{transform:'translate(180 120)'});
+  const body=sv('path',{d:'M-60 60q-20-70 10-100q30-30 70-10q40 20 30 70q-4 30-20 40z',fill:'#A0522D',stroke:'#5A2A10','stroke-width':4});
+  mon.append(body);[[-30,-30],[20,-20],[-10,20],[30,30],[-40,30]].forEach(([x,y])=>mon.append(sv('circle',{cx:x,cy:y,r:7,fill:'#6B2A10',class:'spot'})));
+  mon.append(sv('circle',{cx:-18,cy:-6,r:12,fill:'#FFF3B0'}),sv('circle',{cx:20,cy:-6,r:12,fill:'#FFF3B0'}),sv('circle',{cx:-16,cy:-4,r:5,fill:'#2A1A10'}),sv('circle',{cx:22,cy:-4,r:5,fill:'#2A1A10'}),sv('path',{d:'M-20 26q20-12 40 0',stroke:'#2A1A10','stroke-width':4,fill:'none'}));
+  svg.append(mon);
+  const can=sv('g',{transform:'translate(320 170)'},sv('rect',{x:-14,y:-40,width:28,height:46,rx:5,fill:'#2F7F86'}),sv('rect',{x:-6,y:-50,width:12,height:10,fill:'#555'}),txt(0,-12,'防鏽',{'font-size':10,fill:'#fff'}));svg.append(can);
+  const spray=sv('path',{d:'M306 124L240 100L240 150Z',fill:'#BDF0F4',opacity:0});svg.append(spray);
+  st.append(svg);
+  const hp=el('i',{style:'width:100%'});S.append(el('div',{class:'boss-row'},el('span',{class:'small'},'鏽鐵怪'),el('div',{class:'hp'},hp)),st);
+  let hit=0;
+  for(const q of Q){if(!ctx.alive())return;
+    const g=await pick(S,{...q,ans:0});ctx.tick(g,10);
+    if(g>0){hit++;const f=hit/Q.length;hp.style.width=(100-f*100)+'%';spray.setAttribute('opacity',.8);setTimeout(()=>spray.setAttribute('opacity',0),500);
+      body.setAttribute('fill',`rgb(${Math.round(160+(190-160)*f)},${Math.round(82+(196-82)*f)},${Math.round(45+(204-45)*f)})`);
+      [...mon.querySelectorAll('.spot')].slice(0,Math.ceil(f*5)).forEach(s=>s.setAttribute('opacity',0));
+      svg.querySelector('.room').setAttribute('fill',`rgb(${Math.round(58+(250-58)*f)},${Math.round(50+(236-50)*f)},${Math.round(48+(222-48)*f)})`);sfx(true)}
+    else{thump(60,.4,.3);shake(st)}}
+  if(hit>=Q.length*.7){svg.querySelectorAll('.drip').forEach(d=>d.setAttribute('opacity',0));mon.style.transition='transform 1.2s,opacity 1.2s';mon.style.transform='scale(.2)';mon.style.opacity=0;await sleep(REDUCE?0:1300)}
+}
+
+/* ======================= 題目資料 ======================= */
+const VARS=[
+ {n:'空氣是否流通',z:'op',why:'這是我們<b>故意改變</b>的條件：一支蓋瓶子、一支不蓋，所以是<b>操縱變因</b>。'},
+ {n:'蠟燭的粗細和長短',z:'ctl',why:'兩支蠟燭要<b>一樣</b>，這是要保持不變的<b>控制變因</b>。'},
+ {n:'點燃的時間',z:'ctl',why:'兩支要<b>同時</b>點燃，是保持不變的<b>控制變因</b>。'},
+ {n:'蠟燭燃燒的情形',z:'res',why:'這是我們觀察到的<b>實驗結果</b>，叫<b>應變變因</b>。'},
+];
+const FIRE3=[
+ {n:'📄 紙張',z:'fuel',why:'紙張可以燃燒，是<b>可燃物</b>。'},
+ {n:'⚫ 木炭',z:'fuel',why:'木炭可以燃燒，是<b>可燃物</b>。'},
+ {n:'🍶 酒精',z:'fuel',why:'酒精可以燃燒，是<b>可燃物</b>。'},
+ {n:'⛽ 瓦斯',z:'fuel',why:'瓦斯可以燃燒，是<b>可燃物</b>。'},
+ {n:'🕯️ 蠟燭',z:'fuel',why:'蠟燭可以燃燒，是<b>可燃物</b>。'},
+ {n:'💨 空氣中的氧氣',z:'oxy',why:'氧氣可以<b>幫助</b>燃燒，是<b>助燃物</b>，它自己不是燃料。'},
+ {n:'🔥 打火機的火焰',z:'heat',why:'打火機讓火種的溫度<b>達到燃點</b>，它不是助燃物喔！助燃物是<b>氧氣</b>。'},
+ {n:'⚡ 閃電打到樹',z:'heat',why:'閃電是<b>熱源</b>，讓樹木溫度<b>達到燃點</b>（森林大火的自然原因）。'},
+];
+const EXT=[
+ {n:'森林火災開闢防火線',z:'A',why:'防火線把樹木先清掉，是<b>移除可燃物</b>。'},
+ {n:'建築物之間留防火巷',z:'A',why:'防火巷讓火燒不到隔壁，是<b>移除可燃物</b>。'},
+ {n:'水滾後關閉瓦斯',z:'A',why:'關掉瓦斯就沒有燃料了，是<b>移除可燃物</b>。'},
+ {n:'用鍋蓋蓋住起火的炒菜鍋',z:'B',why:'蓋上鍋蓋，氧氣進不去，是<b>隔絕助燃物</b>。'},
+ {n:'用沙蓋住燃燒的木炭',z:'B',why:'沙子把空氣隔開，是<b>隔絕助燃物</b>。'},
+ {n:'用燈蓋蓋熄酒精燈',z:'B',why:'燈蓋讓氧氣進不去，是<b>隔絕助燃物</b>。'},
+ {n:'消防員用泡沫滅火',z:'B',why:'大量泡沫把空氣隔開，是<b>隔絕助燃物</b>。'},
+ {n:'用水澆熄木炭',z:'C',why:'水讓溫度降下來，<b>達不到燃點</b>。'},
+ {n:'往起火的稻草堆潑水',z:'C',why:'潑水降溫，讓稻草<b>達不到燃點</b>。'},
+];
+const FIRE_OX=[
+ {s:'油鍋起火時，趕快往鍋子裡澆水。',ok:false,why:'<b>絕對不能澆水！</b>油遇到水會劇烈噴濺，火焰會更大、引燃抽油煙機的油垢。要蓋鍋蓋、關爐火。'},
+ {s:'煮東西時如果要離開，要先把爐火關掉（人離火熄）。',ok:true,exp:'「爐火忘了關」是家庭火災常見的原因之一。'},
+ {s:'經常清除抽油煙機的油汙，可以預防火災。',ok:true,exp:'油垢是可燃物，清掉就不容易被引燃。'},
+ {s:'電線短路也是家庭火災常見的原因。',ok:true,exp:'家庭火災三大主因：爐火忘了關、油煎時引燃油鍋、電線短路。'},
+ {s:'只要把可燃物、助燃物、達到燃點三個條件全部去掉，才能滅火。',ok:false,why:'只要移除<b>其中一個</b>條件就能滅火了！'},
+ {s:'用滅火器撲滅火災，是利用移除燃燒條件來達到滅火的目的。',ok:true,exp:'滅火器噴出的東西會隔絕空氣或降溫。'},
+];
+const BURN_OX=[
+ {s:'紙張的燃點大約 230°C，木炭的燃點比紙張高。',ok:true,exp:'所以要對著木炭的同一個位置<b>持續加熱</b>，木炭才會燒起來。'},
+ {s:'蠟燭放在空氣中就會自己燒起來。',ok:false,why:'蠟燭要<b>加熱到燃點</b>才會開始燃燒。'},
+ {s:'同時具備可燃物、助燃物和達到燃點三個條件，物質就會燃燒。',ok:true,exp:'這就是<b>燃燒三要素</b>。'},
+ {s:'不同的可燃物，燃點都一樣。',ok:false,why:'不同的可燃物有<b>不同的燃點</b>，例如紙張比木炭容易點燃。'},
+ {s:'烤肉時對著木炭搧風，火會變大。',ok:true,exp:'搧風讓<b>空氣（氧氣）</b>流進去，木炭燒得更旺。'},
+];
+const RUST_SORT=[
+ {n:'🌧️ 鐵窗一直被雨淋',z:'fast',why:'有<b>水</b>，鐵就容易生鏽。'},
+ {n:'🍋 鐵片泡在檸檬汁裡',z:'fast',why:'檸檬汁是<b>酸性</b>水溶液，會讓鐵<b>更快</b>生鏽。'},
+ {n:'🧪 鋼絲絨球滴了醋',z:'fast',why:'醋是<b>酸性</b>水溶液，生鏽最嚴重。'},
+ {n:'💧 潮濕的地下室',z:'fast',why:'濕氣重，鐵器接觸<b>水和空氣</b>，容易生鏽。'},
+ {n:'🎨 鐵窗塗上油漆',z:'stop',why:'油漆把鐵和<b>水、空氣</b>隔開。'},
+ {n:'🧻 花剪用完擦乾',z:'stop',why:'<b>保持乾燥</b>就不容易生鏽。'},
+ {n:'🧥 晒衣架包塑膠皮',z:'stop',why:'塑膠皮把鐵和<b>水、空氣</b>隔開。'},
+ {n:'🚲 腳踏車鏈條上油',z:'stop',why:'油把鐵和<b>水、空氣</b>隔開。'},
+ {n:'🍴 做成不鏽鋼（合金）',z:'stop',why:'<b>合金</b>是兩種以上金屬熔合，不鏽鋼含有鉻，表面會產生保護膜。'},
+ {n:'✨ 表面電鍍一層鋅',z:'stop',why:'<b>電鍍</b>在表面鍍一層金屬保護。（鍍層很薄，用久了還是可能生鏽）'},
+];
+const BOSSQ=[
+ {q:'用廣口瓶罩住點燃的蠟燭，過一段時間會怎樣？',opts:['燭火逐漸變小、熄滅','燭火變大','燭火不變，一直燒','蠟燭會變長'],hint:'瓶子裡的氧氣會被用完。',explain:'瓶內<b>氧氣用完</b>，燭火就熄滅了。'},
+ {q:'「燃燒需要空氣」，主要是需要空氣中的哪一種氣體？',opts:['氧氣','氮氣','氦氣','二氧化碳'],hint:'它可以幫助燃燒。',explain:'<b>氧氣</b>是助燃物。'},
+ {q:'空氣中含量最多的氣體是什麼？',opts:['氮氣（約 78%）','氧氣（約 21%）','二氧化碳','水蒸氣'],hint:'可以填充在食品包裝裡的那個。',explain:'空氣中約 <b>78% 是氮氣</b>、21% 是氧氣、1% 是其他氣體。'},
+ {q:'哪一種做法可以成功產生氧氣？',opts:['胡蘿蔔加雙氧水','金針菇加礦泉水','木瓜加牛奶','蘋果加鹼性離子水'],hint:'一定要用到雙氧水。',explain:'<b>雙氧水</b>加上胡蘿蔔、金針菇或木瓜（催化劑）會產生氧氣。'},
+ {q:'「製造與檢驗氧氣」實驗中，廣口瓶上蓋透明板的目的是？',opts:['防止產生的氣體散失','加速氧氣產生','防止瓶身倒下','防止瓶身破裂'],hint:'氧氣是氣體，會跑掉。',explain:'蓋住瓶口，避免<b>產生的氧氣散失</b>。'},
+ {q:'製作麵包時加入酵母菌，酵母菌發酵產生的哪種氣體讓麵包蓬鬆？',opts:['二氧化碳','氮氣','氧氣','氫氣'],hint:'不是氮氣喔！',explain:'酵母菌發酵產生<b>二氧化碳</b>，讓麵包蓬鬆。'},
+ {q:'蓋上燈蓋熄滅酒精燈，主要是移除哪一個燃燒條件？',opts:['助燃物','可燃物','達到燃點','無法判斷'],hint:'燈蓋把什麼擋在外面？',explain:'燈蓋讓氧氣進不去，<b>隔絕助燃物</b>。'},
+ {q:'關於「烤肉時用打火機點燃火種」，哪一個說法<b>錯誤</b>？',opts:['打火機是助燃物','空氣中的氧氣可以助燃','火種是可燃物','打火機讓火種達到燃點'],hint:'助燃物是什麼？',explain:'助燃物是<b>氧氣</b>；打火機是讓火種<b>達到燃點</b>。'},
+ {q:'鐵欄杆生鏽後，會變成什麼樣子？',opts:['變棕色、粗粗的、易碎','呈現銀色、粗粗的','表面光滑','變成白色'],hint:'想想生鏽的腳踏車。',explain:'鐵生鏽後表面出現<b>棕色、易碎</b>的鐵鏽。'},
+ {q:'鐵生鏽和蠟燭燃燒都需要哪一個條件？',opts:['需要氧氣','達到燃點','需要浸到水或醋','需要氮氣'],hint:'滴醋的鋼絲絨球讓瓶裡的燭火先熄滅……',explain:'兩者都需要<b>氧氣</b>。'},
+ {q:'設計鋼絲絨球生鏽的實驗，每次應該怎麼安排變因？',opts:['只能 1 個變因不同，其他都要相同','2 個變因不同','3 個變因不同','全部都可以不同'],hint:'這樣才知道是誰造成的。',explain:'每次實驗只能有 <b>1 個操縱變因</b>，其他條件都要相同。'},
+ {q:'下列哪一種物品<b>不適合</b>用塗油漆來防止生鏽？',opts:['菜刀','鐵欄杆','鐵窗','鐵門'],hint:'會碰到食物的東西……',explain:'<b>菜刀</b>要切食物，不能塗油漆；用完洗淨<b>擦乾</b>就好。'},
+ {q:'把鐵製品泡在檸檬汁中，生鏽的速度會怎樣？',opts:['變快','變慢','不會生鏽','一樣'],hint:'檸檬汁是酸的。',explain:'檸檬汁是<b>酸性水溶液</b>，會<b>加快</b>生鏽。'},
+ {q:'用水撲滅森林大火，是利用哪一種原理？',opts:['降溫達不到燃點','移除可燃物','移除助燃物','隔絕助燃物'],hint:'水會讓東西變涼。',explain:'水讓溫度下降，<b>達不到燃點</b>。'},
+ {q:'哪一個<b>不是</b>形成森林大火需要的條件？',opts:['二氧化碳','氧氣','熱源','燃料'],hint:'燃燒三要素：燃料、熱源、氧氣。',explain:'森林大火需要燃料、熱源和<b>氧氣</b>，二氧化碳不是條件。'},
+ {q:'油鍋起火時，正確的三個步驟是？',opts:['蓋上鍋蓋→關閉爐火→靜待降溫','澆水→關閉爐火→打開鍋蓋','關閉爐火→馬上打開鍋蓋看→澆水','用嘴巴吹熄'],hint:'先隔絕氧氣，再關火，最後等它涼。',explain:'<b>蓋上鍋蓋</b>（隔絕助燃物）→<b>關閉爐火</b>→<b>靜待降溫</b>才開蓋。'},
+];
+
+/* ======================= 世界 ======================= */
+const FLAME_ICO='<path d="M32 58c-14-6-16-22-6-36c2 8 6 10 8 4c2-8 0-14-2-20c14 8 20 24 14 40c-2 6-8 10-14 12z" fill="#E2602A"/><path d="M32 56c-6-3-7-11-2-17c1 4 4 5 5 1c6 5 6 13-3 16z" fill="#FFC83D"/>';
+const WORLDS=[
+ {name:'地下室的祕密實驗',sub:'罩住蠟燭、做出氧氣，研究空氣與燃燒',color:'#FFE3CC',ico:'<path d="M14 56V18q0-6 6-6h24q6 0 6 6v38" fill="rgba(160,220,235,.5)" stroke="#5E9DAF" stroke-width="3"/><rect x="28" y="36" width="8" height="20" fill="#E2523A"/><path d="M32 34c-4-3-3-8 0-12c3 4 4 9 0 12z" fill="#FFB020"/><path d="M6 58h52" stroke="#8B5A2B" stroke-width="4"/>',run:w1},
+ {name:'披薩烤爐升級中',sub:'燃燒三要素和燃點，讓烤爐火力全開',color:'#FFD9C2',ico:'<path d="M8 56V30q24-26 48 0v26z" fill="#C98A4B"/><path d="M18 56V40q14-14 28 0v16z" fill="#3A2A22"/><path d="M32 54c-7-4-7-12 0-18c7 6 7 14 0 18z" fill="#FFB020"/>',run:w2},
+ {name:'披薩店擊退搶匪',sub:'油鍋起火別澆水！用滅火原理保護披薩店',color:'#FFE7A8',ico:'<ellipse cx="30" cy="46" rx="22" ry="8" fill="#8A2E20"/><path d="M8 46h44" stroke="#5A1A10" stroke-width="3"/><path d="M52 46h10" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M14 24q16-14 32 0" fill="#9AA0A6" stroke="#666" stroke-width="2"/><circle cx="30" cy="16" r="3" fill="#666"/>',run:w3},
+ {name:'地下室生鏽危機',sub:'鋼絲絨球實驗，找出生鏽的原因和防鏽妙招',color:'#E8DCCF',ico:'<circle cx="32" cy="32" r="18" fill="none" stroke="#8A3A12" stroke-width="10" stroke-dasharray="7 4"/><circle cx="32" cy="32" r="8" fill="#B5713A"/><circle cx="22" cy="20" r="3" fill="#6B2A10"/><circle cx="44" cy="40" r="3" fill="#6B2A10"/>',run:w4},
+ {name:'魔王關：鏽鐵怪',sub:'答對一題噴一次防鏽漆，打敗地下室的鏽鐵怪，搬出地下室！',color:'#3A3230',ico:'<rect width="64" height="64" rx="12" fill="#3A3230"/><path d="M14 52q-6-26 6-36q12-10 26-2q14 8 10 26q-2 10-8 12z" fill="#A0522D"/><circle cx="26" cy="30" r="5" fill="#FFF3B0"/><circle cx="40" cy="30" r="5" fill="#FFF3B0"/><circle cx="27" cy="31" r="2" fill="#222"/><circle cx="41" cy="31" r="2" fill="#222"/>',run:w5,boss:true}
+];
+function header(){const p=DB.current;
+  return el('div',{class:'top'},el('div',{class:'logo'},el('span',{html:'<svg width="42" height="42" viewBox="0 0 64 64">'+FLAME_ICO+'</svg>'}),el('h1',{},'地下室科學怪人')),p?el('span',{class:'chip'},'玩家：'+p):null)}
+const HERO_ART='<svg class="hero-art" viewBox="0 0 150 130" style="width:100%;height:auto" aria-hidden="true"><rect width="150" height="130" rx="20" fill="#3A3230"/><rect x="10" y="96" width="130" height="8" fill="#8B5A2B"/><path d="M24 96V64q0-4 4-4h20q4 0 4 4v32" fill="rgba(160,220,235,.35)" stroke="#9FD6E6" stroke-width="2"/><rect x="34" y="78" width="8" height="18" fill="#E2523A"/><path d="M38 76c-4-3-3-8 0-12c3 4 4 9 0 12z" fill="#FFB020"/><g transform="translate(96 66)"><path d="M-22 6l2-12 6 6 4-12 4 10 6-10 2 12 6-6 2 12z" fill="#6B4A8A"/><circle r="16" cy="18" fill="#C8E6C0"/><rect x="-14" y="10" width="28" height="8" rx="4" fill="#2F7F86"/><circle cx="-7" cy="14" r="3" fill="#BDF0F4"/><circle cx="7" cy="14" r="3" fill="#BDF0F4"/><path d="M-6 26q6 4 12 0" stroke="#3A5A30" stroke-width="2" fill="none"/></g><path d="M74 96q22-16 44 0" fill="#fff"/><circle cx="120" cy="24" r="12" fill="#F2C14E"/><path d="M110 24h20M120 14v20" stroke="#C0392B" stroke-width="3"/><circle cx="116" cy="20" r="2" fill="#C0392B"/><circle cx="124" cy="28" r="2" fill="#C0392B"/><path d="M14 22l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#FFC83D" opacity=".7"/></svg>';
+
+async function w1(ctx){
+  ctx.N=1+VARS.length+3+4+1+3;
+  await story(ctx,'第一關 地下室的祕密實驗','紐約的晚上，你脫下<b>披薩店</b>的圍裙，回到住了好幾年的<b>地下室</b>——這裡是你的祕密實驗室！<br>我是你的助手小老鼠<b>起司</b>。老闆整天嫌烤爐火不夠旺，我們來發明一個「<b>超旺火力實驗</b>」，先研究<b>空氣和燃燒</b>的關係吧！');if(!ctx.alive())return;
+  await predictGame(ctx,{tag:'第一關 A　罩住蠟燭',say:'兩支一樣的蠟燭同時點燃，一支用<b>廣口瓶蓋住</b>，一支不蓋。<br>你猜，被蓋住的那支會怎樣？',scene:sceneCandleJar,
+    opts:[{t:'燭火逐漸變小，最後熄滅',ok:1},{t:'燭火變得更大',why:'瓶子裡的空氣<b>不流通</b>，不會越燒越旺。'},{t:'只要玻璃不碰到火，會一直燒下去',why:'瓶內的<b>氧氣會被用完</b>，就算沒碰到火也會熄滅。'}],
+    ok:'被蓋住的蠟燭，空氣不流通，燭火漸漸變小熄滅；沒蓋的持續燃燒。結論：<b>充足的空氣</b>會讓蠟燭持續燃燒。'});if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第一關 B　分辨變因',title:'這個實驗的條件，分別是哪一種變因？',items:VARS,
+    zones:[{k:'op',label:'🔧 操縱變因',bg:'linear-gradient(#F5A06A,#E2602A)'},{k:'ctl',label:'🔒 控制變因',bg:'linear-gradient(#7FC4CB,#2F7F86)'},{k:'res',label:'👀 應變變因',bg:'linear-gradient(#B9A3D6,#6B4A8A)'}],okMsg:'操縱變因每次實驗<b>只能有 1 個</b>；控制變因要保持一樣，而且不只 1 個；應變變因就是實驗結果。'});if(!ctx.alive())return;
+  await matchGame(ctx,{tag:'第一關 C　空氣裡有什麼？',say:'空氣是由好幾種氣體組成的。把<b>氣體</b>和它的<b>特性</b>配成一對！',pairs:[
+    {a:'氮氣（約 78%）',b:'不容易和其他物質反應，可以填充在<b>食品包裝</b>裡',why:'氮氣不容易起反應，所以用來保護食物不壞掉。'},
+    {a:'氧氣（約 21%）',b:'容易和其他物質反應，可以<b>幫助燃燒</b>',why:'會幫助燃燒的是氧氣。'},
+    {a:'二氧化碳',b:'<b>酵母菌</b>發酵會產生，讓麵包（和披薩餅皮）蓬鬆',why:'酵母菌發酵產生的是二氧化碳。'}],ok:'空氣大約有 <b>78% 氮氣、21% 氧氣</b>，以及 1% 的其他氣體（含二氧化碳）。'});if(!ctx.alive())return;
+  await orderGame(ctx,{tag:'第一關 D　自己做氧氣',say:'要讓火燒得更旺，需要更多<b>氧氣</b>！依照正確順序點出「製造與檢驗氧氣」的步驟。',steps:[
+    {t:'把<b>剪碎</b>的金針菇放進廣口瓶',why:'剪碎的金針菇比整把的效果好、氧氣產生得快。',hint:'先放材料。'},
+    {t:'倒入<b>雙氧水</b>',why:'雙氧水會慢慢產生氧氣，金針菇（催化劑）讓它變快。',hint:'放好材料後，倒入會產生氧氣的液體。'},
+    {t:'用透明板<b>蓋住瓶口</b>',why:'避免產生的氧氣散失。',hint:'氧氣是氣體，不蓋會跑掉。'},
+    {t:'把點燃的線香伸進瓶中，觀察燃燒情形',hint:'最後才檢驗。'}],ok:'使用雙氧水要小心，碰到皮膚要用大量清水沖洗。除了金針菇，<b>胡蘿蔔、木瓜</b>也能加快氧氣產生，這些叫作<b>催化劑</b>。'});if(!ctx.alive())return;
+  await predictGame(ctx,{tag:'第一關 E　檢驗氧氣',say:'把點燃的<b>線香</b>伸進裝滿氧氣的廣口瓶。線香會怎樣？',scene:sceneIncense,
+    opts:[{t:'線香燒得更劇烈、更旺',ok:1},{t:'線香馬上熄滅',why:'氧氣是<b>助燃物</b>，會幫助燃燒，不會讓火熄滅。'},{t:'線香沒有任何變化',why:'瓶子裡氧氣很多，線香會有明顯變化喔！'}],
+    ok:'線香燒得更劇烈！<b>燃燒</b>是物質和氧氣劇烈交互作用的現象，可以用這個方法<b>判斷氣體是不是氧氣</b>。氧氣無色、無味、有重量、占有空間，還能幫助生物呼吸。'});if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第一關 F　老闆又來了',script:[
+    {who:'老闆',t:'喂！你明天早點來，烤爐的木炭火又燒不旺，披薩都烤不熟！'},
+    {ask:[{t:'老闆，炭火旁邊的孔洞要通風，對著孔洞搧風讓空氣流進去，火就會變大。',ok:1},{t:'把烤爐的門全部關緊，火就會變大。',why:'關緊門空氣就<b>不流通</b>，火會變小。'},{t:'多倒一點水在木炭上。',why:'水會讓溫度降低，火只會變小或熄滅。'}]},
+    {who:'老闆',t:'還有，新進的麵團怎麼都不蓬鬆？'},
+    {ask:[{t:'可能是酵母菌沒加夠，酵母菌發酵產生二氧化碳，麵團才會蓬鬆。',ok:1},{t:'因為麵團裡的氮氣太多了。',why:'讓麵團蓬鬆的是酵母菌發酵產生的<b>二氧化碳</b>。'},{t:'把麵團放進冰箱就會蓬鬆。',why:'是<b>酵母菌</b>發酵產生二氧化碳，讓麵團蓬鬆。'}]},
+    {who:'老闆',t:'那我們的起司包裝袋為什麼要灌氣？會不會灌氧氣比較好？'},
+    {ask:[{t:'灌氮氣比較好，氮氣不容易和其他物質反應，食物比較不會壞。',ok:1},{t:'灌氧氣最好，氧氣最新鮮。',why:'氧氣<b>容易和其他物質反應</b>，反而讓食物容易壞。'},{t:'灌什麼都一樣。',why:'食品包裝常填充<b>氮氣</b>，因為它不容易起反應。'}]},
+    {who:'老闆',t:'……哼，好像有點道理。明天早點來！'}]});
+}
+async function w2(ctx){
+  ctx.N=FIRE3.length+1+3+4;
+  await story(ctx,'第二關 披薩烤爐升級中','你的實驗成功了！老闆半信半疑，讓你負責改造店裡的<b>烤爐</b>。<br>要讓東西燒起來，需要<b>三個條件</b>，缺一個都不行！');if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第二關 A　燃燒三要素',title:'把卡片放進正確的<b>燃燒要素</b>！',items:FIRE3,
+    zones:[{k:'fuel',label:'🪵 可燃物',bg:'linear-gradient(#D9A066,#A8642A)'},{k:'oxy',label:'💨 助燃物',bg:'linear-gradient(#7FC4CB,#2F7F86)'},{k:'heat',label:'🌡️ 達到燃點',bg:'linear-gradient(#F5A06A,#E2523A)'}],okMsg:'可燃物、助燃物、達到燃點，合稱<b>燃燒三要素</b>，缺一個就燒不起來。'});if(!ctx.alive())return;
+  await predictGame(ctx,{tag:'第二關 B　誰先燒起來？',say:'把<b>紙張</b>和<b>木炭</b>放在一樣的火上加熱。<br>你猜，哪一個會<b>先</b>燒起來？',scene:sceneHeat,
+    opts:[{t:'紙張先燒起來',ok:1},{t:'木炭先燒起來',why:'木炭的<b>燃點比較高</b>，要加熱更久才會燒起來。'},{t:'兩個同時燒起來',why:'不同的可燃物有<b>不同的燃點</b>。'}],
+    ok:'紙張的燃點大約 <b>230°C</b>，很快就燒起來；木炭的燃點比較高，要對著<b>同一個位置持續加熱</b>，溫度超過燃點才會燒起來。'});if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第二關 C　點燃烤爐',script:[
+    {who:'店員小美',t:'我拿打火機點木炭，點了好久都燒不起來，是不是打火機壞了？'},
+    {ask:[{t:'先用容易點燃的紙張或火種，讓火持續加熱木炭，木炭溫度超過燃點才會燒。',ok:1},{t:'打火機只要碰一下木炭就會燒起來。',why:'木炭燃點高，要<b>持續加熱</b>才會燃燒。'},{t:'倒一點水讓木炭濕濕的比較好點。',why:'水會讓溫度下降，更難達到燃點！'}]},
+    {who:'店員小美',t:'我懂了！所以打火機就是「助燃物」對不對？'},
+    {ask:[{t:'不對，助燃物是氧氣；打火機是讓火種的溫度達到燃點。',ok:1},{t:'對，打火機是助燃物。',why:'助燃物是<b>氧氣</b>；打火機讓火種<b>達到燃點</b>。'},{t:'打火機是可燃物。',why:'這裡被燒的火種和木炭才是可燃物；打火機的作用是讓它們<b>達到燃點</b>。'}]},
+    {who:'店員小美',t:'火燒起來了！可是好像不夠旺……'},
+    {ask:[{t:'打開烤爐的通風口，讓更多空氣進來，氧氣多火就旺。',ok:1},{t:'把通風口關起來，火才不會跑掉。',why:'關起來空氣不流通，火會越來越小。'},{t:'放一大塊冰塊在旁邊。',why:'冰塊會<b>降溫</b>，讓火變小。'}]},
+    {who:'店員小美',t:'哇！烤爐火力全開，披薩 3 分鐘就烤好了！'}]});if(!ctx.alive())return;
+  await oxGame(ctx,{tag:'第二關 D　快問快答',items:shuffle(BURN_OX).slice(0,4),secs:15});
+}
+async function w3(ctx){
+  ctx.N=3+3+EXT.length+3;
+  await story(ctx,'第三關 披薩店擊退搶匪','某天晚上快打烊時，兩個<b>搶匪</b>衝進披薩店！<br>一陣混亂中，搶匪撞翻了廚房，<b>油鍋起火了</b>！大家都嚇壞了，只有你很冷靜——你最懂燃燒了！');if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第三關 A　油鍋起火了！',script:[
+    {who:'店員小美',t:'救命！油鍋起火了！搶匪拿起一桶水要往鍋子潑！'},
+    {ask:[{t:'不能澆水！油鍋遇水火焰會劇烈噴出來，還會引燃抽油煙機的油垢！',ok:1},{t:'快潑！水可以降溫。',why:'油鍋起火<b>絕對不能澆水</b>，火焰會劇烈噴燃，讓火更大。'},{t:'用扇子用力搧熄它。',why:'搧風會送進更多<b>氧氣</b>，火只會更大。'}]},
+    {who:'店員小美',t:'那、那要怎麼辦？鍋蓋就在旁邊！'},
+    {ask:[{t:'拿鍋蓋蓋住油鍋，隔絕氧氣，火就會熄滅。',ok:1},{t:'把鍋子拿到門口丟掉。',why:'搬動燃燒的油鍋非常危險！蓋上鍋蓋就能<b>隔絕助燃物</b>。'},{t:'打開鍋蓋讓煙散出去。',why:'讓空氣進去，火會更旺。'}]},
+    {who:'店員小美',t:'火小了！搶匪看你這麼厲害，嚇得轉身就跑，警察也剛好趕到了！'},
+    {ask:[{t:'先別急著開鍋蓋，關掉爐火，等它降溫才能打開。',ok:1},{t:'火滅了，馬上把鍋蓋打開看看。',why:'油還很燙，太早打開可能<b>復燃</b>，要等降溫。'},{t:'繼續開著爐火保溫。',why:'要<b>關閉爐火</b>，降溫防止復燃。'}]}]});if(!ctx.alive())return;
+  await orderGame(ctx,{tag:'第三關 B　油鍋滅火三步驟',say:'幫小美記下來！油鍋起火時，依照順序點出<b>三個步驟</b>。',steps:[
+    {t:'蓋上鍋蓋',why:'隔絕助燃物以滅火。',hint:'先讓火熄滅：把氧氣擋在外面。'},
+    {t:'關閉爐火',why:'降溫，防止復燃。',hint:'火熄了以後，不要再繼續加熱。'},
+    {t:'靜待降溫，再打開鍋蓋',why:'降溫後才能開蓋。',hint:'最後要耐心等。'}],pts:10,ok:'蓋上鍋蓋→關閉爐火→靜待降溫。'});if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第三關 C　滅火原理',title:'只要移除燃燒三要素<b>其中一個</b>，就能滅火。這是哪一種滅火方法？',items:EXT,
+    zones:[{k:'A',label:'🪵 移除可燃物',bg:'linear-gradient(#D9A066,#A8642A)'},{k:'B',label:'🚫 隔絕助燃物',bg:'linear-gradient(#7FC4CB,#2F7F86)'},{k:'C',label:'💧 降溫達不到燃點',bg:'linear-gradient(#8CB8F0,#3D7BD0)'}],okMsg:'老闆感動得說不出話：「從今天起，你就是<b>店長</b>！」'});if(!ctx.alive())return;
+  await oxGame(ctx,{tag:'第三關 D　防火小學堂',items:shuffle(FIRE_OX).slice(0,3),secs:15});
+}
+async function w4(ctx){
+  ctx.N=1+1+1+4+RUST_SORT.length+2;
+  await story(ctx,'第四關 地下室生鏽危機','當上店長的你回到地下室，卻發現……<b>到處都生鏽了</b>！<br>地下室濕氣好重，鐵架、工具、腳踏車全都變成<b>棕色、粗粗的、一碰就碎</b>。再不想辦法，這裡就沒辦法住了！');if(!ctx.alive())return;
+  await predictGame(ctx,{tag:'第四關 A　鋼絲絨球實驗',say:'三個杯子各放一顆<b>新舊、大小相同</b>的鋼絲絨球：一顆不滴水、一顆滴水、一顆滴醋，放一樣久。<br>你猜，哪一顆生鏽<b>最嚴重</b>？',scene:sceneRust,
+    opts:[{t:'滴醋的',ok:1},{t:'不滴水的',why:'沒有水的鋼絲絨球<b>不容易生鏽</b>。'},{t:'三顆都一樣',why:'<b>水</b>和<b>酸性水溶液</b>都會影響生鏽！'}],
+    ok:'不滴水→沒有生鏽；滴水→有生鏽；滴醋（<b>酸性水溶液</b>）→<b>嚴重生鏽</b>。所以水、酸雨都會讓鐵生鏽，<b>空氣</b>和環境溫度也有影響。'});if(!ctx.alive())return;
+  await qStep(ctx,'第四關 B　實驗小細節',{q:'做鋼絲絨球實驗時，為什麼要把杯口<b>蓋緊</b>？',opts:['避免液體快速蒸發，影響實驗結果','讓鋼絲絨球不會跑掉','讓杯子比較好看','讓鋼絲絨球更快生鏽'],hint:'水或醋如果跑掉了……',explain:'蓋緊杯口，避免液體<b>快速蒸發</b>，影響實驗結果。'});if(!ctx.alive())return;
+  await predictGame(ctx,{tag:'第四關 C　生鏽會用掉氧氣嗎？',say:'一個瓶子放<b>滴過醋的鋼絲絨球</b>，另一個是空瓶，蓋緊放 20 分鐘。<br>再把兩支點燃的蠟燭同時伸進去，哪一邊的燭火<b>先熄滅</b>？',scene:sceneWoolCandle,
+    opts:[{t:'有鋼絲絨球的瓶子先熄滅',ok:1},{t:'空瓶的先熄滅',why:'空瓶裡的氧氣比較多，燭火會燒比較久。'},{t:'兩邊一樣久',why:'鋼絲絨球生鏽時會<b>用掉氧氣</b>喔！'}],
+    ok:'鋼絲絨球生鏽<b>用掉了瓶裡的氧氣</b>，所以燭火先熄滅。<b>蠟燭燃燒</b>和<b>鐵生鏽</b>都需要氧氣！（拿鐵絲要用抹布包著，避免燙傷）'});if(!ctx.alive())return;
+  await matchGame(ctx,{tag:'第四關 D　防鏽妙招',say:'防止生鏽的方法：<b>保持乾燥</b>、<b>隔絕水和空氣</b>。幫地下室的鐵製品找到最適合的方法！',pairs:[
+    {a:'🪟 鐵窗',b:'塗上油漆',ok:'在鐵窗上塗油漆，隔絕水和空氣。',why:'大面積的鐵窗、鐵門，最常用的是塗油漆。'},
+    {a:'✂️ 花剪',b:'用完擦乾水分',ok:'擦乾花剪上的水分，保持乾燥。',why:'花剪常碰到水，用完擦乾最方便。'},
+    {a:'🧥 晒衣架',b:'用塑膠包住',ok:'晒衣架用塑膠包住，隔絕水和空氣。',why:'晒衣架常淋到濕衣服，表面會包一層塑膠皮。'},
+    {a:'🚲 腳踏車鏈條',b:'上油',ok:'鏈條上油，隔絕水和空氣，還能順順轉。',why:'鏈條要轉動，不能塗油漆，要上油。'}],ok:'四種方法都是讓鐵<b>保持乾燥</b>或<b>隔絕水和空氣</b>。'});if(!ctx.alive())return;
+  await sortGame(ctx,{tag:'第四關 E　加快還是防止？',title:'這樣做，會<b>加快</b>生鏽，還是可以<b>防止</b>生鏽？',items:RUST_SORT,
+    zones:[{k:'fast',label:'⚠️ 加快生鏽',bg:'linear-gradient(#C98A5A,#8A3A12)'},{k:'stop',label:'🛡️ 防止生鏽',bg:'linear-gradient(#7FC4CB,#2F7F86)'}],okMsg:'記住：水、酸性水溶液、空氣會讓鐵生鏽；保持乾燥、隔絕水和空氣、電鍍、合金可以防鏽。'});if(!ctx.alive())return;
+  await chatGame(ctx,{tag:'第四關 F　防鏽生意',script:[
+    {who:'合夥人',t:'聽說你把整個地下室的鏽都解決了！我想跟你合開一家「<b>防鏽工作室</b>」！'},
+    {who:'合夥人',t:'客人想買一把永遠不太會生鏽的湯匙，要推薦哪一種？'},
+    {ask:[{t:'不鏽鋼湯匙。它是鐵、鉻、鎳等金屬組成的合金，表面會產生保護膜。',ok:1},{t:'普通的鐵湯匙，再泡在檸檬汁裡保存。',why:'檸檬汁是<b>酸性</b>的，會讓鐵<b>更快</b>生鏽！'},{t:'鐵湯匙塗上油漆。',why:'湯匙要放進嘴巴，不能塗油漆！選<b>不鏽鋼</b>（合金）。'}]},
+    {who:'合夥人',t:'那「電鍍」又是什麼？電鍍過的東西就永遠不會生鏽了嗎？'},
+    {ask:[{t:'電鍍是通電讓表面鍍上一層金屬（像鋅或鉻），但鍍層很薄，用久了還是可能生鏽。',ok:1},{t:'電鍍是把東西泡在醋裡通電，鍍好就永遠不會生鏽。',why:'電鍍不是泡醋；而且鍍層<b>很薄</b>，用久了還是可能生鏽。'},{t:'電鍍就是幫鐵塗上一層油。',why:'電鍍是利用<b>電流</b>在表面鍍上一層<b>金屬</b>。'}]},
+    {who:'合夥人',t:'太專業了！工作室生意一定很好，你可以搬出地下室了！'}]});
+}
+async function w5(ctx){
+  const Q=shuffle(BOSSQ).slice(0,10);ctx.N=Q.length;
+  await story(ctx,'魔王關 鏽鐵怪','就在你要搬家的那天，地下室的濕氣和鐵鏽聚在一起，變成了巨大的<b>鏽鐵怪</b>！<br>用你學到的燃燒和生鏽知識回答問題，每答對一題，就噴一次<b>防鏽漆</b>。打敗它，風風光光搬出地下室，自立門戶！');if(!ctx.alive())return;
+  await bossGame(ctx,Q);
+}
+
+function shakeInput(i){i.focus();shake(i)}
+function home(){
+  const bzN=(function(){try{return localStorage.getItem('bz_name')||''}catch(e){return ''}})();
+  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(()=>{if(!CUR)home()});}
+  CUR=null;app.innerHTML='';app.append(header());
+  const pl=player();
+  const input=el('input',{id:'nm',placeholder:'輸入你的名字',maxlength:'12',value:DB.current||''});if(bzN)input.readOnly=true;
+  const names=Object.keys(DB.players);
+  app.append(el('div',{class:'panel hero'},
+    el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期・五上自然（康軒）：燃燒與生鏽'),
+      el('p',{},'你是紐約披薩店的店員，下班後躲進地下室做實驗的「科學怪人」！罩住蠟燭、自己做氧氣、找出燃燒三要素、油鍋起火正確滅火，再用鋼絲絨球實驗打敗地下室的鐵鏽。每關會計時，分數一樣時比誰的時間短。'),
+      el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(()=>{if(!CUR)home()})}},'就是我')),
+      names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
+    el('div',{html:HERO_ART})));
+  const grid=el('div',{class:'worlds'});
+  WORLDS.forEach((w,i)=>{
+    const unlocked=i===0||(pl&&pl.stars[i-1]>=1);
+    const b=el('button',{class:'world'+(w.boss?' boss':'')+(unlocked?'':' locked'),onclick:()=>{if(!pl)return shakeInput(input);if(unlocked)play(i)}},
+      el('div',{class:'ico',style:'background:'+w.color,html:'<svg width="56" height="56" viewBox="0 0 64 64">'+w.ico+'</svg>'}),
+      el('div',{},el('h3',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),el('div',{class:'sub'},w.sub),
+        el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(unlocked?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 上一關拿到 1 顆星就打開</span>')})));
+    if(!unlocked)b.setAttribute('aria-disabled','true');
+    grid.append(b)});
+  app.append(grid);
+  app.append(el('div',{class:'row'},el('button',{class:'ghost',onclick:()=>board(0)},'排行榜'),pl?el('button',{class:'ghost',onclick:card},'我的成績卡'):null));
+}
+
+/* ---------- 排行榜 ---------- */
+async function board(tab=0){
+  if(typeof tab!=='number')tab=0;
+  app.innerHTML='';app.append(header());
+  const tabs=['總分',...WORLDS.map(w=>w.boss?'魔王關':w.name)];
+  let rows=[],failed=false;
+  if(REMOTE){app.append(el('div',{class:'panel'},'正在讀取排行榜…'));try{rows=await cloudBoard(tab===0?'total':WKEY[tab-1])}catch(e){failed=true}if(window.bzStats)await bzStats(GAME);app.innerHTML='';app.append(header())}
+  else rows=Object.entries(DB.players).map(([n,p])=>{const tm=p.time||[];const b=p.best;return tab===0?{n,v:b.reduce((a,c)=>a+c,0),t:tm.reduce((a,c,i)=>a+(b[i]>0?(c||0):0),0)}:{n,v:b[tab-1]||0,t:tm[tab-1]}}).filter(r=>r.v>0).sort(cmpRow);
+  const tbl=el('table',{class:'lb'},el('tr',{},el('th',{},'名次'),el('th',{},'名字'),REMOTE?el('th',{style:'text-align:right'},'次數'):null,el('th',{style:'text-align:right'},'時間'),el('th',{style:'text-align:right'},'分數')));
+  rows.forEach((r,i)=>tbl.append(el('tr',{class:r.n===DB.current?'me':''},el('td',{},i<3?['🥇','🥈','🥉'][i]:String(i+1)),el('td',{},r.n+(REMOTE&&window.bzTag?bzTag(GAME,r.n):'')),REMOTE?el('td',{style:'text-align:right'},String(window.bzPlays?bzPlays(GAME,r.n):0)):null,el('td',{style:'text-align:right'},fmt(r.t)),el('td',{class:'n'},String(r.v)))));
+  let armed=false;
+  const clr=el('button',{class:'ghost',onclick:()=>{if(!armed){armed=true;clr.textContent='再按一次確定清除';clr.className='warn';return}DB={players:{},current:''};save();home()}},'清除這台裝置的紀錄');
+  app.append(el('div',{class:'panel',style:'display:flex;flex-direction:column;gap:12px'},
+    el('h2',{style:'font-size:24px'},REMOTE?'全校排行榜（前 30 名）':'排行榜（這台裝置）'),
+    el('div',{class:'tabs'},tabs.map((t,i)=>el('button',{class:i===tab?'on':'',onclick:()=>board(i)},t))),
+    failed?el('p',{class:'small'},'排行榜暫時連不上，請確認網路後按「重新整理」。'):rows.length?el('div',{style:'overflow-x:auto'},tbl):el('p',{class:'small'},'還沒有人上榜。輸入名字開始玩，第一名就是你！'),
+    el('p',{class:'small'},'分數高的排前面；分數一樣，時間短的排前面。'+(REMOTE?'🏆 = 每一關都過關；次數 = 總共玩了幾關。':'這個版本的排行榜只記在這台裝置上。'))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖'),REMOTE?el('button',{class:'ghost',onclick:()=>board(tab)},'重新整理'):clr));
+}
+
+/* ---------- 成績卡 ---------- */
+function card(){
+  const p=player();if(!p)return home();
+  const total=p.best.reduce((a,b)=>a+b,0);
+  const d=new Date();const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  app.innerHTML='';app.append(header());
+  app.append(el('div',{class:'panel'},el('div',{class:'card'},
+    el('h2',{style:'font-size:24px'},'地下室科學怪人 成績卡'),
+    el('div',{},'名字：'+DB.current+'　　日期：'+ds),
+    WORLDS.map((w,i)=>el('div',{html:(w.boss?'魔王關':'世界 '+(i+1)+' '+w.name)+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])})),
+    el('div',{style:'font-family:var(--display);font-size:22px'},'總分 '+total+'　星星 '+p.stars.reduce((a,b)=>a+b,0)+' / '+(NW*3)))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖')));
+}
+
+/* ---------- 遊戲框架 ---------- */
+let CUR=null;
+function play(i){
+  const w=WORLDS[i];app.innerHTML='';
+  const sc=el('span',{class:'score'},'0 分');const tm=el('span',{class:'score',style:'color:var(--ink)'},'⏱ 0:00');
+  const bar=el('i');const stage=el('div',{class:'stage'});const t0=Date.now();
+  const token={};CUR=token;
+  const timer=setInterval(()=>{if(CUR!==token){clearInterval(timer);return}tm.textContent='⏱ '+fmt((Date.now()-t0)/1000||0.4)},500);
+  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 地圖'),el('h2',{},(w.boss?'':'世界 '+(i+1)+'　')+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
+  const ctx={stage,score:0,max:0,step:0,N:1,alive:()=>CUR===token,
+    add(n){this.score+=n;sc.textContent=this.score+' 分'},
+    tick(got,pts){this.max+=pts;this.add(got);bar.style.width=(++this.step/this.N*100)+'%'}};
+  window.scrollTo(0,0);
+  w.run(ctx).then(()=>{if(CUR!==token)return;clearInterval(timer);finish(i,ctx.score,ctx.max,Math.max(1,Math.round((Date.now()-t0)/1000)))});
+}
+function finish(i,score,max,secs){
+  const p=player();score=Math.max(0,score);let st=starsFor(score,max||1);if(WORLDS[i].boss&&score<max)st=Math.min(st,2);
+  const isBest=better(score,secs,p.best[i],p.time[i]);
+  if(isBest){p.best[i]=score;p.time[i]=secs}
+  p.stars[i]=Math.max(p.stars[i],st);p.plays++;save();
+  CUR=null;app.innerHTML='';app.append(header());
+  const msg=st===3?'太厲害了，你是真正的天才科學怪人！':st===2?'很棒！再挑戰一次拿三顆星？':st===1?(i<NW-1?'過關了！下一關已經打開。':'過關了！鏽鐵怪被打敗，你搬出地下室、自立門戶了！'):'再練習一次，拿到 1 顆星就能過關。';
+  const up=REMOTE?el('div',{class:'small'},'成績上傳中…'):null;
+  if(REMOTE&&window.bzLog)bzLog(GAME,WKEY[i],score,st>=1);
+  if(REMOTE)pushScore(i,secs).then(r=>{up.textContent='已登記到全校排行榜！這一關你目前第 '+r+' 名。'}).catch(()=>{up.textContent='連線失敗，成績先存在這台裝置，下次玩完會一起上傳。'});
+  app.append(el('div',{class:'panel result'},
+    el('h2',{style:'font-size:26px'},WORLDS[i].name+' 完成'),
+    el('div',{class:'bigstars',html:'★'.repeat(st)+'<span class="off">'+'★'.repeat(3-st)+'</span>'}),
+    el('div',{style:'font-family:var(--display);font-size:30px;color:var(--leaf-d)'},score+' / '+max+' 分'),
+    el('div',{style:'font-family:var(--display);font-size:20px'},'用時 '+fmt(secs)+(p.time[i]&&!isBest?'　（最佳 '+p.best[i]+' 分・'+fmt(p.time[i])+'）':'')),
+    isBest&&score>0?el('div',{class:'chip'},'新紀錄！'):null,up,el('p',{},msg),
+    el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<NW-1&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一關'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
+  sfx(st>0);
+}
+function waitBtn(parent,label){return new Promise(r=>{const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();r()};parent.append(b);b.focus({preventScroll:true})})}
+function intro(ctx,tag,text){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag),el('div',{class:'q',html:text}));return waitBtn(S,'開始 →')}
+
+/* ====== 玩法 1：拖曳分類（可限時） ======
+   zones:[{k,label,bg}]  items:[{n,z,why}]  答錯：卡片回到原處，說明為什麼 */
+function sortGame(ctx,{tag,title,zones,items,limit=0,pts=10,okMsg}){
+  return new Promise(res=>{
+    const S=ctx.stage;S.innerHTML='';
+    const cd=limit?el('span',{class:'cd'}):null;
+    S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),cd),el('div',{class:'q',html:title}),
+      el('div',{class:'small'},'把卡片拖到正確的地方；也可以先點卡片，再點地方。'));
+    const zw=el('div',{class:'zones z'+zones.length});const ZE={};
+    zones.forEach(z=>{const d=el('div',{class:'zone',style:'background:'+z.bg,'data-z':z.k},el('div',{class:'zh'},z.label),el('div',{class:'zin'}));ZE[z.k]=d;zw.append(d);
+      d.addEventListener('click',()=>{if(sel)drop(sel,z.k)})});
+    const tray=el('div',{class:'tray'});const fb=el('div',{class:'fb',hidden:''});
+    S.append(zw,tray,fb);
+    let sel=null,left=items.length,done=false,tid=0;const W=new Map();
+    const zl=k=>zones.find(z=>z.k===k).label;
+    shuffle(items).forEach(it=>{const c=acard(it.n,'drag');if(AUTOTEST)c.dataset.ans=it.z;it.el=c;tray.append(c);
+      c.addEventListener('click',e=>{if(c.classList.contains('placed'))return;e.stopPropagation();if(done||c._dragged)return;if(sel)sel.el.classList.remove('sel');if(sel===it){sel=null;return}sel=it;c.classList.add('sel')});
+      dragable(c,(x,y)=>{const z=under(x,y,'.zone');if(z)drop(it,z.dataset.z)},(x,y)=>{const z=under(x,y,'.zone');Object.values(ZE).forEach(d=>d.classList.toggle('hot',d===z))})});
+    function drop(it,k){if(done||it.el.classList.contains('placed'))return;it.el.classList.remove('sel');sel=null;
+      if(it.z===k){const p=ptsFor(pts,W.get(it)||0);ctx.tick(p,pts);sfx(true);it.el.classList.add('placed','pop');ZE[k].querySelector('.zin').append(it.el);
+        fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ '+it.n+' 放對了！'+(it.ok||'');if(--left===0)end()}
+      else{W.set(it,(W.get(it)||0)+1);sfx(false);shake(it.el);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+it.n+' 不是放在「'+zl(k)+'」。'+it.why}}
+    window.__solve=()=>items.forEach(it=>drop(it,it.z));
+    function end(timeout){if(done)return;done=true;clearInterval(tid);window.__solve=null;
+      if(timeout){const rest=items.filter(it=>!it.el.classList.contains('placed'));rest.forEach(it=>{ctx.tick(0,pts);it.el.classList.add('placed','missed');ZE[it.z].querySelector('.zin').append(it.el)});
+        fb.hidden=false;fb.className='fb bad';fb.innerHTML='⏰ 時間到！虛線框的卡片是你還沒放的，看看它們應該在哪一邊。'}
+      else if(okMsg){fb.hidden=false;fb.className='fb ok';fb.innerHTML='🎉 全部放好了！'+okMsg}
+      waitBtn(S,'下一步 →').then(res)}
+    if(limit){const t0=Date.now();const upd=()=>{if(!ctx.alive()){clearInterval(tid);return}const r=Math.max(0,limit-Math.floor((Date.now()-t0)/1000));cd.textContent='⏳ 剩 '+r+' 秒';if(r<=0)end(true)};upd();tid=setInterval(upd,250)}
+  });
+}
+
+/* ====== 玩法 5：○× 快問快答（每題限時） ====== */
+function oxGame(ctx,{tag,items,secs=15,pts=10,ask='這句話對嗎？'}){
+  return new Promise(async res=>{
+    const S=ctx.stage;
+    for(const [i,it] of shuffle(items).entries()){
+      if(!ctx.alive())return;
+      await new Promise(next=>{
+        S.innerHTML='';const bar=el('i');
+        S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('span',{class:'small'},'第 '+(i+1)+' / '+items.length+' 題')),
+          el('div',{class:'tbar'},bar),el('div',{class:'q'},ask),el('div',{class:'scene'},it.s));
+        const fb=el('div',{class:'fb',hidden:''});let done=false;const t0=Date.now();
+        const o=el('button',{class:'o','aria-label':'正確'},'○'),x=el('button',{class:'x','aria-label':'錯誤'},'×');
+        if(AUTOTEST)(it.ok?o:x).dataset.ans='1';
+        const ans=v=>{if(done)return;done=true;clearInterval(tid);o.disabled=x.disabled=true;
+          if(v===it.ok){sfx(true);ctx.tick(pts,pts);fb.className='fb ok';fb.innerHTML='✔ 答對了！'+(it.exp||it.why||'')}
+          else{sfx(false);ctx.tick(0,pts);fb.className='fb bad';fb.innerHTML=(v===null?'⏰ 時間到！':'✘ ')+(it.why||it.exp||'')}
+          fb.hidden=false;(it.ok?o:x).style.outline='5px solid var(--sun)';waitBtn(S,'下一題 →').then(next)};
+        o.onclick=()=>ans(true);x.onclick=()=>ans(false);
+        const tid=setInterval(()=>{if(!ctx.alive()){clearInterval(tid);return}const r=1-(Date.now()-t0)/1000/secs;bar.style.width=Math.max(0,r*100)+'%';if(r<=0)ans(null)},100);
+        S.append(el('div',{class:'ox'},o,x),fb);
+      });
+    }
+    res();
+  });
+}
+
+/* ====== 一般選擇題（魔王關用）：答錯給提示可重答，第 3 次才揭曉 ====== */
+function pick(parent,{q,opts,ans=0,hint,explain,pts=10}){
+  return new Promise(res=>{
+    const box=el('div',{class:'qbox'});box.append(el('div',{class:'q',html:q}));
+    const wrap=el('div',{class:'opts'});const fb=el('div',{class:'fb',hidden:''});const btns=[];let done=false,wrong=0;
+    const end=got=>{done=true;btns.forEach(b=>b.disabled=true);btns[ans].classList.add('ok');btns[ans].disabled=false;
+      const nx=el('button',{},'下一題 →');nx.onclick=()=>{box.remove();res(got)};box.append(el('div',{class:'ctrl'},nx));nx.focus({preventScroll:true})};
+    shuffle(opts.map((_,i)=>i)).forEach(i=>{const o=opts[i];
+      const b=el('button',{},o);if(AUTOTEST&&i===ans)b.dataset.ans='1';
+      b.onclick=()=>{if(done||b.disabled)return;
+        if(i===ans){b.classList.add('ok');sfx(true);fb.hidden=false;fb.className='fb ok';fb.innerHTML='✔ 答對了！'+explain;end(ptsFor(pts,wrong))}
+        else{wrong++;b.classList.add('bad');b.disabled=true;sfx(false);fb.hidden=false;fb.className='fb bad';
+          if(wrong>=2){fb.innerHTML='答案是「'+opts[ans]+'」。'+explain;end(0)}else fb.innerHTML='✘ 💡 提示：'+hint+' 再試一次！'}};
+      btns[i]=b;wrap.append(b)});
+    box.append(wrap,fb);parent.append(box);
+  });
+}
+
+
+if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
+home();
+})();
+</script>
+</body></html>
