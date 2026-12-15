@@ -415,9 +415,13 @@ const GAMES = [
   { folder:"G4上自然:聲光探險隊小遊戲", file:"index.html", grade:4, term:"上", subject:"自然",
     title:"聲光探險隊", en:"LUX ET SONUS", unit:"115上 有趣的聲光現象", levels:"5 個世界＋魔王關",
     desc:"點出光的旅程、轉雷射筆照星星、移動手電筒變影子、轉鏡子做潛望鏡、敲鼓看振動，最後打倒黑暗噪音怪。", art:"torch" },
+  { folder:"G5上自然:觀星國師小遊戲", file:"index.html", grade:5, term:"上", subject:"自然",
+    title:"觀星國師", en:"ASTRONOMUS REGIUS", unit:"115上 康軒 神秘的天空", levels:"4 個世界＋魔王關",
+    desc:"拖太陽量高度角、讀四季折線圖、排八大行星，用北斗七星和仙后座找北極星，從小鎮觀星師變國師。", art:"scope" },
 ];
 
 const ART = {
+  scope:`<svg viewBox="0 0 200 120"><path class="fill" d="M62 70 L128 40 L136 56 L70 86 Z"/><path d="M62 70 L128 40 L136 56 L70 86 Z M128 40 l8 -4 l8 16 l-8 4 M58 72 l-6 3 l5 10 l6 -3"/><path d="M98 66 L80 106 M100 66 L118 106 M99 66 v40"/><path class="rust" d="M160 18 l3 7 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1 z"/><circle cx="34" cy="24" r="2"/><circle cx="58" cy="16" r="2"/><circle cx="176" cy="54" r="2"/><path d="M20 108 h160"/></svg>`,
   torch:`<svg viewBox="0 0 200 120"><path class="fill" d="M78 52 L176 22 V98 Z"/><path d="M26 46 h34 v20 h-34z M60 40 h14 l6 -6 v44 l-6 -6 h-14z"/><path class="rust" d="M84 56 L176 30 M84 60 L176 60 M84 64 L176 90"/><path d="M118 100 h20 v-18 h-20z M138 86 q8 0 8 5 t-8 5"/><path d="M20 108 h160"/><path class="rust" d="M150 104 h30"/></svg>`,
   planet:`<svg viewBox="0 0 200 120"><circle class="fill" cx="100" cy="58" r="32"/><circle cx="100" cy="58" r="32"/><path d="M52 72 C30 84 40 92 76 84 C110 76 150 58 160 44 C168 32 152 30 136 36"/><path d="M100 26 V12 M100 14 q-12 -8 -18 2 q10 4 18 -2 M100 14 q12 -8 18 2 q-10 4 -18 2"/><path class="rust" d="M88 52 h24 M92 64 h16"/><path class="rust" d="M30 30 l3 6 6 1 -4 4 1 6 -6 -3 -6 3 1 -6 -4 -4 6 -1z"/><path d="M24 108 h152"/></svg>`,
   beaker:`<svg viewBox="0 0 200 120"><path class="fill" d="M60 46h56v52q0 8-8 8H68q-8 0-8-8z"/><path d="M54 20h68M60 20v78q0 8 8 8h40q8 0 8-8V20"/><path d="M100 34h10M100 50h10M100 66h10"/><path class="rust" d="M118 8L84 96"/><path d="M140 30h12v6h-2v20l14 26q3 8-6 8h-24q-9 0-6-8l14-26V36h-2z"/><path class="rust" d="M24 108 h152"/><circle class="rust" cx="34" cy="40" r="4"/><circle class="rust" cx="26" cy="58" r="3"/></svg>`,
