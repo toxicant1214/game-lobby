@@ -146,6 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{padding:8px 6px;b
 .foot{text-align:center;font-size:14px;color:var(--soft);margin-top:24px}
 .ghostdrag{position:fixed;z-index:80;pointer-events:none;opacity:.9;transform:translate(-50%,-60%) scale(1.05)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.art{display:inline-block;vertical-align:middle;user-select:none;-webkit-user-drag:none}.art.sad{filter:saturate(.6) brightness(.97);transform:rotate(-7deg)}.art.happy{filter:drop-shadow(0 3px 4px rgba(0,0,0,.12))}.art.hurt{filter:brightness(1.2) drop-shadow(0 0 8px #FF4D6D);animation:artHurt .35s}@keyframes artHurt{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-4deg)}75%{transform:translateX(6px) rotate(4deg)}}
 </style>
 </head>
 <body>
@@ -833,6 +834,13 @@ function monsterSvg(z,size=90,hurt=false){const g='mn'+(++_gid)+'_';
   '<path d="M28 30L30 6L40 18L50 0L60 18L70 6L72 30z" fill="url(#'+g+'g)" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="18" r="4" fill="#E8505B"/>'+
   eyes(36,64,52,'#FFE066',8)+fang(70)+'<path d="M24 84q26 14 52 0" stroke="#FFD54A" stroke-width="3" fill="none" opacity=".6"/>';
  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" aria-hidden="true" style="overflow:visible">'+b+fx+'</svg>'}
+
+/* ====================== ChatGPT 插圖（img/*.webp）：開花期精靈、魔王、區域圖 ====================== */
+const _svgSpirit=spiritSvg,_svgMonster=monsterSvg;
+function _img(src,size,cls){return '<img class="art '+(cls||'')+'" src="img/'+src+'.webp" width="'+size+'" height="'+size+'" alt="" draggable="false" style="width:'+size+'px;height:'+size+'px;object-fit:contain">'}
+spiritSvg=function(k,stage=3,size=72,mood=0){if(stage<3)return _svgSpirit(k,stage,size,mood);return _img('sp'+(SPIRITS[k]?k:0),size,mood<0?'sad':mood>0?'happy':'')};
+monsterSvg=function(z,size=90,hurt=false){return _img('mn'+(z>=0&&z<=6?z:0),size,hurt?'hurt':'')};
+for(let z=0;z<7;z++)ZICON[z]=_img('zi'+z,70);
 /* ====================== 互動引擎 ====================== */
 let S=null; /* 目前這一場 */
 function dragify(node,onDrop){let st=null,ghost=null,moved=false;
