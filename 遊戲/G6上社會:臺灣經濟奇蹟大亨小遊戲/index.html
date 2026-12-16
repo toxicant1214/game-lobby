@@ -330,6 +330,35 @@ details.miss li{margin:6px 0;line-height:1.5}
 .zonemap.store.hot>div,.zonemap.store.cand>div{background:#FFF0B8;border-style:solid}
 .zonemap.store.hot .spr,.zonemap.store.cand .spr{transform:scale(1.08)}
 .map .pop{z-index:2}
+.scene{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:4px 0 10px;min-height:90px}
+.scene .scene-who{height:120px;width:auto}
+.scene .scene-obj{height:90px;width:auto}
+.scene .arrow{font-size:28px;color:var(--leaf);align-self:center}
+.scene.wide{display:block}
+.scene .scene-bg{width:100%;border-radius:18px;box-shadow:0 3px 0 var(--sh);display:block;aspect-ratio:3/2;object-fit:cover}
+.zonemap.trash{border-color:#8A7A70}
+.ac.crate.txt .em{font-size:32px}
+.spot{background:#fff;border:3px solid #fff;border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.25);font-size:11.5px;line-height:1.3;padding:4px 6px;text-align:center;z-index:3;transition:background .15s}
+.spot.hot,.spot.cand{background:#FFF0B8;border-color:var(--sun)}
+.spot.done{background:#F4FBF6}
+.spot .mark{position:absolute;right:-10px;top:-12px;font-size:22px;background:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.25);animation:pop .3s}
+.stamps{display:flex;gap:14px;justify-content:center;margin:8px 0}
+.stamp{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:12px 16px;border-radius:18px;font-family:var(--display);font-size:18px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.stamp.red{background:linear-gradient(#F5A06A,#D9534F)}
+.stamp.green{background:linear-gradient(#7FD1A8,#2EAF6B)}
+.stamp.sel{outline:4px solid var(--sky);outline-offset:2px;transform:translateY(-3px)}
+.hero-img{width:100%;border-radius:16px;aspect-ratio:3/2;object-fit:cover;box-shadow:0 3px 0 var(--sh)}
+.scene.wide{position:relative}
+.scene.hide .scene-bg{filter:blur(10px) grayscale(.4)}
+.scene .q{display:none}
+.scene.hide .q{display:grid;place-items:center;position:absolute;inset:0;font-family:var(--display);font-size:20px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.scene .scene-bg{transition:filter .8s}
+.ac.crate.wide{width:150px;font-size:14px}
+.scene .scene-big{height:120px;width:auto}
+.map>.shake{animation:shk2 .3s}
+@keyframes shk2{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 6px),-50%)}75%{transform:translate(calc(-50% + 6px),-50%)}}
+.spot .mark{right:auto;left:50%;top:-30px;transform:translateX(-50%);width:30px;height:30px;font-size:20px}
+.spot.done{border-color:#2EAF6B}
 
 </style>
 </head><body style="margin:0">
@@ -342,6 +371,60 @@ details.miss li{margin:6px 0;line-height:1.5}
 
 <script>
 (()=>{
+const IMG=n=>'img/'+n+'.webp';
+function spr(n,cls='',style=''){return el('img',{src:IMG(n),class:'spr '+cls,alt:'',style,draggable:'false'})}
+/* 地圖：背景＋可以放東西的圖層 */
+function mapEl(n,alt=''){const m=el('div',{class:'map'},el('img',{src:IMG(n),class:'bg',alt,draggable:'false'}));
+  m.put=(node,x,y,w)=>{node.style.left=x+'%';node.style.top=y+'%';if(w)node.style.width=w+'%';m.append(node);return node};return m}
+const villageMap=()=>mapEl('village','1950 年代的農村');
+/* 通用：把 node 拖到 targets 其中一個（也可以先點 node 再點目標） */
+function dropOn(node,targets,onDrop){
+  let armed=false;
+  node.addEventListener('click',e=>{e.stopPropagation();if(node._dragged||node.classList.contains('done'))return;armed=!armed;node.classList.toggle('sel',armed);targets.forEach(t=>t.classList.toggle('cand',armed))});
+  targets.forEach(t=>t.addEventListener('click',()=>{if(!armed)return;armed=false;node.classList.remove('sel');targets.forEach(x=>x.classList.remove('cand'));onDrop(t)}));
+  dragable(node,(x,y)=>{const t=targets.find(t=>{const r=t.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});targets.forEach(x=>x.classList.remove('hot'));if(t)onDrop(t)},
+    (x,y)=>targets.forEach(t=>{const r=t.getBoundingClientRect();t.classList.toggle('hot',x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)}));
+}
+function bubble(m,x,y,html,cls=''){const b=el('div',{class:'bub '+cls,html});m.put(b,x,y);setTimeout(()=>b.remove(),AUTOTEST?50:2600);return b}
+
+
+/* 地圖分類：把卡片拖到地圖上的地點，放對了地圖會長出東西 */
+function card2(it){const ic=it.icon?spr(it.icon,'icon'):el('span',{class:'em',html:it.em||''});return el('div',{class:'ac crate drag'+(it.icon||it.em?'':' txt')+(strip(it.t).length>9?' wide':'')},ic,el('span',{class:'nm',html:it.t}))}
+function mapSort(ctx,{tag,hint='拖到地圖上',map,intro,zones,items,total,pen=50,ok,shuffleItems=true,vis=4}){return new Promise(res=>{
+  const ck=head(ctx,tag,hint);const S=ctx.stage;const m=typeof map==='string'?mapEl(map):map;
+  const Z={};zones.forEach(z=>{const d=el('div',{class:'zonemap '+(z.cls||''),html:z.label});Z[z.k]=m.put(d,z.x,z.y,z.w||24)});
+  const g=guide(intro);const tray=el('div',{class:'tray'});const fb=fbox();S.append(m,g,tray,fb);
+  const pts=total/items.length;let left=items.length;const zl=k=>strip(zones.find(z=>z.k===k).label);
+  const queue=(shuffleItems?shuffle(items.slice()):items.slice());const more=el('div',{class:'more small'});
+  const feed=()=>{while(tray.querySelectorAll('.crate').length<vis&&queue.length)mk(queue.shift());more.textContent=queue.length?'還有 '+queue.length+' 張卡片':'';};
+  tray.after(more);
+  const mk=it=>{const c=card2(it);tray.append(c);if(AUTOTEST)c.dataset.ans=it.z;
+    dropOn(c,Object.values(Z),t=>{const k=Object.keys(Z).find(k=>Z[k]===t);
+      if(k===it.z){c.remove();feed();sfx(true);ctx.tick(pts,pts);say(fb,'✔ '+(it.ok||strip(it.t)+' 放對了！'),1);
+        if(it.show){const s=it.show;m.put(spr(s.n,'pop'),s.x,s.y,s.w||12)}else{t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}
+        if(it.after)it.after(m);
+        if(--left===0){ck.stop();g.say('🎉 '+ok,'ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+      else{const p=it.pen||pen;ctx.pen(p,strip(it.t)+' → '+zl(it.z)+'：'+strip(it.why||''));sfx(false);shake(c);say(fb,'✘ 扣 '+p+' 分。'+(it.why||strip(it.t)+' 不是放在「'+zl(k)+'」。'))}})};
+  feed();
+  window.__solve=()=>{let c;while((c=tray.querySelector('.crate'))){c.click();Z[c.dataset.ans].click()}};
+})}
+/* 在已經開始的任務畫面上方插一張圖（地圖或插畫） */
+function withPic(ctx,p,node){const S=ctx.stage;const h=S.querySelector('.ctrl');if(h&&h.nextSibling)S.insertBefore(node,h.nextSibling);else S.prepend(node);return p}
+/* 蓋章：兩個印章拖到地圖上的情境泡泡 */
+function stampGame(ctx,{tag,hint='拖印章到泡泡',map,intro,stamps,spots,total,pen=50,ok}){return new Promise(res=>{
+  const ck=head(ctx,tag,hint);const S=ctx.stage;const m=typeof map==='string'?mapEl(map):map;
+  const B=spots.map(sp=>{const b=el('div',{class:'spot',html:sp.t});m.put(b,sp.x,sp.y,sp.w||26);return b});
+  const g=guide(intro);const bar=el('div',{class:'stamps'});const fb=fbox();S.append(m,g,bar,fb);
+  const pts=total/spots.length;let left=spots.length;
+  stamps.forEach(st=>{const t=el('div',{class:'stamp '+(st.cls||''),html:st.label});bar.append(t);
+    dropOn(t,B,b=>{const i=B.indexOf(b);const sp=spots[i];if(b.classList.contains('done'))return;
+      t.classList.remove('sel');B.forEach(x=>x.classList.remove('cand'));
+      if(sp.z===st.k){b.classList.add('done','pop');b.append(el('span',{class:'mark '+(st.cls||''),html:st.mark}));sfx(true);ctx.tick(pts,pts);say(fb,'✔ '+(sp.ok||sp.why||''),1);
+        if(--left===0){ck.stop();g.say('🎉 '+ok,'ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+      else{const p=sp.pen||pen;ctx.pen(p,strip(sp.t)+'：'+strip(sp.why||''));sfx(false);shake(b);say(fb,'✘ 扣 '+p+' 分。'+(sp.why||''))}})});
+  window.__solve=()=>{const T=[...bar.children];spots.forEach((sp,i)=>{if(B[i].classList.contains('done'))return;const t=T[stamps.findIndex(s=>s.k===sp.z)];t.click();B[i].click()})};
+})}
+
 /* ====== 臺灣經濟奇蹟大亨：設定 ====== */
 const face=(hair,shirt,skin='#F6D2B0',more='')=>'<svg viewBox="0 0 40 40">'+hair+'<circle cx="20" cy="22" r="10" fill="'+skin+'"/><circle cx="16" cy="21" r="1.6" fill="#333"/><circle cx="24" cy="21" r="1.6" fill="#333"/><path d="M16 26q4 3 8 0" stroke="#A0522D" stroke-width="1.6" fill="none"/>'+more+'<path d="M6 40q14-10 28 0" fill="'+shirt+'"/></svg>';
 const G={
@@ -355,18 +438,12 @@ const G={
   ICON:'<rect x="6" y="30" width="12" height="28" fill="#2F8F9D"/><rect x="22" y="14" width="14" height="44" fill="#E0A21B"/><rect x="40" y="24" width="16" height="34" fill="#2F8F9D"/><path d="M4 58h56" stroke="#5A4A2A" stroke-width="4"/><path d="M26 20h6M26 28h6M26 36h6M26 44h6" stroke="#fff" stroke-width="3"/><circle cx="50" cy="12" r="7" fill="#FFC83D"/>',
   MAS:'<img class="mas" src="img/robot.webp" alt="">',
   AV:{
-    阿美:face('<path d="M9 26q0-20 11-20t11 20" fill="#2A2020"/>','#E26A8A'),
+    阿美:'<img src="img/amei_face.webp" alt="">',
     阿伯:face('<path d="M10 16q10-10 20 0" fill="#BBB"/>','#6B8E5A','#EBC39A','<path d="M14 18h12" stroke="#888" stroke-width="2"/>'),
     村長:face('<path d="M10 15q10-12 20 0z" fill="#333"/>','#2F5D8A','#EBC39A','<rect x="13" y="19" width="6" height="4" rx="1" fill="none" stroke="#333"/><rect x="21" y="19" width="6" height="4" rx="1" fill="none" stroke="#333"/>'),
     我:face('<path d="M9 16l3-8 5 4 3-6 3 6 5-4 3 8z" fill="#E0A21B"/>','#2F8F9D')
   },
-  hero(n){const on=k=>n>=k?1:.13;return '<svg class="hero-art" viewBox="0 0 150 130" style="width:100%;height:auto" aria-hidden="true"><rect width="150" height="130" rx="20" fill="#DFF1F5"/><circle cx="122" cy="24" r="12" fill="#FFC83D"/><rect y="100" width="150" height="30" fill="#8DC26F"/>'
-    +'<g opacity="'+on(0)+'"><path d="M8 100l14-12 14 12z" fill="#B5713A"/><rect x="12" y="100" width="20" height="2" fill="#5A3A1A"/><path d="M40 108h30M40 114h30M40 120h30" stroke="#5E9B3E" stroke-width="2"/></g>'
-    +'<g opacity="'+on(1)+'"><rect x="10" y="74" width="24" height="26" fill="#C9A26B"/><path d="M14 74V64h6v10" fill="#8A6A3A"/><path d="M16 60q2-6 0-10" stroke="#aaa" stroke-width="2" fill="none"/></g>'
-    +'<g opacity="'+on(2)+'"><rect x="38" y="66" width="22" height="34" fill="#E2602A"/><path d="M42 74h6M42 82h6M42 90h6M52 74h4M52 82h4" stroke="#fff" stroke-width="3"/></g>'
-    +'<g opacity="'+on(3)+'"><path d="M0 104q75-14 150 0" stroke="#555" stroke-width="6" fill="none"/><path d="M0 104q75-14 150 0" stroke="#FFE" stroke-width="1" stroke-dasharray="6 6" fill="none"/><rect x="64" y="54" width="18" height="46" fill="#2F8F9D"/></g>'
-    +'<g opacity="'+on(4)+'"><rect x="88" y="34" width="20" height="66" fill="#4A6FA5"/><path d="M92 40h12M92 50h12M92 60h12M92 70h12M92 80h12" stroke="#BFE3FF" stroke-width="3"/><rect x="112" y="60" width="16" height="40" fill="#7E57C2"/></g>'
-    +'<g opacity="'+on(5)+'"><path d="M138 100V58" stroke="#fff" stroke-width="3"/><path d="M138 58l-10-8M138 58l12-4M138 58l-2 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 22l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#FFC83D"/></g></svg>'}
+  hero(n){const M=['village', 'zone60s', 'taiwan', 'park', 'yilan', 'yilan'];return '<img class="hero-art hero-img" src="img/'+M[Math.min(n,M.length-1)]+'.webp" alt="">'}
 };
 
 /* ======================= 題目資料 ======================= */
@@ -405,29 +482,14 @@ const BAL=[
 ];
 
 const WORLDS=[
- {name:'1950s 農村大翻身',sub:'親手分米袋、發地契，讓美援貨輪把村子蓋起來',color:'#E8F5D8',ico:'<path d="M6 50q26-14 52 0v8H6z" fill="#8DC26F"/><path d="M14 46V30l10-8 10 8v16z" fill="#C9A26B"/><path d="M40 44c0-10 4-16 10-18c-2 6 0 12 4 14" stroke="#5E9B3E" stroke-width="3" fill="none"/><circle cx="50" cy="14" r="6" fill="#FFC83D"/>',run:w1},
- {name:'1960s 家庭即工廠',sub:'加工出口區的因果連連看，幫女工做選擇',color:'#FFE3D6',ico:'<rect x="8" y="26" width="48" height="30" fill="#E2602A"/><path d="M8 26l12-10v10l12-10v10l12-10v10" fill="#C04A1A"/><rect x="44" y="8" width="7" height="18" fill="#888"/><path d="M16 36h8M30 36h8M16 46h8M30 46h8" stroke="#fff" stroke-width="3"/>',run:w2},
- {name:'1970s 建設大躍進',sub:'輸送帶送來十大建設，小心混進來的陷阱卡',color:'#DDEBFA',ico:'<path d="M4 50q28-14 56 0" stroke="#555" stroke-width="7" fill="none"/><path d="M4 50q28-14 56 0" stroke="#FFE" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/><path d="M40 14l14 6-14 6z" fill="#2F8F9D"/><path d="M40 14v26" stroke="#2F8F9D" stroke-width="3"/>',run:w3},
- {name:'1980s 矽島崛起',sub:'人物品牌連連看，完成產業轉型的拼圖',color:'#E8E0FA',ico:'<rect x="16" y="16" width="32" height="32" rx="4" fill="#4A6FA5"/><rect x="24" y="24" width="16" height="16" fill="#BFE3FF"/><path d="M20 10v6M28 10v6M36 10v6M44 10v6M20 48v6M28 48v6M36 48v6M44 48v6M10 20h6M10 28h6M10 36h6M10 44h6M48 20h6M48 28h6M48 36h6M48 44h6" stroke="#E0A21B" stroke-width="3"/>',run:w4},
- {name:'現代 永續平衡戰',sub:'讓發展和環保的天平平衡，最後守護灣寶農田',color:'#FFF1C4',ico:'<path d="M32 12v40" stroke="#8B6B4A" stroke-width="4"/><path d="M10 20h44" stroke="#C9A227" stroke-width="4"/><path d="M16 20l-8 16h16zM48 20l-8 16h16z" fill="none" stroke="#8B6B4A" stroke-width="2"/><circle cx="16" cy="32" r="4" fill="#2EAF6B"/><circle cx="48" cy="32" r="4" fill="#D9534F"/><path d="M22 54h20" stroke="#6B4A2A" stroke-width="5"/>',run:w5,boss:true}
+ {name:'1950s 農村大翻身',sub:'親手分米袋、發地契，讓美援貨輪把村子蓋起來',color:'#E8F5D8',ico:'<image href="img/farmer_happy.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w1},
+ {name:'1960s 家庭即工廠',sub:'把原因拖到結果，讓加工出口區熱鬧起來',color:'#FFE3D6',ico:'<image href="img/cooker.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w2},
+ {name:'1970s 建設大躍進',sub:'十大建設分類，讓臺灣地圖一個個亮起來',color:'#DDEBFA',ico:'<image href="img/highway.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w3},
+ {name:'1980s 矽島崛起',sub:'人物品牌送進科學園區，完成轉型拼圖',color:'#E8E0FA',ico:'<image href="img/fab.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w4},
+ {name:'現代 永續平衡戰',sub:'讓發展和環保的天平平衡，最後守護灣寶農田',color:'#FFF1C4',ico:'<image href="img/dam.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w5,boss:true}
 ];
 
 /* ====== 第 1 關：會變化的農村沙盤（插圖：ChatGPT） ====== */
-const IMG=n=>'img/'+n+'.webp';
-function spr(n,cls='',style=''){return el('img',{src:IMG(n),class:'spr '+cls,alt:'',style,draggable:'false'})}
-/* 地圖：背景＋可以放東西的圖層 */
-function villageMap(){const m=el('div',{class:'map'},el('img',{src:IMG('village'),class:'bg',alt:'1950 年代的農村',draggable:'false'}));
-  m.put=(node,x,y,w)=>{node.style.left=x+'%';node.style.top=y+'%';if(w)node.style.width=w+'%';m.append(node);return node};return m}
-/* 通用：把 node 拖到 targets 其中一個（也可以先點 node 再點目標） */
-function dropOn(node,targets,onDrop){
-  let armed=false;
-  node.addEventListener('click',e=>{e.stopPropagation();if(node._dragged||node.classList.contains('done'))return;armed=!armed;node.classList.toggle('sel',armed);targets.forEach(t=>t.classList.toggle('cand',armed))});
-  targets.forEach(t=>t.addEventListener('click',()=>{if(!armed)return;armed=false;node.classList.remove('sel');targets.forEach(x=>x.classList.remove('cand'));onDrop(t)}));
-  dragable(node,(x,y)=>{const t=targets.find(t=>{const r=t.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});targets.forEach(x=>x.classList.remove('hot'));if(t)onDrop(t)},
-    (x,y)=>targets.forEach(t=>{const r=t.getBoundingClientRect();t.classList.toggle('hot',x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)}));
-}
-function bubble(m,x,y,html,cls=''){const b=el('div',{class:'bub '+cls,html});m.put(b,x,y);setTimeout(()=>b.remove(),AUTOTEST?50:2600);return b}
-
 /* 任務 A：三個政策，先選對順序，每個政策都要親手做一次 */
 async function landReform(ctx,map){
   const steps=[{k:'375',t:'三七五減租',yr:'民國 38 年'},{k:'pub',t:'公地放領',yr:'民國 40 年'},{k:'own',t:'耕者有其田',yr:'民國 42 年'}];
@@ -530,13 +592,17 @@ async function w1(ctx){
 }
 
 async function w2(ctx){
-  await story(ctx,'第 2 關 1960s 家庭即工廠','時光機往前跳到<b>民國 50 年代</b>。農村生活變好了，政府接著推動<b>民生工業</b>，還設立了<b>加工出口區</b>，吸引國內外企業來設廠。<br>注意：這關的連連看<b>步數有限</b>，每連一條線算一步，想清楚再連！');if(!ctx.alive())return;
-  await linkGame(ctx,{tag:'任務 A　因果連連看',say:'左邊是「<b>政策與背景</b>」，右邊是「<b>造成的影響</b>」。把原因和結果連起來！',total:1000,steps:6,pairs:[
-    {a:'地主獲得補償金',b:'有些地主把錢投入<b>工商業經營</b>，促進經濟發展',ok:'土地改革時，政府徵收地主土地並給補償金，有些地主就拿去經營工商業。',why:'補償金是土地改革時地主拿到的錢，想想地主拿這筆錢去做什麼？'},
-    {a:'設立加工出口區',b:'成衣、塑膠製品、<b>電鍋</b>等家電<b>外銷全球</b>',ok:'加工出口區打開國外市場，臺灣製電鍋也成為常見的家電。',why:'加工出口區生產的商品，主要是要賣到國外。'},
-    {a:'工廠三班制與加班費',b:'<b>女性進入工廠</b>協助家計，還能到<b>夜校進修</b>',ok:'女性成為加工出口區重要的生產力，收入能協助家計、增加積蓄。',why:'三班制和加班費，讓誰有了穩定的收入？'},
-    {a:'美援資金幫企業更新設備',b:'<b>日常用品產量增加</b>，還能外銷國外',ok:'美援資金幫助企業擴大生產規模，鳳梨罐頭也成為重要出口商品。',why:'企業有新設備，生產的東西會變多。'}],ok:'政策 → 影響，一環扣一環，臺灣經濟開始起飛！'});if(!ctx.alive())return;
-  await chatGame(ctx,{tag:'任務 B　阿美的選擇',total:500,script:[
+  const map=()=>mapEl('zone60s','1960 年代的加工出口區');
+  await story(ctx,'第 2 關 1960s 家庭即工廠','時光機往前跳到<b>民國 50 年代</b>。農村生活變好了，政府接著推動<b>民生工業</b>，還在高雄設立<b>加工出口區</b>，吸引國內外企業來設廠。<br>這裡還空空的。把每個<b>原因</b>拖到它造成的<b>結果</b>那裡，看加工出口區熱鬧起來！');if(!ctx.alive())return;
+  await mapSort(ctx,{tag:'任務 A　因果建設地圖',hint:'原因拖到結果',map:map(),total:1000,
+    intro:'下面是四個<b>原因</b>，地圖上是四個<b>結果</b>。把原因拖到對的結果！',
+    zones:[{k:'biz',label:'🏭 地主改做<br>工商業',x:78,y:58,w:22},{k:'export',label:'🚢 電鍋、成衣<br>外銷全球',x:22,y:66,w:24},{k:'girl',label:'👩 女工協助家計<br>還去讀夜校',x:84,y:24,w:26},{k:'more',label:'📦 日常用品<br>產量增加',x:42,y:36,w:22}],
+    items:[{t:'地主拿到土地補償金',icon:'bond',z:'biz',ok:'土地改革時地主拿到補償金，有些地主拿去經營<b>工商業</b>，空地蓋起新工廠！',why:'補償金是土地改革時地主拿到的錢，想想地主拿這筆錢去做什麼？',show:{n:'factory',x:78,y:52,w:24}},
+      {t:'設立加工出口區',icon:'ship',z:'export',ok:'加工出口區打開國外市場，成衣、塑膠製品、<b>電鍋</b>外銷全世界。',why:'加工出口區生產的商品，主要是要賣到國外。',show:{n:'cooker',x:30,y:78,w:11}},
+      {t:'工廠三班制、有加班費',icon:'amei',z:'girl',ok:'<b>女性進入工廠</b>，收入可以協助家計，還能到<b>夜校進修</b>。',why:'三班制和加班費，讓誰有了穩定的收入？',show:{n:'amei',x:72,y:30,w:8}},
+      {t:'美援資金幫企業更新設備',icon:'sewing',z:'more',ok:'企業有了新設備，<b>日常用品產量增加</b>，鳳梨罐頭也成為重要出口商品。',why:'企業有新設備，生產的東西會變多。',show:{n:'cans',x:46,y:56,w:10}}],
+    ok:'政策 → 影響，一環扣一環，臺灣經濟開始起飛！'});if(!ctx.alive())return;
+  await withPic(ctx,chatGame(ctx,{tag:'任務 B　阿美的選擇',total:500,script:[
     {who:'阿美',t:'規劃師你好！我剛國小畢業，聽說<b>加工出口區</b>的工廠在找女工，我該去嗎？'},
     {ask:[{t:'可以去！加工出口區設了很多工廠，工作機會多，有穩定收入可以協助家計。',ok:1},
       {t:'不要去，女生不能到工廠工作。',why:'加工出口區時期，<b>女性進入工廠</b>工作，是很重要的生產力。'},
@@ -545,32 +611,38 @@ async function w2(ctx){
     {ask:[{t:'可以到夜間部進修，提升自己的能力！',ok:1},
       {t:'把錢全部藏在床底下，什麼都不做。',why:'當時很多女工把錢拿來<b>進修</b>或<b>購物</b>，提升自己的能力和生活品質。'},
       {t:'辭掉工作回家，因為賺錢沒有用。',why:'穩定的收入可以<b>協助家計</b>、增加個人積蓄。'}]},
-    {who:'阿美',t:'好！我要白天做電鍋，晚上讀夜校。謝謝規劃師！'}]});
+    {who:'阿美',t:'好！我要白天做電鍋，晚上讀夜校。謝謝規劃師！'}]}),el('div',{class:'scene'},spr('amei','scene-who'),spr('cooker','scene-obj')));
 }
+const TENMAP={'中山高速公路':['highway',41,56],'中正國際機場':['airport',47,19],'鐵路電氣化':['etrain',43,33],'北迴鐵路':['ntrain',61,40],'臺中港':['port1',37,43],'蘇澳港':['port2',65,23],'大煉鋼廠':['steel',39,74],'大造船廠':['shipyard',42,81],'石油化學工業':['petro',35,66],'核能發電廠（核一廠）':['nuclear',56,8],'雪山隧道':['tunnel'],'高速鐵路':['hsr'],'國道 3 號':['highway']};
 async function w3(ctx){
-  await story(ctx,'第 3 關 1970s 建設大躍進','<b>民國 60 年代</b>，國際爆發<b>能源危機</b>，油價飆漲，全球經濟不景氣。<br>政府推動<b>十大建設</b>，發展交通、重工業和能源。輸送帶要開始送卡片了，把每張卡片放進正確的貨櫃。<br>小心！有些卡片是後來才蓋的<b>陷阱卡</b>，要丟進「非十大建設」！');if(!ctx.alive())return;
-  await conveyorGame(ctx,{tag:'任務 十大建設分類',title:'把卡片拖進正確的貨櫃！',total:1500,speed:8,items:TEN,
-    zones:[{k:'traffic',label:'🚚 交通建設',bg:'linear-gradient(#7FB2E8,#3D7BD0)'},{k:'heavy',label:'🏭 重工業',bg:'linear-gradient(#B9A3D6,#6B4A8A)'},{k:'power',label:'⚡ 發電設施',bg:'linear-gradient(#FFD27A,#E0A21B)'},{k:'none',label:'🚫 非十大建設',bg:'linear-gradient(#C9C3BE,#7A6E66)'}],
+  await story(ctx,'第 3 關 1970s 建設大躍進','<b>民國 60 年代</b>，國際爆發<b>能源危機</b>，油價飆漲，全球經濟不景氣。<br>政府推動<b>十大建設</b>，發展交通、重工業和能源。把每張建設卡拖進海上的<b>分類船</b>，放對了，建設就會出現在臺灣地圖上！<br>小心！有些卡片是後來才蓋的<b>陷阱卡</b>，要丟進「非十大建設」！');if(!ctx.alive())return;
+  const items=TEN.map(it=>{const name=strip(it.n).replace(/^\S+\s/,'');const mp=TENMAP[name]||['highway'];return {t:name,icon:mp[0],z:it.z,ok:it.ok,why:it.why,show:mp[1]!=null?{n:mp[0],x:mp[1],y:mp[2],w:9}:null}});
+  await mapSort(ctx,{tag:'任務 十大建設地圖',hint:'拖進分類船',map:mapEl('taiwan','臺灣地圖'),total:1500,items,
+    intro:'這張卡是哪一類？拖到海上對的<b>分類船</b>！',
+    zones:[{k:'traffic',label:'🚚 交通建設',x:14,y:22,w:24},{k:'heavy',label:'🏭 重工業',x:14,y:72,w:24},{k:'power',label:'⚡ 發電設施',x:86,y:22,w:24},{k:'none',label:'🚫 非十大建設',x:86,y:72,w:24,cls:'trash'}],
     ok:'十大建設：交通 6 項（中山高、中正機場、鐵路電氣化、北迴鐵路、臺中港、蘇澳港）、重工業 3 項（大煉鋼廠、大造船廠、石油化學）、發電 1 項（核一廠）。它增加了很多工作機會，也讓交通和生活更便利。'});
 }
 async function w4(ctx){
-  await story(ctx,'第 4 關 1980s 矽島崛起','時光機來到<b>民國 69 年</b>。工資上漲、生產成本增加，工廠利潤變少，臺灣面臨挑戰。<br>這時候，有一群人讓臺灣轉型成「<b>科技島</b>」。先認識他們，再完成轉型拼圖！');if(!ctx.alive())return;
-  await linkGame(ctx,{tag:'任務 A　人物品牌連連看',say:'把<b>人物或企業</b>和他們的<b>貢獻</b>連起來！',total:750,pairs:[
-    {a:'李國鼎',b:'提議設立<b>新竹科學園區</b>，帶動電子資訊產業',ok:'李國鼎當經濟部長時規劃加工出口區，後來又提議設立新竹科學園區。',why:'這位是規劃加工出口區、提議設立科學園區的政府官員。'},
-    {a:'張忠謀',b:'創辦<b>台積電</b>，被稱為「護國神山」',ok:'張忠謀在民國 76 年創辦台積電，成為全球規模最大的晶圓代工廠。',why:'這位創辦了全世界最大的晶圓代工廠。'},
-    {a:'捷安特、美利達',b:'自創品牌的國際知名<b>自行車</b>',ok:'從代工走向自有品牌的代表。',why:'這兩個是自行車品牌。'},
-    {a:'華碩、宏碁',b:'在國際上有好名聲的<b>電腦</b>科技品牌',ok:'專門開發電腦與科技產品。',why:'這兩個是電腦品牌。'}],ok:'有人規劃、有人創業，臺灣成為全球科技產品製造的重要據點！'});if(!ctx.alive())return;
-  await clozeGame(ctx,{tag:'任務 B　轉型邏輯拼圖',say:'把字庫裡的詞語拖進空格，完成<b>產業轉型</b>的故事！',total:750,extra:['工資下降','高雄','農業'],
+  await story(ctx,'第 4 關 1980s 矽島崛起','時光機來到<b>民國 69 年</b>。工資上漲、生產成本增加，工廠利潤變少，臺灣面臨挑戰。<br>這時候，有一群人讓臺灣轉型成「<b>科技島</b>」。把人物和品牌送到科學園區裡對的地方，再完成轉型拼圖！');if(!ctx.alive())return;
+  await mapSort(ctx,{tag:'任務 A　科學園區報到',hint:'拖到對的地方',map:mapEl('park','新竹科學園區'),total:750,
+    intro:'把<b>人物或品牌</b>拖到科學園區裡，屬於他們的地方！',
+    zones:[{k:'gate',label:'🎀 提議設立<br>科學園區',x:16,y:62,w:24},{k:'fab',label:'💿 晶圓代工廠<br>「護國神山」',x:62,y:34,w:26},{k:'bike',label:'🚲 自創品牌<br>自行車',x:84,y:86,w:24},{k:'pc',label:'💻 國際知名<br>電腦品牌',x:18,y:30,w:24}],
+    items:[{t:'李國鼎',z:'gate',ok:'李國鼎當經濟部長時規劃加工出口區，後來又提議設立<b>新竹科學園區</b>。',why:'這位是規劃加工出口區、提議設立科學園區的政府官員。'},
+      {t:'張忠謀',z:'fab',ok:'張忠謀在民國 76 年創辦<b>台積電</b>，成為全球規模最大的晶圓代工廠。',why:'這位創辦了全世界最大的晶圓代工廠。'},
+      {t:'捷安特、美利達',z:'bike',ok:'從代工走向<b>自有品牌</b>的自行車代表。',why:'這兩個是自行車品牌。'},
+      {t:'華碩、宏碁',z:'pc',ok:'專門開發電腦與科技產品的品牌。',why:'這兩個是電腦品牌。'}],
+    ok:'有人規劃、有人創業，臺灣成為全球科技產品製造的重要據點！'});if(!ctx.alive())return;
+  await withPic(ctx,clozeGame(ctx,{tag:'任務 B　轉型邏輯拼圖',say:'把字庫裡的詞語拖進空格，完成<b>產業轉型</b>的故事！',total:750,extra:['工資下降','高雄','農業'],
     text:'加工出口區的工廠後來面臨[[工資上漲]]、生產成本增加的挑戰。民國 69 年，政府在[[新竹]]設立第一座科學園區，引進科技產業。台積電專門幫別人製造晶片，叫作[[晶圓代工]]；捷安特則從代工走向創立[[自有品牌]]，讓產品更容易被國際市場看見。',
-    ok:'MIT（Made in Taiwan）成為大家信任臺灣商品的標誌！'});
+    ok:'MIT（Made in Taiwan）成為大家信任臺灣商品的標誌！'}),el('div',{class:'scene'},spr('factory','scene-obj'),el('span',{class:'arrow'},'➜'),spr('fab','scene-obj')));
 }
 async function w5(ctx){
   await story(ctx,'第 5 關 現代 永續平衡戰','回到<b>現代</b>。雪山隧道通車、各地增設科學園區，生活越來越便利，但也帶來新的問題。<br>好的規劃師要讓<b>發展和環境</b>保持平衡。兩邊都放對，天平才會平衡！');if(!ctx.alive())return;
-  await balanceGame(ctx,{tag:'任務 A　發展天平',title:'這張卡片是「生活便利與優點」，還是「環境與社會挑戰」？',left:'生活便利與優點',right:'環境與社會挑戰',items:BAL,total:900,
-    ok:'政府進行公共建設時，要評估、平衡地方發展和環境衝擊。'});if(!ctx.alive())return;
-  await pickGame(ctx,{tag:'最終魔王題　守護灣寶',total:600,card:'📍 <b>苗栗縣後龍鎮灣寶社區</b><br>民國 97 年，政府計畫徵收灣寶社區的農地，用來興建<b>後龍科技園區</b>。<br>民國 98 年，當地居民反對，展開「守護灣寶」的抗爭活動……',
+  await withPic(ctx,balanceGame(ctx,{tag:'任務 A　發展天平',title:'這張卡片是「生活便利與優點」，還是「環境與社會挑戰」？',left:'生活便利與優點',right:'環境與社會挑戰',items:BAL,total:900,
+    ok:'政府進行公共建設時，要評估、平衡地方發展和環境衝擊。'}),el('div',{class:'scene wide'},el('img',{src:IMG('yilan'),class:'scene-bg',alt:''})));if(!ctx.alive())return;
+  await withPic(ctx,pickGame(ctx,{tag:'最終魔王題　守護灣寶',total:600,card:'📍 <b>苗栗縣後龍鎮灣寶社區</b><br>民國 97 年，政府計畫徵收灣寶社區的農地，用來興建<b>後龍科技園區</b>。<br>民國 98 年，當地居民反對，展開「守護灣寶」的抗爭活動……',
     q:'這件事最後的結局是什麼？',explain:'民國 100 年，<b>內政部駁回開發計畫</b>，農民成功保住土地。遇到發展和環境的衝突，需要政府、企業和居民三方溝通協調，找到兼顧各方權益的做法。',
-    opts:[{t:'居民抗爭後，內政部駁回開發計畫，成功保住農地'},{t:'政府強制徵收，農地全部蓋成科技園區',why:'灣寶社區的居民守護農田成功了！'},{t:'居民把農地賣給建商，蓋成購物中心',why:'居民是要<b>守護農田</b>，不是賣掉。'},{t:'政府和居民都放棄，土地從此荒廢',why:'結局是開發計畫被<b>駁回</b>，農民繼續耕作。'}]});
+    opts:[{t:'居民抗爭後，內政部駁回開發計畫，成功保住農地'},{t:'政府強制徵收，農地全部蓋成科技園區',why:'灣寶社區的居民守護農田成功了！'},{t:'居民把農地賣給建商，蓋成購物中心',why:'居民是要<b>守護農田</b>，不是賣掉。'},{t:'政府和居民都放棄，土地從此荒廢',why:'結局是開發計畫被<b>駁回</b>，農民繼續耕作。'}]}),(()=>{const pic=el('div',{class:'scene wide hide'},el('img',{src:IMG('wanbao'),class:'scene-bg',alt:''}),el('div',{class:'q'},'❓ 答對就揭曉結局'));const obs=new MutationObserver(()=>{if(ctx.stage.querySelector('button.big')){pic.classList.remove('hide');obs.disconnect()}});obs.observe(ctx.stage,{childList:true,subtree:true});return pic})());
 }
 
 /* ---------- 工具 ---------- */
