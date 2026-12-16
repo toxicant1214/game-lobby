@@ -289,6 +289,76 @@ details.miss li{margin:6px 0;line-height:1.5}
 .title-badge{font-family:var(--display);font-size:22px;background:linear-gradient(90deg,var(--sun),#FFE59A);border-radius:999px;padding:6px 18px;box-shadow:0 3px 0 var(--sun-d)}
 .foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
 .link button{display:block}
+.map{position:relative;width:100%;aspect-ratio:3/2;border-radius:18px;overflow:hidden;box-shadow:0 3px 0 var(--sh);margin:6px 0 10px;background:#CFE7C4}
+.map .bg{width:100%;height:100%;object-fit:cover;display:block}
+.map>*:not(.bg){position:absolute;transform:translate(-50%,-50%)}
+.spr{display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.guide img.mas{object-fit:contain}
+.piles{display:flex;gap:10px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+.pile{flex:1;min-width:130px;max-width:190px;background:#fff;border:2px dashed var(--line);border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+.pile.hot,.pile.cand{border-color:var(--sun);background:#FFF8DC}
+.pile .who{height:110px;width:auto}
+.pile .who.pop{animation:pop .4s}
+.sacks{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:50px}
+.sack{width:42px;height:auto;cursor:grab;touch-action:none}
+.token{width:60px;height:auto;cursor:grab;touch-action:none}
+.token.done{cursor:default;width:44px}
+.sack.sel,.token.sel,.crate.sel{outline:4px solid var(--sky);outline-offset:2px;border-radius:12px;transform:translateY(-3px)}
+.dragghost.spr,.dragghost .spr{filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.pct{font-size:14px;text-align:center}
+.plot{background:rgba(255,255,255,.88);border:2px dashed #8B6B4A;border-radius:10px;font-size:12px;padding:2px 6px;text-align:center;white-space:nowrap}
+.plot.mine{background:#FFE9A8;border-style:solid;border-color:#E0A21B;animation:pop .4s}
+.home{aspect-ratio:1;border:3px dashed #fff;border-radius:50%;background:rgba(255,200,61,.3);animation:pulse 1.4s infinite}
+.home.hot,.home.cand{background:rgba(255,200,61,.7)}
+.home.got{animation:none;border-color:transparent;background:none}
+.home .spr{width:100%}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,200,61,.55)}}
+.zonemap{background:rgba(255,255,255,.9);border:3px dashed var(--leaf);border-radius:14px;font-size:12px;line-height:1.3;text-align:center;padding:4px 2px;transition:background .15s}
+.zonemap.site{border-color:#E0A21B}
+.zonemap.hot,.zonemap.cand{background:#FFF0B8;border-style:solid}
+.bub{background:#fff;border-radius:12px;padding:3px 8px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap;animation:pop .3s}
+.crate{cursor:grab;touch-action:none}
+.crate .icon{width:56px;height:56px;object-fit:contain}
+.map .ship{animation:sail 1.6s ease-out}
+@keyframes sail{from{left:-25%}}
+.map .pop{animation:grow .6s ease-out}
+@keyframes grow{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}70%{transform:translate(-50%,-50%) scale(1.1)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.zonemap{z-index:3}
+.zonemap.store{background:none;border:none;padding:0}
+.zonemap.store .spr{width:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.zonemap.store>div{background:rgba(255,255,255,.92);border:2px dashed var(--leaf);border-radius:10px;margin-top:-6px;white-space:nowrap;padding:1px 4px}
+.zonemap.store.hot>div,.zonemap.store.cand>div{background:#FFF0B8;border-style:solid}
+.zonemap.store.hot .spr,.zonemap.store.cand .spr{transform:scale(1.08)}
+.map .pop{z-index:2}
+.scene{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:4px 0 10px;min-height:90px}
+.scene .scene-who{height:120px;width:auto}
+.scene .scene-obj{height:90px;width:auto}
+.scene .arrow{font-size:28px;color:var(--leaf);align-self:center}
+.scene.wide{display:block}
+.scene .scene-bg{width:100%;border-radius:18px;box-shadow:0 3px 0 var(--sh);display:block;aspect-ratio:3/2;object-fit:cover}
+.zonemap.trash{border-color:#8A7A70}
+.ac.crate.txt .em{font-size:32px}
+.spot{background:#fff;border:3px solid #fff;border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.25);font-size:11.5px;line-height:1.3;padding:4px 6px;text-align:center;z-index:3;transition:background .15s}
+.spot.hot,.spot.cand{background:#FFF0B8;border-color:var(--sun)}
+.spot.done{background:#F4FBF6}
+.spot .mark{position:absolute;right:-10px;top:-12px;font-size:22px;background:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.25);animation:pop .3s}
+.stamps{display:flex;gap:14px;justify-content:center;margin:8px 0}
+.stamp{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:12px 16px;border-radius:18px;font-family:var(--display);font-size:18px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.stamp.red{background:linear-gradient(#F5A06A,#D9534F)}
+.stamp.green{background:linear-gradient(#7FD1A8,#2EAF6B)}
+.stamp.sel{outline:4px solid var(--sky);outline-offset:2px;transform:translateY(-3px)}
+.hero-img{width:100%;border-radius:16px;aspect-ratio:3/2;object-fit:cover;box-shadow:0 3px 0 var(--sh)}
+.scene.wide{position:relative}
+.scene.hide .scene-bg{filter:blur(10px) grayscale(.4)}
+.scene .q{display:none}
+.scene.hide .q{display:grid;place-items:center;position:absolute;inset:0;font-family:var(--display);font-size:20px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.scene .scene-bg{transition:filter .8s}
+.ac.crate.wide{width:150px;font-size:14px}
+.scene .scene-big{height:120px;width:auto}
+.map>.shake{animation:shk2 .3s}
+@keyframes shk2{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 6px),-50%)}75%{transform:translate(calc(-50% + 6px),-50%)}}
+.spot .mark{right:auto;left:50%;top:-30px;transform:translateX(-50%);width:30px;height:30px;font-size:20px}
+.spot.done{border-color:#2EAF6B}
 
 </style>
 </head><body style="margin:0">
@@ -301,6 +371,60 @@ details.miss li{margin:6px 0;line-height:1.5}
 
 <script>
 (()=>{
+const IMG=n=>'img/'+n+'.webp';
+function spr(n,cls='',style=''){return el('img',{src:IMG(n),class:'spr '+cls,alt:'',style,draggable:'false'})}
+/* 地圖：背景＋可以放東西的圖層 */
+function mapEl(n,alt=''){const m=el('div',{class:'map'},el('img',{src:IMG(n),class:'bg',alt,draggable:'false'}));
+  m.put=(node,x,y,w)=>{node.style.left=x+'%';node.style.top=y+'%';if(w)node.style.width=w+'%';m.append(node);return node};return m}
+const villageMap=()=>mapEl('village','1950 年代的農村');
+/* 通用：把 node 拖到 targets 其中一個（也可以先點 node 再點目標） */
+function dropOn(node,targets,onDrop){
+  let armed=false;
+  node.addEventListener('click',e=>{e.stopPropagation();if(node._dragged||node.classList.contains('done'))return;armed=!armed;node.classList.toggle('sel',armed);targets.forEach(t=>t.classList.toggle('cand',armed))});
+  targets.forEach(t=>t.addEventListener('click',()=>{if(!armed)return;armed=false;node.classList.remove('sel');targets.forEach(x=>x.classList.remove('cand'));onDrop(t)}));
+  dragable(node,(x,y)=>{const t=targets.find(t=>{const r=t.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});targets.forEach(x=>x.classList.remove('hot'));if(t)onDrop(t)},
+    (x,y)=>targets.forEach(t=>{const r=t.getBoundingClientRect();t.classList.toggle('hot',x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)}));
+}
+function bubble(m,x,y,html,cls=''){const b=el('div',{class:'bub '+cls,html});m.put(b,x,y);setTimeout(()=>b.remove(),AUTOTEST?50:2600);return b}
+
+
+/* 地圖分類：把卡片拖到地圖上的地點，放對了地圖會長出東西 */
+function card2(it){const ic=it.icon?spr(it.icon,'icon'):el('span',{class:'em',html:it.em||''});return el('div',{class:'ac crate drag'+(it.icon||it.em?'':' txt')+(strip(it.t).length>9?' wide':'')},ic,el('span',{class:'nm',html:it.t}))}
+function mapSort(ctx,{tag,hint='拖到地圖上',map,intro,zones,items,total,pen=50,ok,shuffleItems=true,vis=4}){return new Promise(res=>{
+  const ck=head(ctx,tag,hint);const S=ctx.stage;const m=typeof map==='string'?mapEl(map):map;
+  const Z={};zones.forEach(z=>{const d=el('div',{class:'zonemap '+(z.cls||''),html:z.label});Z[z.k]=m.put(d,z.x,z.y,z.w||24)});
+  const g=guide(intro);const tray=el('div',{class:'tray'});const fb=fbox();S.append(m,g,tray,fb);
+  const pts=total/items.length;let left=items.length;const zl=k=>strip(zones.find(z=>z.k===k).label);
+  const queue=(shuffleItems?shuffle(items.slice()):items.slice());const more=el('div',{class:'more small'});
+  const feed=()=>{while(tray.querySelectorAll('.crate').length<vis&&queue.length)mk(queue.shift());more.textContent=queue.length?'還有 '+queue.length+' 張卡片':'';};
+  tray.after(more);
+  const mk=it=>{const c=card2(it);tray.append(c);if(AUTOTEST)c.dataset.ans=it.z;
+    dropOn(c,Object.values(Z),t=>{const k=Object.keys(Z).find(k=>Z[k]===t);
+      if(k===it.z){c.remove();feed();sfx(true);ctx.tick(pts,pts);say(fb,'✔ '+(it.ok||strip(it.t)+' 放對了！'),1);
+        if(it.show){const s=it.show;m.put(spr(s.n,'pop'),s.x,s.y,s.w||12)}else{t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}
+        if(it.after)it.after(m);
+        if(--left===0){ck.stop();g.say('🎉 '+ok,'ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+      else{const p=it.pen||pen;ctx.pen(p,strip(it.t)+' → '+zl(it.z)+'：'+strip(it.why||''));sfx(false);shake(c);say(fb,'✘ 扣 '+p+' 分。'+(it.why||strip(it.t)+' 不是放在「'+zl(k)+'」。'))}})};
+  feed();
+  window.__solve=()=>{let c;while((c=tray.querySelector('.crate'))){c.click();Z[c.dataset.ans].click()}};
+})}
+/* 在已經開始的任務畫面上方插一張圖（地圖或插畫） */
+function withPic(ctx,p,node){const S=ctx.stage;const h=S.querySelector('.ctrl');if(h&&h.nextSibling)S.insertBefore(node,h.nextSibling);else S.prepend(node);return p}
+/* 蓋章：兩個印章拖到地圖上的情境泡泡 */
+function stampGame(ctx,{tag,hint='拖印章到泡泡',map,intro,stamps,spots,total,pen=50,ok}){return new Promise(res=>{
+  const ck=head(ctx,tag,hint);const S=ctx.stage;const m=typeof map==='string'?mapEl(map):map;
+  const B=spots.map(sp=>{const b=el('div',{class:'spot',html:sp.t});m.put(b,sp.x,sp.y,sp.w||26);return b});
+  const g=guide(intro);const bar=el('div',{class:'stamps'});const fb=fbox();S.append(m,g,bar,fb);
+  const pts=total/spots.length;let left=spots.length;
+  stamps.forEach(st=>{const t=el('div',{class:'stamp '+(st.cls||''),html:st.label});bar.append(t);
+    dropOn(t,B,b=>{const i=B.indexOf(b);const sp=spots[i];if(b.classList.contains('done'))return;
+      t.classList.remove('sel');B.forEach(x=>x.classList.remove('cand'));
+      if(sp.z===st.k){b.classList.add('done','pop');b.append(el('span',{class:'mark '+(st.cls||''),html:st.mark}));sfx(true);ctx.tick(pts,pts);say(fb,'✔ '+(sp.ok||sp.why||''),1);
+        if(--left===0){ck.stop();g.say('🎉 '+ok,'ok');window.__solve=null;nextBtn(S,'下一步 →',res)}}
+      else{const p=sp.pen||pen;ctx.pen(p,strip(sp.t)+'：'+strip(sp.why||''));sfx(false);shake(b);say(fb,'✘ 扣 '+p+' 分。'+(sp.why||''))}})});
+  window.__solve=()=>{const T=[...bar.children];spots.forEach((sp,i)=>{if(B[i].classList.contains('done'))return;const t=T[stamps.findIndex(s=>s.k===sp.z)];t.click();B[i].click()})};
+})}
+
 /* ====== 民主法治守護者：設定 ====== */
 const face=(hair,shirt,skin='#F6D2B0',more='')=>'<svg viewBox="0 0 40 40">'+hair+'<circle cx="20" cy="22" r="10" fill="'+skin+'"/><circle cx="16" cy="21" r="1.6" fill="#333"/><circle cx="24" cy="21" r="1.6" fill="#333"/><path d="M16 26q4 3 8 0" stroke="#A0522D" stroke-width="1.6" fill="none"/>'+more+'<path d="M6 40q14-10 28 0" fill="'+shirt+'"/></svg>';
 const G={
@@ -312,19 +436,13 @@ const G={
   titles:[{min:9000,name:'⚖️ 五星大法官'},{min:7500,name:'首席公民巡守員'},{min:6000,name:'見習法治調解員'},{min:0,name:'公民小鎮實習生'}],
   msg3:'太厲害了，公民小鎮有你真安心！',msgEnd:'過關了！五個委託全部完成，你是公民小鎮的民主法治守護者！',
   ICON:'<path d="M32 8v44" stroke="#3B5BA5" stroke-width="4"/><path d="M10 18h44" stroke="#C9A227" stroke-width="4" stroke-linecap="round"/><path d="M16 18l-8 16h16zM48 18l-8 16h16z" fill="#FFE59A" stroke="#3B5BA5" stroke-width="2"/><path d="M20 56h24" stroke="#3B5BA5" stroke-width="5" stroke-linecap="round"/>',
-  MAS:'<svg class="mas" viewBox="0 0 80 96" aria-hidden="true"><path d="M14 22l8 10M66 22l-8 10" stroke="#7A5A3A" stroke-width="5" stroke-linecap="round"/><ellipse cx="40" cy="54" rx="26" ry="32" fill="#A47A55"/><ellipse cx="40" cy="62" rx="16" ry="20" fill="#F2E2C8"/><circle cx="29" cy="40" r="11" fill="#fff" stroke="#5A3A1A" stroke-width="2"/><circle cx="51" cy="40" r="11" fill="#fff" stroke="#5A3A1A" stroke-width="2"/><circle cx="30" cy="41" r="5" fill="#2E211C"/><circle cx="50" cy="41" r="5" fill="#2E211C"/><path d="M36 50l4 6 4-6z" fill="#E0A21B"/><rect x="18" y="10" width="44" height="8" rx="2" fill="#2E2A3A"/><path d="M40 10l-14-6h28z" fill="#2E2A3A"/><path d="M58 18v10" stroke="#E0A21B" stroke-width="2"/><circle cx="58" cy="29" r="2.5" fill="#E0A21B"/></svg>',
+  MAS:'<img class="mas" src="img/owl.webp" alt="">',
   AV:{
     里長:face('<path d="M10 15q10-12 20 0z" fill="#555"/>','#3B5BA5','#EBC39A'),
     家長:face('<path d="M9 26q0-20 11-20t11 20" fill="#3A2A2A"/>','#2EAF6B'),
     我:face('<path d="M10 14q10-10 20 0v3H10z" fill="#2E2A3A"/>','#C9A227')
   },
-  hero(n){const on=k=>n>=k?1:.15;return '<svg class="hero-art" viewBox="0 0 150 130" style="width:100%;height:auto" aria-hidden="true"><rect width="150" height="130" rx="20" fill="#E3ECFA"/><rect y="98" width="150" height="32" fill="#9CCB7A"/><path d="M0 112h150" stroke="#C9C0B0" stroke-width="8"/><path d="M8 112h12M30 112h12M52 112h12M74 112h12M96 112h12M118 112h12" stroke="#fff" stroke-width="2"/>'
-    +'<g opacity="'+on(1)+'"><rect x="8" y="76" width="26" height="22" fill="#F5C38A"/><path d="M6 76l15-12 15 12z" fill="#C0392B"/><rect x="17" y="86" width="8" height="12" fill="#7A4A2A"/></g>'
-    +'<g opacity="'+on(2)+'"><path d="M42 68l12-6 12 6v14q0 10-12 16q-12-6-12-16z" fill="#7FC4CB" stroke="#2F7F86" stroke-width="2"/><path d="M48 80l4 4 8-8" stroke="#fff" stroke-width="3" fill="none"/></g>'
-    +'<g opacity="'+on(3)+'"><path d="M88 60v36" stroke="#3B5BA5" stroke-width="3"/><path d="M74 66h28" stroke="#C9A227" stroke-width="3"/><path d="M78 66l-5 10h10zM98 66l-5 10h10z" fill="#FFE59A"/><rect x="80" y="94" width="16" height="4" fill="#3B5BA5"/></g>'
-    +'<g opacity="'+on(4)+'"><path d="M106 60l18-10 18 10z" fill="#8A93A8"/><rect x="108" y="60" width="32" height="38" fill="#EEF0F6"/><path d="M113 64v30M120 64v30M128 64v30M135 64v30" stroke="#B8BFD0" stroke-width="3"/></g>'
-    +'<g opacity="'+on(5)+'"><path d="M124 22v20" stroke="#555" stroke-width="2"/><path d="M124 22h16l-4 5 4 5h-16z" fill="#E2602A"/><path d="M14 20l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#FFC83D"/></g>'
-    +'<circle cx="70" cy="24" r="12" fill="#FFC83D"/></svg>'}
+  hero(n){const M=['town', 'kids', 'school', 'town', 'gov', 'gov'];return '<img class="hero-art hero-img" src="img/'+M[Math.min(n,M.length-1)]+'.webp" alt="">'}
 };
 
 /* ======================= 題目資料 ======================= */
@@ -355,58 +473,75 @@ const RIGHTS=[
 ];
 
 const WORLDS=[
- {name:'小鎮紛爭調解站',sub:'分清楚風俗、道德和法律，完成比較填空',color:'#FFE3CC',ico:'<path d="M8 50l24-30 24 30z" fill="#F5C38A"/><path d="M4 22l28-14 28 14" fill="none" stroke="#C0392B" stroke-width="5" stroke-linecap="round"/><rect x="26" y="36" width="12" height="14" fill="#7A4A2A"/>',run:w1},
- {name:'兒少權益保護盾',sub:'法律對兒少的限制和保障，校園平等權連連看',color:'#DFF3F5',ico:'<path d="M32 6l22 10v16q0 16-22 26q-22-10-22-26V16z" fill="#7FC4CB" stroke="#2F7F86" stroke-width="3"/><path d="M22 32l7 7 14-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>',run:w2},
- {name:'憲法權利與義務天平',sub:'自由權、參政權、陷阱卡，還有國民三大義務',color:'#FFF1C4',ico:'<path d="M32 8v44" stroke="#3B5BA5" stroke-width="4"/><path d="M10 18h44" stroke="#C9A227" stroke-width="4"/><path d="M16 18l-8 16h16zM48 18l-8 16h16z" fill="#FFE59A" stroke="#3B5BA5" stroke-width="2"/><path d="M20 56h24" stroke="#3B5BA5" stroke-width="5"/>',run:w3},
- {name:'政府職權大點名',sub:'維護行人路權：五個機關各做什麼？',color:'#E6E9F5',ico:'<path d="M6 24l26-14 26 14z" fill="#8A93A8"/><rect x="10" y="24" width="44" height="30" fill="#EEF0F6"/><path d="M18 28v22M28 28v22M36 28v22M46 28v22" stroke="#8A93A8" stroke-width="4"/><path d="M6 56h52" stroke="#555" stroke-width="4"/>',run:w4},
- {name:'公民行動倡議戰',sub:'民主參與三階段排序，魔王任務：社會議題修法',color:'#FFE0E0',ico:'<path d="M18 12v44" stroke="#555" stroke-width="3"/><path d="M18 12h30l-7 8 7 8H18z" fill="#E2602A"/><circle cx="42" cy="46" r="10" fill="#FFC83D"/><path d="M38 46l3 3 6-6" stroke="#fff" stroke-width="3" fill="none"/>',run:w5,boss:true}
+ {name:'小鎮紛爭調解站',sub:'把鎮上的事件送到廟口、布告欄或警察局',color:'#FFE3CC',ico:'<image href="img/crossing.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w1},
+ {name:'兒少權益保護盾',sub:'拿印章到鎮上蓋章，再幫同學找到協助',color:'#DFF3F5',ico:'<image href="img/newkid.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w2},
+ {name:'憲法權利與義務天平',sub:'權利卡送到廣場或投票所，小心陷阱卡',color:'#FFF1C4',ico:'<image href="img/ballot.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w3},
+ {name:'政府職權大點名',sub:'走一趟機關大街，工作送到對的機關',color:'#E6E9F5',ico:'<image href="img/gov_ico.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w4},
+ {name:'公民行動倡議戰',sub:'民主參與三階段，魔王任務：議題推動修法',color:'#FFE0E0',ico:'<image href="img/dog.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>',run:w5,boss:true}
 ];
 
+const TOWN=()=>mapEl('town','公民小鎮');
 async function w1(ctx){
-  await story(ctx,'委託 1 小鎮紛爭調解站','歡迎來到<b>公民小鎮</b>！我是小鎮的貓頭鷹法官<b>阿正</b>。<br>大家生活在一起，需要<b>風俗習慣、宗教信仰、道德和法律</b>等規範。今天調解站收到好多案件，先幫我把它們分到正確的處理箱！');if(!ctx.alive())return;
-  await sortGame(ctx,{tag:'委託 1-A　規範分類箱',title:'這件事該放進哪一個處理箱？',items:NORM,total:800,
-    zones:[{k:'custom',label:'🏮 風俗與信仰',bg:'linear-gradient(#F5A06A,#E2602A)'},{k:'moral',label:'💗 道德約束',bg:'linear-gradient(#F59AB5,#D4547E)'},{k:'law',label:'⚖️ 法律制裁',bg:'linear-gradient(#7FA7E8,#3B5BA5)'}],
-    okMsg:'道德和法律<b>缺一不可，相輔相成</b>。'});if(!ctx.alive())return;
-  await clozeGame(ctx,{tag:'委託 1-B　道德和法律哪裡不一樣？',say:'把關鍵字拖進空格，完成道德和法律的比較！',total:700,extra:['警察局','600 元','風俗習慣'],
+  await story(ctx,'委託 1 小鎮紛爭調解站','歡迎來到<b>公民小鎮</b>！我是小鎮的貓頭鷹法官<b>阿正</b>。<br>大家生活在一起，需要<b>風俗習慣、宗教信仰、道德和法律</b>等規範。鎮上傳來好多事件，把每件事送到地圖上對的地方處理！');if(!ctx.alive())return;
+  await mapSort(ctx,{tag:'委託 1-A　小鎮規範地圖',hint:'拖到對的地方',map:TOWN(),total:800,
+    intro:'這件事跟哪一種規範有關？拖到地圖上：<b>廟口</b>（風俗與信仰）、<b>里民布告欄</b>（道德）、<b>警察局</b>（法律）。',
+    zones:[{k:'custom',label:'🏮 廟口<br>風俗與信仰',x:18,y:30,w:24},{k:'moral',label:'💗 里民布告欄<br>道德約束',x:83,y:36,w:26},{k:'law',label:'⚖️ 警察局<br>法律制裁',x:54,y:24,w:24}],
+    items:NORM.map(it=>({t:it.n,z:it.z,ok:it.ok,why:it.why})),
+    ok:'道德和法律<b>缺一不可，相輔相成</b>。'});if(!ctx.alive())return;
+  await withPic(ctx,clozeGame(ctx,{tag:'委託 1-B　道德和法律哪裡不一樣？',say:'把關鍵字拖進空格，完成道德和法律的比較！',total:700,extra:['警察局','600 元','風俗習慣'],
     text:'<b>道德</b>是人與人相處的規範，違反時會受到良心或[[社會輿論]]的譴責。<b>法律</b>由[[立法機關]]制定與修訂，是唯一具有[[強制力]]的社會規範。例如斑馬線上有行人，汽車駕駛人卻不禮讓，最高可罰[[6,000 元]]。',
-    ok:'法律是唯一具有<b>強制力</b>的社會規範！'});
+    ok:'法律是唯一具有<b>強制力</b>的社會規範！'}),el('div',{class:'scene'},spr('owl','scene-who'),spr('crossing','scene-obj')));
 }
 async function w2(ctx){
-  await story(ctx,'委託 2 兒少權益保護盾','社會中有些人比較缺乏保護自己的力量，像是<b>兒童和少年</b>。<br>政府制定了《<b>兒童及少年福利與權益保障法</b>》，有的是<b>限制</b>（保護健康安全），有的是<b>保障</b>（提供優惠）。學校也要落實憲法的<b>平等權</b>。');if(!ctx.alive())return;
-  await sortGame(ctx,{tag:'委託 2-A　限制還是保障？',title:'這是法律對兒少的「限制」，還是「保障」？',items:KIDS,total:900,
-    zones:[{k:'limit',label:'🚫 對兒少的限制',bg:'linear-gradient(#F5A06A,#D9534F)'},{k:'protect',label:'🛡️ 對兒少的保障',bg:'linear-gradient(#7FD1A8,#2EAF6B)'}],
-    okMsg:'限制是為了讓兒少健康、安全地長大；保障是依年齡提供優惠措施。'});if(!ctx.alive())return;
-  await linkGame(ctx,{tag:'委託 2-B　校園平等權',say:'憲法保障人民不論性別、族群或信仰，在法律前一律平等。學校會依照<b>不同需求</b>提供協助，把需求和做法連起來！',total:600,pairs:[
-    {a:'新住民學生有語言隔閡',b:'開設<b>華語補救教學</b>',ok:'教育部推動華語補救教學，幫新住民學生提升語言能力。',why:'語言有困難，需要的是語言課程。'},
-    {a:'行動不便的身心障礙學生',b:'建置<b>無障礙設施</b>',ok:'坡道、電梯等無障礙設施，讓每個人都能方便上學。',why:'行動不便，需要的是讓移動更方便的設施。'}],ok:'學校重視<b>平等</b>和<b>尊重差異</b>，讓每位學生在友善、公平的環境中學習。'});
+  await story(ctx,'委託 2 兒少權益保護盾','社會中有些人比較缺乏保護自己的力量，像是<b>兒童和少年</b>。<br>政府制定了《<b>兒童及少年福利與權益保障法</b>》，有的是<b>限制</b>（保護健康安全），有的是<b>保障</b>（提供優惠）。拿起兩個印章，到鎮上每個地方蓋章吧！');if(!ctx.alive())return;
+  const P=[[17,30],[48,30],[80,34],[18,70],[46,88],[82,74]];
+  await stampGame(ctx,{tag:'委託 2-A　限制還是保障？',map:mapEl('kids','兒少生活地圖'),total:900,
+    intro:'這是法律對兒少的「<b>限制</b>」還是「<b>保障</b>」？把對的印章拖到地圖上的泡泡！',
+    stamps:[{k:'limit',label:'🚫 限制',cls:'red',mark:'🚫'},{k:'protect',label:'🛡️ 保障',cls:'green',mark:'🛡️'}],
+    spots:KIDS.map((it,i)=>({t:it.n,z:it.z,why:it.why,x:P[i][0],y:P[i][1],w:28})),
+    ok:'限制是為了讓兒少健康、安全地長大；保障是依年齡提供優惠措施。'});if(!ctx.alive())return;
+  await mapSort(ctx,{tag:'委託 2-B　校園平等權',hint:'把協助送給需要的同學',map:mapEl('school','友善校園'),total:600,
+    intro:'憲法保障人民在法律前一律平等。學校會依照<b>不同需求</b>提供協助，把協助拖給需要它的同學！',
+    zones:[{k:'lang',label:'🗣️ 新住民同學<br>有語言隔閡',x:20,y:80,w:30},{k:'move',label:'♿ 行動不便的<br>同學',x:76,y:88,w:28}],
+    items:[{t:'開設華語補救教學',em:'📖',z:'lang',ok:'教育部推動<b>華語補救教學</b>，幫新住民學生提升語言能力。',why:'語言有困難，需要的是語言課程。'},
+      {t:'建置無障礙設施（坡道、電梯）',em:'🛗',z:'move',ok:'坡道、電梯等<b>無障礙設施</b>，讓每個人都能方便上學。',why:'行動不便，需要的是讓移動更方便的設施。'}],
+    ok:'學校重視<b>平等</b>和<b>尊重差異</b>，讓每位學生在友善、公平的環境中學習。'});
 }
 async function w3(ctx){
-  await story(ctx,'委託 3 憲法權利與義務天平','<b>憲法</b>是國家的根本大法，規範人民的<b>權利與義務</b>。<br>但是「自由不是想做什麼就做什麼」！其中混了一張<b>陷阱卡</b>，放錯會扣 100 分，小心！');if(!ctx.alive())return;
-  await sortGame(ctx,{tag:'委託 3-A　權利屬性分類',title:'這是哪一種權利？還是根本<b>超出自由的界線</b>？',items:RIGHTS,total:1050,
-    zones:[{k:'free',label:'🕊️ 基本自由權',bg:'linear-gradient(#7FC4CB,#2F7F86)'},{k:'pol',label:'🗳️ 參政權',bg:'linear-gradient(#7FA7E8,#3B5BA5)'},{k:'over',label:'⛔ 超出自由界線',bg:'linear-gradient(#C9A3A3,#8A3A3A)'}],
-    okMsg:'自由以<b>不侵犯他人、不違背社會公共利益</b>為原則。'});if(!ctx.alive())return;
-  await clozeGame(ctx,{tag:'委託 3-B　國民三大義務',say:'享有權利的同時，也要盡義務。把關鍵字拖進空格！',total:450,extra:['權力','20','收據'],
+  await story(ctx,'委託 3 憲法權利與義務天平','<b>憲法</b>是國家的根本大法，規範人民的<b>權利與義務</b>。<br>鎮民們拿著自己的權利卡上街了！但是「自由不是想做什麼就做什麼」，其中混了一張<b>陷阱卡</b>，放錯會扣 100 分，小心！');if(!ctx.alive())return;
+  await mapSort(ctx,{tag:'委託 3-A　權利屬性地圖',hint:'拖到對的地方',map:TOWN(),total:1050,
+    intro:'這是哪一種權利？拖到<b>自由廣場</b>（基本自由權）或<b>投票所</b>（參政權）。超出自由界線的，丟進<b>禁止區</b>！',
+    zones:[{k:'free',label:'🕊️ 自由廣場<br>基本自由權',x:24,y:74,w:26},{k:'pol',label:'🗳️ 投票所<br>參政權',x:78,y:76,w:24},{k:'over',label:'⛔ 禁止區<br>超出自由界線',x:50,y:92,w:26,cls:'trash'}],
+    items:RIGHTS.map(it=>({t:it.n,z:it.z,ok:it.ok,why:it.why,pen:it.pen})),
+    ok:'自由以<b>不侵犯他人、不違背社會公共利益</b>為原則。'});if(!ctx.alive())return;
+  await withPic(ctx,clozeGame(ctx,{tag:'委託 3-B　國民三大義務',say:'享有權利的同時，也要盡義務。把關鍵字拖進空格！',total:450,extra:['權力','20','收據'],
     text:'<span class="row2">📚 接受國民教育：兒童到學校上課，既是受教育的權利，也是[[義務]]。</span><span class="row2">🪖 服兵役：男性年滿 [[18]] 歲後，依法須服兵役。</span><span class="row2">💰 納稅：買東西拿到的[[統一發票]]，是消費與商家納稅的證明。</span>',
-    ok:'人民盡義務，政府才能推動公共建設，提供公共服務。'});
+    ok:'人民盡義務，政府才能推動公共建設，提供公共服務。'}),el('div',{class:'scene'},spr('bag','scene-obj'),spr('helmet','scene-obj'),spr('receipt','scene-obj')));
 }
 async function w4(ctx){
-  await story(ctx,'委託 4 政府職權大點名','每年平均有 400 名行人因交通事故而死亡。為了<b>維護行人路權</b>，中央和地方政府要分工合作！<br>這關機關很容易搞混，<b>連錯一次扣 75 分</b>。');if(!ctx.alive())return;
-  await linkGame(ctx,{tag:'委託 4　五大機關連連看',say:'把<b>機關</b>連到它在「維護行人路權」裡負責的<b>工作</b>！',total:1500,pen:75,leftBadge:true,pairs:[
-    {a:'🏛️ 行政院',b:'召集各部會研究，提出「行人優先、交通安全」政策',ok:'行政院召集中央各部會，制定並提出政策。',why:'這個機關要「召集各部會、提出政策」。'},
-    {a:'📜 立法院',b:'由中央民意代表組成，制定通過行人交通安全法規',ok:'立法院負責制定通過法規。',why:'這個機關由中央民意代表組成，負責「制定法規」。'},
-    {a:'⚖️ 司法院',b:'發生車禍糾紛進入法律程序時，所屬各地法院負責審判',ok:'司法院所屬的各地法院負責審判。',why:'這個機關和「法院、審判」有關。'},
-    {a:'🏢 縣市政府',b:'由縣市長領導，在行人多的地方設置行人優先區',ok:'縣市政府執行中央的政策與法規。',why:'這個機關由縣市長領導，負責在地方「執行」。'},
-    {a:'🗣️ 縣市議會',b:'由地方民意代表組成，監督縣市政府執行行人路權的狀況',ok:'縣市議會監督縣市政府的施政。',why:'這個機關由地方民意代表組成，負責「監督」縣市政府。'}],ok:'中央和地方<b>分工合作</b>，國家政策才能在地方落實！'});
+  await story(ctx,'委託 4 政府職權大點名','每年平均有 400 名行人因交通事故而死亡。為了<b>維護行人路權</b>，中央和地方政府要分工合作！<br>把每一份工作送到負責的機關。這關機關很容易搞混，<b>送錯一次扣 75 分</b>。');if(!ctx.alive())return;
+  await mapSort(ctx,{tag:'委託 4　政府機關大街',hint:'把工作送到機關',map:mapEl('gov','政府機關大街'),total:1500,pen:75,vis:3,
+    intro:'這份工作是哪個<b>機關</b>負責的？拖到地圖上的機關！',
+    zones:[{k:'exec',label:'🏛️ 行政院',x:16,y:34,w:22},{k:'leg',label:'📜 立法院',x:50,y:32,w:22},{k:'jud',label:'⚖️ 司法院',x:84,y:34,w:22},{k:'city',label:'🏢 縣市政府',x:20,y:76,w:24},{k:'council',label:'🗣️ 縣市議會',x:80,y:76,w:24}],
+    items:[{t:'召集各部會研究，提出「行人優先、交通安全」政策',z:'exec',ok:'行政院召集中央各部會，制定並提出政策。',why:'這個機關要「召集各部會、提出政策」。'},
+      {t:'由中央民意代表組成，制定通過行人交通安全法規',z:'leg',ok:'立法院負責制定通過法規。',why:'這個機關由中央民意代表組成，負責「制定法規」。'},
+      {t:'車禍糾紛進入法律程序時，所屬各地法院負責審判',z:'jud',ok:'司法院所屬的各地法院負責審判。',why:'這個機關和「法院、審判」有關。'},
+      {t:'由縣市長領導，在行人多的地方設置行人優先區',z:'city',ok:'縣市政府執行中央的政策與法規。',why:'這個機關由縣市長領導，負責在地方「執行」。'},
+      {t:'由地方民意代表組成，監督縣市政府執行行人路權的狀況',z:'council',ok:'縣市議會監督縣市政府的施政。',why:'這個機關由地方民意代表組成，負責「監督」縣市政府。'}],
+    ok:'中央和地方<b>分工合作</b>，國家政策才能在地方落實！'});
 }
 async function w5(ctx){
   await story(ctx,'委託 5 公民行動倡議戰','在民主社會中，人民不只是<b>接受政策</b>，也能參與公共事務，<b>影響政策</b>的形成與推動。<br>最後一個委託：完成民主參與的三階段，再打倒魔王任務！');if(!ctx.alive())return;
-  await timelineGame(ctx,{tag:'委託 5-A　民主參與三階段',say:'依照政策推動的進度，把人民的行動<b>依序</b>排進軌道！排錯一次扣 100 分。',total:900,pen:100,steps:[
+  await withPic(ctx,timelineGame(ctx,{tag:'委託 5-A　民主參與三階段',say:'依照政策推動的進度，把人民的行動<b>依序</b>排進軌道！排錯一次扣 100 分。',total:900,pen:100,steps:[
     {t:'政策形成前：向政府提出建議或修正意見',why:'政策還沒定案前，可以先提出想法。',hint:'政策還沒開始時，人民可以先做什麼？'},
     {t:'政策實施中：監督執行情況',why:'政策開始做了，要看看有沒有做好。',hint:'政策正在執行時，人民要盯著看。'},
-    {t:'政策推動後：透過集會遊行或民意代表反映意見',hint:'最後還有需要改善的地方，可以怎麼表達？'}],ok:'人民參與能監督政府施政，政府也能傾聽民意、調整政策。'});if(!ctx.alive())return;
-  await linkGame(ctx,{tag:'魔王任務　社會議題配對',say:'把社會議題連到它促成的<b>修法與社會行動</b>，完成就能登上排行榜！',total:600,pairs:[
-    {a:'🍺 酒駕事件頻傳，社會大眾要求加重處罰',b:'民國 108 年<b>修法提高酒駕懲罰</b>，並加強酒測稽查',ok:'民間團體和政府也一起宣導「酒後不開車」。',why:'酒駕的問題，促成的是交通法規的修法。'},
-    {a:'🎬 電影《十二夜》引起流浪動物議題討論',b:'促使《<b>動物保護法</b>》修法，並推動飼主責任教育、不棄養',ok:'零安樂死後收容所爆滿，政府推動飼主教育，宣導不棄養寵物。',why:'《十二夜》拍的是收容所裡的流浪狗。'}],ok:'人民關心公共議題，就能推動社會進步！'});
+    {t:'政策推動後：透過集會遊行或民意代表反映意見',hint:'最後還有需要改善的地方，可以怎麼表達？'}],ok:'人民參與能監督政府施政，政府也能傾聽民意、調整政策。'}),el('div',{class:'scene'},spr('rally','scene-big'),spr('speaker','scene-obj')));if(!ctx.alive())return;
+  await mapSort(ctx,{tag:'魔王任務　社會議題推動修法',hint:'議題拖到結果',map:mapEl('gov','政府機關大街'),total:600,
+    intro:'人民關心的議題，最後促成了什麼？把<b>議題</b>拖到它促成的<b>修法與行動</b>！',
+    zones:[{k:'drunk',label:'🚔 修法提高<br>酒駕懲罰',x:30,y:50,w:28},{k:'animal',label:'🐶 修《動物保護法》<br>推動不棄養',x:72,y:50,w:30}],
+    items:[{t:'酒駕事件頻傳，社會大眾要求加重處罰',em:'🍺',z:'drunk',ok:'民國 108 年<b>修法提高酒駕懲罰</b>，並加強酒測稽查，大家一起宣導「酒後不開車」。',why:'酒駕的問題，促成的是交通法規的修法。'},
+      {t:'電影《十二夜》引起流浪動物議題討論',em:'🎬',z:'animal',ok:'《十二夜》促使《<b>動物保護法</b>》修法，政府推動飼主責任教育、宣導不棄養寵物。',why:'《十二夜》拍的是收容所裡的流浪狗。',show:{n:'dog',x:72,y:30,w:12}}],
+    ok:'人民關心公共議題，就能推動社會進步！'});
 }
 
 /* ---------- 工具 ---------- */
