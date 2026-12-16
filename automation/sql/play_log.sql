@@ -56,6 +56,7 @@ insert into public.game_levels(game, title, levels) values
   ('civic',      '民主法治守護者（六上社會）',      5),
   ('sky',        '觀星國師（五上自然）',            5),
   ('burnrust',   '地下室科學怪人（五上自然）',      5),
+  ('forcecity',  '實驗室失控中！力與運動篇（五上自然）', 5),
   ('econ',       '臺灣經濟奇蹟大亨（六上社會）',    5),
   ('rhetoric',   '修辭魔法師（三上國語）',          4),
   ('bionic',     '仿生實驗室（六上自然）',          5),
