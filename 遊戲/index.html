@@ -502,7 +502,7 @@ const SUBJ_ORDER = ["國語","數學","自然","社會","英文","邏輯"];
 
 const grid = document.getElementById('grid');
 const hrefOf = g => './' + encodeURIComponent(g.folder) + '/' + g.file;
-/* 分享連結：短網址 /卡片編號（例如 gamebook-beast.netlify.app/18，由 _redirects 轉成 ?g=18），登入後直接進那個遊戲 */
+/* 分享連結：短網址 /卡片編號（例如 gamebook-beast.pages.dev/18，由 _redirects 轉成 ?g=18），登入後直接進那個遊戲 */
 const target = GAMES[(parseInt(new URLSearchParams(location.search).get('g'), 10) || 0) - 1] || null;
 const shareUrl = g => location.origin + location.pathname.replace(/index\.html$/, '') + (GAMES.indexOf(g) + 1);
 const gameName = g => g.title + (g.ver ? `（${g.ver}版）` : '');

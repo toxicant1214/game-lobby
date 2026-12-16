@@ -1,4 +1,7 @@
-# Netlify 從這個倉庫自動部署：網站內容就是「遊戲」資料夾
+# 遊戲書房的正式網站在 Cloudflare Pages：https://gamebook-beast.pages.dev（從 main 的「遊戲」資料夾自動部署）。
+# Netlify 只留下「舊網址自動轉到新網址」：只發布 netlify-redirect 資料夾。
+# Netlify 每次正式部署都要扣額度，所以只有 netlify-redirect 或這個檔案改動時才部署，其他 push 一律跳過（跳過不扣額度）。
 [build]
-  publish = "遊戲"
+  publish = "netlify-redirect"
   command = ""
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify-redirect netlify.toml"
