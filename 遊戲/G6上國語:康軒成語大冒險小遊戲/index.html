@@ -6,6 +6,7 @@
 .essay .hole.cur{background:#FFF3D6;border-color:var(--sun);color:var(--ink)}
 .essay .hole.fine{background:#FCE8E4;color:#9E3727;border-color:#E9A79C;border-style:solid;opacity:1}
 .panel2 svg{max-height:170px}
+.panel2 .cart img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;border-radius:10px}
 </style></head><body>
 <a class="bz-back" href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
 <script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
@@ -561,6 +562,9 @@ const COMICS=[
   {f:[['calm','#3A9D6A'],['shock','#E0952B']],n:'牙醫發現小華的牙齒開始有一點點蛀了，提醒他現在就要改掉睡前吃糖的習慣，免得越來越嚴重。',ask:'牙醫說：「要＿＿，問題小的時候就要防範。」',a:'慎防杜漸',o:['大張旗鼓','子虛烏有']},
   {f:[['smug','#E0952B']],n:'小華嘴巴說：「好，我不吃了。」心裡卻還在想著抽屜裡的糖果。',ask:'小華的回答＿＿。',a:'言不由衷',o:['孜孜不倦','有口皆碑']}]}
 ];
+/* ChatGPT 畫的漫畫格：img/c{篇}_{格}.webp；圖載不到時退回 SVG 小人 */
+function comicArt(ci,j,P,bg){const box=el('div',{class:'cart'});const im=new Image();im.alt='';im.decoding='async';
+  im.onerror=()=>{box.innerHTML=scene(P.f,bg)};im.src='img/c'+ci+'_'+j+'.webp';box.append(im);return box}
 async function comicWorld(ctx){
   const S=ctx.stage;const list=shuffle(COMICS).slice(0,4);let max=0;const TOTAL=list.length*2;let step=0;
   for(let k=0;k<list.length;k++){
@@ -574,7 +578,7 @@ async function comicWorld(ctx){
       if(!ctx.alive())return max;
       const P=cm.p[j];max+=10;
       const line=el('div',{class:'say',html:P.ask.replace('＿＿','<span class="blank">＿＿＿＿</span>')});
-      const panel=el('div',{class:'panel2 pop'},el('div',{class:'num'},String(j+1)),el('div',{html:scene(P.f,BGS[(k+j)%BGS.length])}),el('div',{class:'nar'},P.n),line);
+      const panel=el('div',{class:'panel2 pop'},el('div',{class:'num'},String(j+1)),comicArt(COMICS.indexOf(cm),j,P,BGS[(k+j)%BGS.length]),el('div',{class:'nar'},P.n),line);
       strip.append(panel);panel.scrollIntoView({behavior:reduceMo()?'auto':'smooth',block:'nearest'});
       await pause(700);
       let tries=0;const used=[];const opts=shuffle([P.a,...P.o]);
