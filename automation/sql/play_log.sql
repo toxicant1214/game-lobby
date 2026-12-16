@@ -39,6 +39,7 @@ insert into public.game_levels(game, title, levels) values
   ('laojia',   '阿嬤的三合院（四上社會）',          5),
   ('traffic',  '環島交通王（四上社會）',            6),
   ('divking',  '除法估商王（四上數學）',            6),
+  ('idiomh6b', '成語大冒險 翰林版 L7～12（六上國語）', 5),
   ('idiom4',   '成語大冒險 康軒版（四上國語）',     4),
   ('idiomn4',  '成語大冒險 南一版（四上國語）',     4),
   ('idiomh4',  '成語大冒險 翰林版（四上國語）',     4),
