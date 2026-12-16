@@ -984,8 +984,8 @@ async function w3(ctx){
   ctx.topic='life';
   await mapSort(ctx,{tag:'任務 A　宿舍大掃除',hint:'拖到要清潔的地方',map:'dorm',total:350,vis:3,
     intro:'把每一種<b>清潔材料</b>拖到適合它的髒污上。會發生危險的做法丟進<b>危險！</b>那一格。',
-    zones:[{k:'kettle',label:'熱水壺<br>的水垢',x:16,y:20,w:20},{k:'oil',label:'爐子上的<br>輕微油污',x:38,y:36,w:20},{k:'toilet',label:'馬桶<br>的尿垢',x:82,y:20,w:20},
-      {k:'spill',label:'打翻的<br>糖水',x:16,y:66,w:18},{k:'sand',label:'地上<br>的砂石',x:38,y:84,w:18},{k:'vase',label:'花瓶<br>換水',x:40,y:60,w:18},{k:'bad',label:'⚠️ 危險！<br>不能這樣做',x:82,y:76,w:24,cls:'trash'}],
+    zones:[{k:'kettle',label:'熱水壺<br>的水垢',x:11,y:40,w:17},{k:'oil',label:'爐子上的<br>輕微油污',x:28,y:40,w:17},{k:'toilet',label:'馬桶<br>的尿垢',x:84,y:44,w:17},
+      {k:'spill',label:'打翻的<br>糖水',x:14,y:93,w:16},{k:'sand',label:'地上<br>的砂石',x:31,y:93,w:16},{k:'vase',label:'花瓶<br>換水',x:30,y:66,w:15},{k:'bad',label:'⚠️ 危險！<br>不能這樣做',x:74,y:86,w:22,cls:'trash'}],
     items:[{t:'檸檬酸水',z:'kettle',ok:'<b>檸檬酸</b>是酸性，可以和水垢反應，把水垢清掉。',why:'水垢要用<b>酸性</b>材料（白醋、檸檬酸水）來清。'},
       {t:'酸性清潔劑',z:'toilet',ok:'用適合的<b>酸性</b>清潔材料清除尿垢。',why:'尿垢要用適合的<b>酸性</b>清潔材料。'},
       {t:'小蘇打水',z:'oil',ok:'<b>小蘇打水</b>是鹼性，可以清潔部分油污。',why:'輕微油污可以用鹼性的小蘇打水來清。'},
