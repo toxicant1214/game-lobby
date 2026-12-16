@@ -199,6 +199,7 @@ table.lb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .msg.pop{animation:pop .25s}
 .typing .bb{color:#7A86A8;letter-spacing:3px}
 .chopts{display:grid;gap:8px}
+.chopts button.bad{background:#FFE9E4;border-color:var(--coral);color:#8A2E20;opacity:1;text-decoration:line-through}
 .chopts button{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #B4B0E4;text-align:left;font-family:var(--body);font-size:17px}
 /* 行星排排站 */
 .ptray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -353,7 +354,7 @@ function chatGame(ctx,{tag,script}){
         shuffle(st.ask).forEach(o=>{const b=el('button',{},o.t);if(AUTOTEST&&o.ok)b.dataset.ans='1';
           b.onclick=()=>{if(b.disabled)return;
             if(o.ok){sfx(true);opts.innerHTML='';fb.hidden=true;add('我',o.t);ctx.tick(ptsFor(pts,Math.min(wrong,2)),pts);window.__solve=null;next()}
-            else{wrong++;sfx(false);b.disabled=true;shake(b);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ '+o.why}};
+            else{wrong++;sfx(false);b.disabled=true;b.classList.add('bad');shake(b);fb.hidden=false;fb.className='fb bad';fb.innerHTML='✘ 你選的是「'+o.t+'」<br>'+o.why+' 再選一次！'}};
           opts.append(b)});
         window.__solve=()=>opts.querySelector('[data-ans]')?.click()});
     }
@@ -787,7 +788,7 @@ async function w1(ctx){
     {who:'奶奶',t:'謝謝你！爺爺曬了幾天太陽，精神好多了 😊'},
     {who:'布商',t:'觀星師，換我了！我在市場擺攤，生意越來越差……中午太陽好大，布都被曬到褪色了。'},
     {who:'布商',t:'我想把遮陽棚搭在布攤旁邊，讓<b>中午的影子</b>剛好遮住布。棚子要搭在布攤的哪一邊？'},
-    {ask:[{t:'搭在布攤的南邊！中午太陽在南方，影子會往北落在布攤上。',ok:1},{t:'搭在布攤的北邊，影子會往北邊落。',why:'棚子在北邊，影子會落到更<b>北</b>的地方，遮不到布攤。中午太陽在南，影子往<b>北</b>，所以棚子要在布攤的<b>南邊</b>。'},{t:'搭在東邊，影子會往東落。',why:'中午太陽大約在<b>南方</b>，影子朝<b>北</b>，不是朝東。'}]},
+    {ask:[{t:'搭在布攤的南邊！中午太陽在南方，影子會往北落在布攤上。',ok:1},{t:'搭在布攤的北邊，影子會往北邊落。',why:'棚子在北邊，影子會落到更<b>北</b>的地方，遮不到布攤。想一想：中午太陽在哪裡？影子往哪邊落？'},{t:'搭在東邊，影子會往東落。',why:'中午太陽大約在<b>南方</b>，影子朝<b>北</b>，不是朝東。'}]},
     {who:'布商',t:'還有一個問題：夏天中午遮陽棚的影子短短的，到了冬天中午影子卻變長了，為什麼？'},
     {ask:[{t:'因為冬天中午的太陽高度角比較小，影子就比較長。',ok:1},{t:'因為冬天太陽離我們比較遠。',why:'影子長短和<b>太陽高度角</b>有關。冬天中午太陽比較低（高度角小），所以影子長。'},{t:'因為冬天的棚子會變高。',why:'棚子高度沒變，是<b>太陽高度角</b>變小了。'}]},
     {who:'布商',t:'原來如此！布不再褪色，客人又回來了！大家都說你是小鎮最厲害的觀星師！'}]});
