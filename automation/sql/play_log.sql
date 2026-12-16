@@ -41,6 +41,7 @@ insert into public.game_levels(game, title, levels) values
   ('divking',  '除法估商王（四上數學）',            6),
   ('idiom4',   '成語大冒險 康軒版（四上國語）',     4),
   ('idiomn4',  '成語大冒險 南一版（四上國語）',     4),
+  ('idiomn6b', '成語大冒險 南一版 L7～12（六上國語）', 5),
   ('idiomh4',  '成語大冒險 翰林版（四上國語）',     4),
   ('idiomn3b', '成語大冒險 南一版 L7～12（三上國語）', 5),
   ('idiomk6b', '成語大冒險 康軒版 L7～12（六上國語）', 5),
