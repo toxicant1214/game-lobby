@@ -60,7 +60,8 @@ insert into public.game_levels(game, title, levels) values
   ('rhetoric',   '修辭魔法師（三上國語）',          4),
   ('bionic',     '仿生實驗室（六上自然）',          5),
   ('geo1',       '地質探險隊（上）（六上自然）',    5),
-  ('geo2',       '地質探險隊（下）（六上自然）',    5)
+  ('geo2',       '地質探險隊（下）（六上自然）',    5),
+  ('slime',      '實驗室失控中！（五上自然）',      5)
 on conflict (game) do update set title = excluded.title, levels = excluded.levels;
 
 -- 排行榜上的名字只顯示部分（王小明 → 王○明），和大廳的 maskName() 一樣
