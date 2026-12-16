@@ -52,6 +52,7 @@ insert into public.game_levels(game, title, levels) values
   ('soundlight', '聲光探險隊（四上自然）',          6),
   ('sky',        '觀星國師（五上自然）',            5),
   ('burnrust',   '地下室科學怪人（五上自然）',      5),
+  ('econ',       '臺灣經濟奇蹟大亨（六上社會）',    5),
   ('rhetoric',   '修辭魔法師（三上國語）',          4)
 on conflict (game) do update set title = excluded.title, levels = excluded.levels;
 
