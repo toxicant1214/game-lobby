@@ -1,0 +1,729 @@
+<!doctype html><html><head><meta charset=utf8>
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#2F4A8A"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.bank{display:flex;flex-wrap:wrap;gap:8px}
+.chipw{font-size:18px;padding:8px 14px;background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.chipw.used{opacity:.3}
+.essay .hole{color:var(--soft)}
+.essay .hole.cur{background:#FFF3D6;border-color:var(--sun);color:var(--ink)}
+.essay .hole.fine{background:#FCE8E4;color:#9E3727;border-color:#E9A79C;border-style:solid;opacity:1}
+.panel2 svg{max-height:170px}
+.panel2 .cart img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;border-radius:10px}
+</style></head><body>
+<a class="bz-back" href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
+<script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
+<script class="bz-session">(function(){var U="https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/ping_code",K="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function kick(m){try{["bz_code","bz_name","yb_name"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("bz_msg",m)}catch(e){}location.replace("../index.html")}function ping(){var c=g("bz_code"),s=g("bz_sid");if(!c||!s||document.hidden)return;fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_code:c,p_sid:s})}).then(function(r){return r.ok?r.json():null}).then(function(r){if(!r)return;if(r.ok===false)kick("這組代碼已停用，請向老師確認。");else if(r.mine===false)kick("這組代碼已經在其他裝置登入，這台裝置先登出了。")}).catch(function(){})}setTimeout(ping,2000);setInterval(ping,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()})})();</script>
+<script src="../bz-stats.js"></script>
+<title>成語大冒險 翰林六上 L7～12</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/* 版面：淡藍書頁底、靛藍主色、金黃點綴；五個世界卡片，遊戲畫面為題目卡 */
+:root{
+  --sky:#EEF1F8; --paper:#FFFFFF; --ink:#1E2433; --soft:#5E6680;
+  --sea:#2F4A8A; --sea-l:#D5DEF2; --leaf:#3A9D6A; --sun:#F2AE2E; --coral:#D9443A;
+  --line:#D7DCEA; --air:#F7F9FD;
+  --display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+html,body{background:var(--sky);color:var(--ink)}
+body{font-family:var(--body);font-size:17px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+button{font-family:var(--display);font-size:18px;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;background:var(--sea);color:#fff;box-shadow:0 3px 0 #1C2F5C;transition:transform .08s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #1C2F5C}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.ghost{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+button.warn{background:var(--coral);box-shadow:0 3px 0 #9E3727}
+button:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:28px;color:var(--sea)}
+.chip{font-family:var(--display);background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:16px}
+.panel{background:var(--paper);border-radius:20px;padding:18px;border:2px solid var(--line)}
+.hero{display:block}
+.hero>*,.world>*,.stage>*,.gamehead>*{min-width:0}
+.hero p{margin:4px 0 0;color:var(--soft)}
+.namerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.namerow input{flex:1 1 200px;width:100%;min-width:0;font-size:18px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);font-family:var(--body)}
+.players{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.players button{font-size:15px;padding:4px 12px;box-shadow:none;background:var(--sky);color:var(--ink)}
+.players button.on{background:var(--sun);color:var(--ink)}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:520px){.worlds{grid-template-columns:1fr}.namerow button{flex:1 1 100%}.logo h1{font-size:24px}.world{grid-template-columns:56px 1fr}.world .ico{width:56px;height:56px}.world .ico svg{width:44px;height:44px}}
+.world{position:relative;text-align:left;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.world .ico{width:72px;height:72px;border-radius:16px;display:grid;place-items:center}
+.world h3{font-size:21px}
+.world .sub{font-family:var(--body);font-size:14px;color:var(--soft);line-height:1.4}
+.world .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.stars{color:var(--sun);letter-spacing:2px}
+.stars .off{color:var(--line)}
+.world.locked{opacity:.55}
+.world .lock{font-family:var(--body);font-size:14px;color:var(--coral)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.gamehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gamehead h2{font-size:24px;flex:1 1 auto}
+.score{font-family:var(--display);font-size:20px;color:var(--sea);font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);width:0;transition:width .3s}
+.stage{background:var(--paper);border-radius:20px;border:2px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px}
+.stage svg{width:100%;height:auto;max-height:360px;display:block}
+.tag{font-family:var(--display);color:var(--soft);font-size:15px}
+.q{font-family:var(--display);font-size:21px;line-height:1.5}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--line);text-align:left;font-size:18px}
+.opts button.sel{background:var(--sun)}
+.opts button.ok{background:var(--leaf);color:#fff;box-shadow:0 3px 0 #1E6B40}
+.opts button.bad{background:var(--coral);color:#fff;box-shadow:0 3px 0 #9E3727}
+.fb{border-radius:14px;padding:10px 14px;font-size:16px}
+.fb.ok{background:#E3F5EA;color:#1E6B40}
+.fb.bad{background:#FCE8E4;color:#9E3727}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sent{font-family:var(--display);font-size:22px;line-height:2.1}
+.sent button{font-size:22px;padding:2px 8px;margin:2px;background:var(--sky);color:var(--ink);box-shadow:0 2px 0 var(--line);border-radius:10px}
+.sent button.ok{background:var(--leaf);color:#fff}
+.sent button.bad{background:var(--coral);color:#fff}
+.sent button.hint{background:var(--sun)}
+.meter{position:relative;height:22px;border-radius:99px;background:linear-gradient(90deg,#D7EEF8,#7CC6E6,#1C8DB7);border:2px solid var(--line);overflow:hidden;flex:1 1 200px}
+.meter i{position:absolute;top:0;bottom:0;width:6px;background:var(--ink);border-radius:3px;left:0}
+.big{font-size:22px;padding:14px 26px}
+.result{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.result .bigstars{font-size:56px;color:var(--sun);letter-spacing:6px}
+.result .bigstars .off{color:var(--line)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:6px 12px;background:var(--sky);color:var(--ink);box-shadow:none}
+.tabs button.on{background:var(--sea);color:#fff}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-family:var(--display);font-weight:400;color:var(--soft)}
+td.n{text-align:right;font-family:var(--display);font-size:19px}
+tr.me td{background:#FFF5DD}
+.card{border:3px dashed var(--sea);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--air)}
+.card .code{font-family:var(--display);font-size:26px;letter-spacing:4px;color:var(--sea)}
+.bz-back{margin:-12px calc(-1 * max(16px,env(safe-area-inset-right,0px))) 12px calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.small{font-size:14px;color:var(--soft)}
+.foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
+.pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;align-items:start}
+.pair .opts button{min-height:56px}
+.pair .opts:first-child button{white-space:nowrap;padding:10px 8px;text-align:center}
+.slots{display:flex;gap:8px;justify-content:center}
+.slot{width:58px;height:58px;border-radius:14px;border:3px dashed var(--line);display:grid;place-items:center;font-family:var(--display);font-size:32px;color:var(--sea);background:var(--air)}
+.slot.on{border-style:solid;border-color:var(--sea)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tiles button{font-size:30px;padding:8px 0;min-height:60px;background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.tiles button.ok{background:var(--leaf);color:#fff}
+.tiles button.bad{background:var(--coral);color:#fff}
+.tbar i{transition:none}
+.chat{display:flex;flex-direction:column;gap:8px;background:var(--air);border-radius:16px;padding:12px;border:2px solid var(--line)}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.msg .bub{padding:9px 13px;border-radius:16px;font-size:17px;line-height:1.5}
+.msg.f .bub{background:#fff;border:2px solid var(--line);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end}
+.msg.me .bub{background:var(--sea);color:#fff;border-bottom-right-radius:4px}
+.msg.me .bub b{color:#FFD77A}
+.msg.wrongmsg .bub{background:#F3C9C2;color:#7A2A1E}
+.msg.wrongmsg .bub b{color:#B0302A;text-decoration:line-through}
+.msg.n{align-self:center;font-size:14px;color:var(--soft)}
+.av{flex:0 0 34px;height:34px;border-radius:50%;color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:16px}
+.dots{letter-spacing:2px;color:var(--soft);font-size:12px}
+.draft{font-family:var(--display);font-size:19px;background:#fff;border:2px dashed var(--sea);border-radius:14px;padding:10px 14px;line-height:1.6}
+.pic{background:var(--air);border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.pic .emo{font-size:52px;line-height:1.2;letter-spacing:4px}
+.pic .cap{font-size:17px;color:var(--ink)}
+.comic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.comic{grid-template-columns:1fr}}
+.panel2{position:relative;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.panel2 .num{position:absolute;top:-2px;left:-2px;background:var(--ink);color:#fff;font-family:var(--display);border-radius:12px 0 12px 0;padding:0 10px;font-size:15px}
+.panel2 .emo{font-size:42px;text-align:center;line-height:1.2;letter-spacing:3px}
+.panel2 .nar{font-size:15px;color:var(--soft);background:#FFF8E6;border-radius:8px;padding:6px 10px}
+.panel2 .say{position:relative;font-family:var(--display);font-size:18px;background:var(--air);border:2px solid var(--sea);border-radius:14px;padding:8px 12px}
+.blank{color:var(--sea);font-weight:700}
+.fill-ok{color:var(--leaf)}
+.pop{animation:pop .4s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.lines{position:relative;display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);column-gap:44px;align-items:stretch}
+.lines .lcol,.lines .rcol{display:flex;flex-direction:column;gap:10px}
+.lines .lcol{justify-content:space-around}
+.lines button{position:relative;min-height:64px;background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--line);text-align:left;font-size:16px;line-height:1.4;padding:8px 12px}
+.lines .lw{font-size:20px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 6px}
+.lines button.sel{background:var(--sun)}
+.lines button.ok{background:#E3F5EA;box-shadow:0 3px 0 #9FD3B2;opacity:1}
+.lines .dot{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--sea);border:3px solid #fff}
+.lines .lw .dot{right:-9px}
+.lines .rw .dot{left:-9px;background:var(--sun)}
+.lines .rw>span{display:block}
+.lines .emo-s{font-size:28px;letter-spacing:2px;display:block}
+svg.lov{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none;overflow:visible}
+@media (max-width:520px){.lines{column-gap:30px}.lines .lw{font-size:17px}.lines button{font-size:14px}}
+.tilebtn{width:64px;height:64px;font-size:34px;padding:0;background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.tilebtn.ok{background:var(--leaf);color:#fff}
+.tilebtn.bad{background:var(--coral);color:#fff}
+.tilebtn.hint{background:var(--sun)}
+.essay{font-size:18px;line-height:2.2;background:var(--air);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.essay .aw{font-size:18px;padding:1px 6px;margin:0 2px;background:#fff;color:var(--sea);border:2px dashed var(--sea);box-shadow:none;border-radius:8px;font-family:var(--display)}
+.essay .aw.bad{background:var(--coral);color:#fff;border-style:solid}
+.essay .aw.ok{background:var(--leaf);color:#fff;border-style:solid;opacity:1}
+.essay .aw.fine{background:#fff;color:var(--soft);border-color:var(--line);opacity:1}
+.art{display:block;width:100%;max-width:440px;aspect-ratio:1/1;object-fit:cover;border-radius:14px;margin:0 auto;background:var(--line)}
+.panel2 .art{max-width:none;aspect-ratio:4/3}
+.art,.art-s,.art-h{-webkit-user-drag:none;user-select:none}
+.art-s{pointer-events:none;display:block;width:100%;max-width:160px;aspect-ratio:1/1;object-fit:cover;border-radius:10px;margin:0 auto}
+.hintrow{display:flex;gap:12px;align-items:center}
+.art-h{width:110px;height:110px;object-fit:cover;border-radius:12px;flex:0 0 auto}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.chipw{font-size:18px;padding:8px 14px;background:var(--sky);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.chipw.used{opacity:.3}
+.essay .hole{color:var(--soft)}
+.essay .hole.cur{background:#FFF3D6;border-color:var(--sun);color:var(--ink)}
+.essay .hole.fine{background:#FCE8E4;color:#9E3727;border-color:#E9A79C;border-style:solid;opacity:1}
+.panel2 svg{max-height:170px}
+</style>
+
+<div class="wrap" id="app"></div>
+<footer class="foot">© 倍思學院 版權所有</footer>
+
+<script>
+(()=>{
+/* ---------- 工具 ---------- */
+const app=document.getElementById('app');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+const NS='http://www.w3.org/2000/svg';
+function svg(viewBox,inner){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',viewBox);s.innerHTML=inner;return s}
+let actx=null;
+function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;function f(now){let p=reduce?1:Math.min(1,(now-t0)/ms);fn(p);if(p<1)requestAnimationFrame(f);else res()}requestAnimationFrame(f)})}
+const ease=p=>1-Math.pow(1-p,3);
+
+/* ---------- 紀錄（存在這台裝置） ---------- */
+const KEY='idiom_h6b_v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let DB=load();
+function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:[0,0,0,0,0],stars:[0,0,0,0,0],plays:0};const p=DB.players[n];if(!p.time)p.time=[0,0,0,0,0];return p}
+/* 名次規則：分數高的在前；同分時，秒數少的在前 */
+function better(s,t,os,ot){return s>os||(s===os&&s>0&&t>0&&(!ot||t<ot))}
+function fmt(sec){if(!sec)return '—';sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
+
+/* ====== Supabase（和其他遊戲同一個專案，資料存在 idiom_h6b_scores 表） ====== */
+const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
+const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4"; /* anon / publishable key，可以公開 */
+const WKEY=['w1','w2','w3','w4','w5'];
+const REMOTE=/*CLOUD_ON*/true;
+function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
+function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
+/* 換裝置時，從資料庫把自己的進度接回來 */
+async function pullMine(){if(!REMOTE||!DB.current)return;try{
+  const rows=await sb('/rest/v1/idiom_h6b_scores?player_id=eq.'+pid(DB.current)+'&world=in.(w1,w2,w3,w4,w5)&select=world,score,secs,stars')||[];
+  const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
+    if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
+/* 送出這一關和總分，回傳這一關的名次 */
+async function pushScore(i,secs,stars){const p=player();const id=pid(DB.current);
+  const rank=await sb('/rest/v1/rpc/submit_idiom_h6b',{p_world:WKEY[i],p_id:id,p_name:DB.current,p_score:p.best[i],p_secs:p.time[i]||secs,p_stars:p.stars[i]});
+  const tot=p.best.reduce((a,b)=>a+b,0),ts=p.time.reduce((a,b,k)=>a+(p.best[k]>0?(b||0):0),0)||secs;
+  await sb('/rest/v1/rpc/submit_idiom_h6b',{p_world:'total',p_id:id,p_name:DB.current,p_score:tot,p_secs:ts,p_stars:p.stars.reduce((a,b)=>a+b,0)});
+  return rank}
+async function cloudBoard(world){const rows=await sb('/rest/v1/idiom_h6b_scores?world=eq.'+world+'&select=name,score,secs&order=score.desc,secs.asc&limit=30')||[];
+  return rows.map(r=>({n:r.name,v:r.score,t:r.secs}))}
+function starsFor(s,m){const r=s/m;return r>=.9?3:r>=.7?2:r>=.4?1:0}
+function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span></span>'}
+
+
+
+/* ---------- 成語資料（翰林六年級上學期 第 7～12 課，共 11 個） ---------- */
+/* w 成語、m 意思（這樣想）、s 課本造句、gap [填空第幾個字, 三個干擾字]、wrong [第幾個字寫錯, 錯字]、fix 改字選項、why 為什麼、nochar 不出字形題 */
+const ID=[
+ {w:'萬馬奔騰',m:'許多匹馬一起向前飛奔，形容聲勢非常浩大。',s:'草原上萬馬奔騰，響亮的馬蹄聲震動大地。',
+  gap:[3,['藤','謄','勝']],wrong:[1,'碼'],fix:['馬','碼','瑪'],why:'「馬」是動物，許多馬一起奔跑；「碼」是石字旁，是號碼。'},
+ {w:'學海無涯',m:'知識像大海一樣沒有盡頭，需要不停地學習。',s:'老師常提醒我們學海無涯，要保持好奇心。',
+  gap:[3,['崖','衙','牙']],wrong:[3,'崖'],fix:['涯','崖','捱'],why:'「涯」是水字旁，是水邊、盡頭，學問的大海沒有盡頭；「崖」是山字頭，是山崖。'},
+ {w:'落井下石',m:'別人掉進井裡，還向他丟石頭；比喻趁人遇到困難時加以傷害。',s:'朋友遇到挫折時，我們應該鼓勵他，不能落井下石。',
+  gap:[1,['景','警','頸']],wrong:[0,'絡'],fix:['落','絡','洛'],why:'「落」是掉落，掉進井裡；「絡」是絲字旁，是聯絡。'},
+ {w:'甘之如飴',m:'把辛苦的事當成糖一樣甜，形容心甘情願地承受。',s:'媽媽雖然每天忙著照顧花園，卻甘之如飴。',
+  gap:[3,['怡','貽','冶']],wrong:[0,'柑'],fix:['甘','柑','干'],why:'「甘」是甜；「柑」是木字旁，是柑橘。'},
+ {w:'口說無憑',m:'光用嘴巴說沒有證據，必須拿出實際證明。',s:'借東西時最好留下紀錄，以免日後口說無憑。',
+  gap:[3,['馮','評','坪']],wrong:[3,'平'],fix:['憑','平','瓶'],why:'「憑」是憑據、證據，下面有「心」；「平」是平坦。'},
+ {w:'結草銜環',m:'記住別人給自己的恩情，想辦法好好報答。',s:'救命恩人的幫助讓他終生難忘，決心結草銜環。',
+  gap:[2,['街','衡','嫌']],wrong:[3,'還'],fix:['環','還','壞'],why:'「環」是玉字旁，是玉環（傳說黃雀叼來玉環報恩）；「還」是歸還。'},
+ {w:'失之毫釐',m:'一開始只差一點點，後來可能造成很大的錯誤。',s:'測量時一定要仔細，否則失之毫釐，差之千里。',
+  gap:[2,['豪','嚎','壕']],wrong:[3,'理'],fix:['釐','理','離'],why:'「釐」是很小的長度單位，「毫釐」就是一點點；「理」是道理。'},
+ {w:'鑿壁偷光',m:'古人鑿穿牆壁，借鄰居家的燈光讀書；形容勤奮苦讀。',s:'古人鑿壁偷光，努力求學的精神值得我們學習。',
+  gap:[1,['璧','避','譬']],wrong:[2,'輸'],fix:['偷','輸','愉'],why:'「偷光」是偷偷借鄰居的燈光，所以是人字旁；「輸」是輸贏。'},
+ {w:'縱虎歸山',m:'把老虎放回山中，比喻放走壞人，留下日後的危險。',s:'如果輕易放走危險的歹徒，恐怕會縱虎歸山。',
+  gap:[0,['蹤','總','綜']],wrong:[2,'龜'],fix:['歸','龜','規'],why:'「歸」是回去，把老虎放回山裡；「龜」是烏龜。'},
+ {w:'狹路相逢',m:'在狹窄的路上遇見對手，比喻雙方無法避開地碰上。',s:'兩支強隊在決賽狹路相逢，比賽十分激烈。',
+  gap:[0,['峽','俠','挾']],wrong:[3,'縫'],fix:['逢','縫','蓬'],why:'「逢」有「辶」，是走在路上遇見；「縫」是絲字旁，是縫衣服。'},
+ {w:'千嬌百媚',m:'形容女子的姿態柔美動人，充滿迷人的風采。',s:'舞台上的女舞者姿態千嬌百媚，吸引全場目光。',
+  gap:[3,['眉','楣','湄']],wrong:[1,'驕'],fix:['嬌','驕','橋'],why:'「嬌」是女字旁，形容女子柔美；「驕」是馬字旁，是驕傲。'}
+];
+const byW=w=>ID.find(x=>x.w===w);
+const meanOf=w=>byW(w).m.replace(/。$/,'');
+const hl=(s,w,rep)=>s.replace(w,rep!=null?rep:'<b style="color:var(--sea)">'+w+'</b>');
+/* 意思很接近的成語，不放在同一題當選項 */
+const CLOSE=[];
+const close=(a,b)=>CLOSE.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+function others(w,n,avoid=[]){return shuffle(ID.filter(x=>x.w!==w&&!close(x.w,w)&&!avoid.includes(x.w))).slice(0,n).map(x=>x.w)}
+function pickSets(n){for(let t=0;t<300;t++){const p=shuffle(ID);const sets=[];for(let r=0;r<n;r++)sets.push(p.slice(r*4,r*4+4));
+  if(sets.every(g=>g.every(a=>g.every(b=>a===b||!close(a.w,b.w)))))return sets}
+  const p=shuffle(ID);return Array.from({length:n},(_,r)=>p.slice(r*4,r*4+4))}
+
+/* ---------- 世界設定 ---------- */
+const WORLDS=[
+ {name:'成語填空',sub:'成語缺了一個字，從長得很像的字裡挑出對的',color:'#DCE3F5',ico:'<rect x="4" y="20" width="12" height="24" rx="3" fill="#fff" stroke="#2F4A8A" stroke-width="3"/><rect x="18" y="20" width="12" height="24" rx="3" fill="#fff" stroke="#2F4A8A" stroke-width="3"/><rect x="32" y="20" width="12" height="24" rx="3" fill="#FFF3D6" stroke="#E0A526" stroke-width="3" stroke-dasharray="4 3"/><rect x="46" y="20" width="12" height="24" rx="3" fill="#fff" stroke="#2F4A8A" stroke-width="3"/><path d="M38 52v8" stroke="#E0A526" stroke-width="3" stroke-linecap="round"/>',run:fillWorld},
+ {name:'情境漫畫',sub:'漫畫一格一格演出來，選出最符合情境的成語',color:'#FBE6C4',ico:'<rect x="4" y="12" width="26" height="40" rx="4" fill="#fff" stroke="#E0952B" stroke-width="3"/><rect x="34" y="12" width="26" height="40" rx="4" fill="#fff" stroke="#E0952B" stroke-width="3"/><circle cx="17" cy="26" r="6" fill="#F2AE2E"/><circle cx="47" cy="26" r="6" fill="#F2AE2E"/><path d="M10 42h14M40 42h14" stroke="#2A2418" stroke-width="3" stroke-linecap="round"/>',run:comicWorld},
+ {name:'造句連連看',sub:'從成語拉一條線，連到可以填進去的句子',color:'#DDEFE6',ico:'<circle cx="12" cy="16" r="6" fill="#2F4A8A"/><circle cx="12" cy="48" r="6" fill="#2F4A8A"/><circle cx="52" cy="16" r="6" fill="#E0A526"/><circle cx="52" cy="48" r="6" fill="#E0A526"/><path d="M18 16 L46 48 M18 48 L46 16" stroke="#3A9D6A" stroke-width="4" stroke-linecap="round"/>',run:lineWorld},
+ {name:'成語修理站',sub:'成語裡有一個錯字，點出來再從選項裡改正',color:'#F6D5CF',ico:'<rect x="6" y="20" width="12" height="24" rx="3" fill="#fff" stroke="#2A2418" stroke-width="3"/><rect x="20" y="20" width="12" height="24" rx="3" fill="#fff" stroke="#2A2418" stroke-width="3"/><rect x="34" y="20" width="12" height="24" rx="3" fill="#F3C9C2" stroke="#D9443A" stroke-width="3"/><path d="M48 50 l10 -10 l4 4 l-10 10z" fill="#E0952B"/><path d="M40 58h-20" stroke="#2A2418" stroke-width="3" stroke-linecap="round"/>',run:repairWorld},
+ {name:'文章選填',sub:'讀一篇短文，把適當的成語填進每個空格',color:'#E6DDF2',ico:'<rect x="8" y="6" width="40" height="50" rx="5" fill="#fff" stroke="#6B4FA0" stroke-width="3"/><path d="M15 18h26M15 36h26" stroke="#6B4FA0" stroke-width="3" stroke-linecap="round"/><rect x="15" y="23" width="18" height="8" rx="2" fill="#FFF3D6" stroke="#E0A526" stroke-width="2"/><path d="M42 50 l14 -14 l4 4 l-14 14 l-6 2z" fill="#E0A526"/>',run:essayWorld}
+];
+
+/* ---------- 畫面：首頁 ---------- */
+function header(){
+  const p=DB.current;
+  return el('div',{class:'top'},
+    el('div',{class:'logo'},el('span',{html:'<svg width="40" height="40" viewBox="0 0 40 40"><path d="M4 8 Q12 5 20 9 Q28 5 36 8 V33 Q28 30 20 34 Q12 30 4 33Z" fill="#fff" stroke="#2F4A8A" stroke-width="2.5"/><path d="M20 9 V34" stroke="#2F4A8A" stroke-width="2"/><path d="M8 14h8M8 19h8M8 24h6M24 14h8M24 19h8M24 24h6" stroke="#E0952B" stroke-width="2"/></svg>'}),el('h1',{},'成語大冒險')),
+    p?el('span',{class:'chip'},'玩家：'+p):null);
+}
+function home(){
+  /* 遊戲書房登入的名字自動帶入 */
+  const bzN=(function(){try{return localStorage.getItem('bz_name')||''}catch(e){return ''}})();
+  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(home);}
+  app.innerHTML='';
+  app.append(header());
+  const pl=player();
+  const input=el('input',{id:'nm',placeholder:'輸入你的名字',maxlength:'12',value:DB.current||''});if(bzN)input.readOnly=true;
+  const names=Object.keys(DB.players);
+  app.append(el('div',{class:'panel hero'},
+    el('div',{},el('h2',{style:'font-size:22px'},'115 學年上學期 翰林六年級國語 第 7～12 課 成語複習'),
+      el('p',{},'11 個成語，五個世界：成語填空、情境漫畫、造句連連看、成語修理站、文章選填。答對拿分數和星星，每關都會計時。'),
+      el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v){input.classList.add('shake');setTimeout(()=>input.classList.remove('shake'),400);input.focus();return}DB.current=v;player();save();home();if(REMOTE)pullMine().then(home)}},'就是我')),
+      names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null
+    )));
+  const grid=el('div',{class:'worlds'});
+  WORLDS.forEach((w,i)=>{
+    const unlocked=i===0||(pl&&pl.stars[i-1]>=1);
+    const b=el('button',{class:'world'+(unlocked?'':' locked'),onclick:()=>{if(!pl){input.focus();input.classList.add('shake');setTimeout(()=>input.classList.remove('shake'),400);return}if(unlocked)play(i)}},
+      el('div',{class:'ico',style:'background:'+w.color,html:'<svg width="56" height="56" viewBox="0 0 64 64">'+w.ico+'</svg>'}),
+      el('div',{},el('h3',{},'世界 '+(i+1)+'　'+w.name),el('div',{class:'sub'},w.sub),
+        el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(unlocked?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 上一關拿到 1 顆星就打開</span>')})));
+    if(!unlocked)b.setAttribute('aria-disabled','true');
+    grid.append(b);
+  });
+  app.append(grid);
+  app.append(el('div',{class:'row'},el('button',{class:'ghost',onclick:()=>board(0)},'排行榜'),pl?el('button',{class:'ghost',onclick:card},'我的成績卡'):null));
+}
+
+/* ---------- 排行榜 ---------- */
+async function board(tab=0){
+  if(typeof tab!=='number')tab=0;
+  app.innerHTML='';app.append(header());
+  const tabs=['總分',...WORLDS.map(w=>w.name)];
+  let rows=[],failed=false;
+  if(REMOTE){app.append(el('div',{class:'panel'},'正在讀取排行榜…'));
+    try{rows=await cloudBoard(tab===0?'total':WKEY[tab-1])}catch(e){failed=true}if(window.bzStats)await bzStats('idiomh6b');
+    app.innerHTML='';app.append(header());}
+  else rows=Object.entries(DB.players).map(([n,p])=>{const tm=p.time||[0,0,0,0,0];return tab===0
+      ?{n,v:p.best.reduce((a,b)=>a+b,0),t:tm.reduce((a,b,i)=>a+(p.best[i]>0?(b||0):0),0)}
+      :{n,v:p.best[tab-1],t:tm[tab-1]}}).filter(r=>r.v>0).sort(cmpRow);
+  const tbl=el('table',{},el('tr',{},el('th',{},'名次'),el('th',{},'名字'),REMOTE?el('th',{style:'text-align:right'},'次數'):null,el('th',{style:'text-align:right'},'時間'),el('th',{style:'text-align:right'},'分數')));
+  rows.forEach((r,i)=>tbl.append(el('tr',{class:r.n===DB.current?'me':''},el('td',{},i<3?['🥇','🥈','🥉'][i]:String(i+1)),el('td',{},r.n+(REMOTE&&window.bzTag?bzTag('idiomh6b',r.n):'')),REMOTE?el('td',{style:'text-align:right'},String(window.bzPlays?bzPlays('idiomh6b',r.n):0)):null,el('td',{style:'text-align:right'},fmt(r.t)),el('td',{class:'n'},String(r.v)))));
+  let armed=false;
+  const clr=el('button',{class:'ghost',onclick:()=>{if(!armed){armed=true;clr.textContent='再按一次確定清除';clr.className='warn';return}DB={players:{},current:''};save();home()}},'清除這台裝置的紀錄');
+  app.append(el('div',{class:'panel',style:'display:flex;flex-direction:column;gap:12px'},
+    el('h2',{style:'font-size:24px'},REMOTE?'全校排行榜（前 30 名）':'排行榜（這台裝置）'),
+    el('div',{class:'tabs'},tabs.map((t,i)=>el('button',{class:i===tab?'on':'',onclick:()=>board(i)},t))),
+    failed?el('p',{class:'small'},'排行榜暫時連不上，請確認網路後按「重新整理」。'):rows.length?el('div',{style:'overflow-x:auto'},tbl):el('p',{class:'small'},'還沒有人上榜。輸入名字開始玩，第一名就是你！'),
+    el('p',{class:'small'},'分數高的排前面；分數一樣，時間短的排前面。'+(REMOTE?'🏆 = 每一關都過關；次數 = 總共玩了幾關。':'這個版本的排行榜只記在這台裝置上。'))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖'),REMOTE?el('button',{class:'ghost',onclick:()=>board(tab)},'重新整理'):clr));
+}
+
+/* ---------- 成績卡 ---------- */
+function card(){
+  const p=player();if(!p)return home();
+  const total=p.best.reduce((a,b)=>a+b,0);
+  const d=new Date();const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  app.innerHTML='';app.append(header());
+  app.append(el('div',{class:'panel'},el('div',{class:'card'},
+    el('h2',{style:'font-size:24px'},'成語大冒險 成績卡'),
+    el('div',{},'名字：'+DB.current+'　　日期：'+ds),
+    WORLDS.map((w,i)=>el('div',{html:'世界 '+(i+1)+' '+w.name+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])})),
+    el('div',{style:'font-family:var(--display);font-size:22px'},'總分 '+total+'　星星 '+p.stars.reduce((a,b)=>a+b,0)+' / '+WORLDS.length*3),
+    null)));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回地圖')));
+}
+
+/* ---------- 遊戲框架 ---------- */
+let CUR=null;
+function play(i){
+  const w=WORLDS[i];
+  app.innerHTML='';
+  const sc=el('span',{class:'score'},'0 分');
+  const tm=el('span',{class:'score',style:'color:var(--ink)'},'⏱ 0:00');
+  const bar=el('i');
+  const stage=el('div',{class:'stage'});
+  const t0=Date.now();
+  const timer=setInterval(()=>{if(CUR!==token){clearInterval(timer);return}tm.textContent='⏱ '+fmt((Date.now()-t0)/1000||0.4)},500);
+  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 地圖'),el('h2',{},'世界 '+(i+1)+'　'+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
+  const token={};CUR=token;
+  const ctx={stage,score:0,alive:()=>CUR===token,add(n){this.score+=n;sc.textContent=this.score+' 分'},prog(k,n){bar.style.width=(k/n*100)+'%'}};
+  window.scrollTo(0,0);
+  w.run(ctx).then(max=>{if(CUR!==token)return;clearInterval(timer);finish(i,ctx.score,max,Math.max(1,Math.round((Date.now()-t0)/1000)))});
+}
+function finish(i,score,max,secs){
+  const p=player();const st=starsFor(score,max);
+  const isBest=better(score,secs,p.best[i],p.time[i]);
+  if(isBest){p.best[i]=score;p.time[i]=secs}
+  p.stars[i]=Math.max(p.stars[i],st);p.plays++;save();
+  app.innerHTML='';app.append(header());
+  const msg=st===3?'太厲害了，滿分等級！':st===2?'很棒！再挑戰一次拿三顆星？':st===1?'過關了！下一個世界已經打開。':'再練習一次，拿到 1 顆星就能過關。';
+  const up=REMOTE?el('div',{class:'small'},'成績上傳中…'):null;
+  if(REMOTE&&window.bzLog)bzLog('idiomh6b',WKEY[i],score,st>=1);
+  if(REMOTE)pushScore(i,secs,st).then(r=>{up.textContent='已登記到全校排行榜！這一關你目前第 '+r+' 名。'}).catch(()=>{up.textContent='連線失敗，成績先存在這台裝置，下次玩完會一起上傳。'});
+  app.append(el('div',{class:'panel result'},
+    el('h2',{style:'font-size:26px'},WORLDS[i].name+' 完成'),
+    el('div',{class:'bigstars',html:'★'.repeat(st)+'<span class="off">'+'★'.repeat(3-st)+'</span>'}),
+    el('div',{style:'font-family:var(--display);font-size:30px;color:var(--sea)'},score+' / '+max+' 分'),
+    el('div',{style:'font-family:var(--display);font-size:20px'},'用時 '+fmt(secs)+(p.time[i]&&!isBest?'　（最佳 '+p.best[i]+' 分・'+fmt(p.time[i])+'）':'')),
+    isBest&&score>0?el('div',{class:'chip'},'新紀錄！'):null,
+    up,
+    el('p',{},msg),
+    el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<WORLDS.length-1&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一個世界'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
+  sfx(st>0);
+}
+
+/* 題目卡：單選 / 複選，回傳是否答對 */
+function ask(parent,{q,opts,ans,explain,multi=false,tag,onAnswer}){
+  return new Promise(res=>{
+    const box=el('div',{style:'display:flex;flex-direction:column;gap:10px'});
+    if(tag)box.append(el('div',{class:'tag'},tag));
+    box.append(el('div',{class:'q'},q));
+    const order=multi?shuffle(opts.map((_,i)=>i)):opts.map((_,i)=>i);
+    const wrap=el('div',{class:'opts'});const sel=new Set();let done=false;
+    const btns={};
+    const good=multi?new Set(ans):new Set([ans]);
+    function judge(){
+      done=true;
+      const ok=multi?(sel.size===good.size&&[...sel].every(x=>good.has(x))):sel.has(ans);
+      Object.entries(btns).forEach(([k,b])=>{k=+k;b.disabled=true;b.style.opacity=1;b.classList.remove('sel');if(good.has(k))b.classList.add('ok');else if(sel.has(k))b.classList.add('bad')});
+      sfx(ok);if(onAnswer)onAnswer(ok);
+      box.append(el('div',{class:'fb '+(ok?'ok':'bad')},(ok?'答對了！':'差一點！')+(explain?' '+explain:'')));
+      const nx=el('button',{onclick:()=>{box.remove();res(ok)}},'下一步 →');
+      if(okBtn)okBtn.remove();
+      box.append(el('div',{class:'ctrl'},nx));nx.focus({preventScroll:true});
+    }
+    order.forEach(i=>{const b=el('button',{onclick:()=>{if(done)return;if(multi){sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('sel')}else{sel.add(i);judge()}}},(multi?'□ ':'')+opts[i]);btns[i]=b;wrap.append(b)});
+    box.append(wrap);
+    let okBtn=null;
+    if(multi){box.insertBefore(el('div',{class:'small'},'可以選很多個，選好按「確定」'),wrap);okBtn=el('button',{onclick:()=>{if(!sel.size)return;judge()}},'確定');box.append(okBtn)}
+    parent.append(box);
+    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+}
+function waitBtn(parent,label,cls=''){return new Promise(r=>{const b=el('button',{class:'big '+cls,onclick:()=>{b.remove();r()}},label);parent.append(b)})}
+
+/* 一排選項按鈕：點了就回傳選的字，並把對錯上色 */
+function choose(parent,opts,ans,{big=true,keep=[]}={}){
+  return new Promise(res=>{
+    const wrap=el('div',{class:'opts'});
+    opts.forEach(o=>{const b=el('button',{onclick:()=>{wrap.querySelectorAll('button').forEach(x=>{x.disabled=true;x.style.opacity=1;if(x._v===ans&&o===ans)x.classList.add('ok')});if(o!==ans)b.classList.add('bad');res({pick:o,wrap,btn:b})}},o);b._v=o;if(big)b.style.fontSize='20px';if(keep.includes(o)){b.disabled=true;b.style.opacity=.35}wrap.append(b)});
+    parent.append(wrap);wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+}
+const reduceMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pause=ms=>sleep(reduceMo()?40:ms);
+
+/* ================= 世界 1：成語填空 ================= */
+async function fillWorld(ctx){
+  const S=ctx.stage;const list=shuffle(ID.filter(x=>!x.nochar)).slice(0,8);let max=0;
+  for(let k=0;k<list.length;k++){
+    if(!ctx.alive())return max;
+    const it=list[k];max+=10;const [gi,dis]=it.gap;const right=it.w[gi];
+    S.innerHTML='';
+    S.append(el('div',{class:'tag'},'第 '+(k+1)+' / '+list.length+' 題　成語缺了一個字，選出正確的字。一次答對 10 分，第二次答對 5 分。'));
+    const row=el('div',{class:'slots'});
+    const cells=[...it.w].map((c,i)=>{const d=el('div',{class:'slot'+(i===gi?'':' on')},i===gi?'？':c);row.append(d);return d});
+    S.append(row);
+    S.append(el('div',{class:'draft'},'提示：'+it.m));
+    S.append(el('div',{class:'small',style:'font-size:16px',html:'造句：'+hl(it.s,it.w,it.w.slice(0,gi)+'<span class="blank">＿</span>'+it.w.slice(gi+1))}));
+    const area=el('div',{style:'display:flex;flex-direction:column;gap:10px'});S.append(area);
+    const opts=shuffle([right,...dis]);let tries=0;const used=[];
+    while(true){
+      area.innerHTML='';
+      const wrap=el('div',{class:'tiles'});area.append(wrap);
+      const pick=await new Promise(res=>opts.forEach(o=>{const b=el('button',{onclick:()=>res(o)},o);if(used.includes(o)){b.disabled=true;b.classList.add('bad')}wrap.append(b)}));
+      tries++;wrap.querySelectorAll('button').forEach(b=>b.disabled=true);
+      if(pick===right){sfx(true);const pts=tries===1?10:5;ctx.add(pts);
+        cells[gi].textContent=right;cells[gi].classList.add('on');cells[gi].style.background='#E3F5EA';
+        area.append(el('div',{class:'fb ok',html:'答對了！<b>'+it.w+'</b>'+(pts<10?'（第二次答對，得 5 分）':'')+'<br>'+hl(it.s,it.w)}));break}
+      sfx(false);used.push(pick);
+      if(tries>=2){cells[gi].textContent=right;cells[gi].classList.add('on');
+        area.append(el('div',{class:'fb bad',html:'不是「'+pick+'」喔，要寫成 <b>'+it.w+'</b>。<br>'+hl(it.s,it.w)}));break}
+      area.append(el('div',{class:'fb bad'},'「'+pick+'」放進去變成「'+it.w.slice(0,gi)+pick+it.w.slice(gi+1)+'」，不是正確的成語。想想意思，再試一次！'));
+      await waitBtn(area,'再試一次','ghost');
+    }
+    ctx.prog(k+1,list.length);
+    await waitBtn(area,k<list.length-1?'下一題 →':'看成績 →');
+  }
+  return max;
+}
+
+/* ================= 世界 2：情境漫畫 ================= */
+/* 人物小插圖：f = [[表情, 衣服顏色], …]；表情 happy/sad/angry/shock/smug/calm/scared/proud */
+function kid(x,mood,col,flip){
+  const eyes={happy:'<path d="M-8 -2q3 -4 6 0M2 -2q3 -4 6 0" stroke="#2A2418" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+    sad:'<circle cx="-5" cy="-1" r="2.2" fill="#2A2418"/><circle cx="5" cy="-1" r="2.2" fill="#2A2418"/><path d="M-9 -7l6 2M9 -7l-6 2" stroke="#2A2418" stroke-width="2" stroke-linecap="round"/>',
+    angry:'<circle cx="-5" cy="0" r="2.2" fill="#2A2418"/><circle cx="5" cy="0" r="2.2" fill="#2A2418"/><path d="M-10 -6l7 3M10 -6l-7 3" stroke="#2A2418" stroke-width="2.4" stroke-linecap="round"/>',
+    shock:'<circle cx="-5" cy="-1" r="3.2" fill="#fff" stroke="#2A2418" stroke-width="2"/><circle cx="5" cy="-1" r="3.2" fill="#fff" stroke="#2A2418" stroke-width="2"/>',
+    smug:'<path d="M-9 -1h6M3 -1h6" stroke="#2A2418" stroke-width="2.4" stroke-linecap="round"/>',
+    calm:'<circle cx="-5" cy="-1" r="2.2" fill="#2A2418"/><circle cx="5" cy="-1" r="2.2" fill="#2A2418"/>',
+    scared:'<circle cx="-5" cy="-1" r="2.6" fill="#2A2418"/><circle cx="5" cy="-1" r="2.6" fill="#2A2418"/>',
+    proud:'<path d="M-8 -1q3 -4 6 0M2 -1q3 -4 6 0" stroke="#2A2418" stroke-width="2.4" fill="none" stroke-linecap="round"/>'}[mood];
+  const mouth={happy:'<path d="M-6 7q6 6 12 0" fill="#fff" stroke="#2A2418" stroke-width="2"/>',sad:'<path d="M-5 10q5 -5 10 0" stroke="#2A2418" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+    angry:'<path d="M-6 9h12" stroke="#2A2418" stroke-width="2.6" stroke-linecap="round"/>',shock:'<ellipse cx="0" cy="9" rx="4" ry="5" fill="#7A2A1E"/>',
+    smug:'<path d="M-4 8q6 3 9 -2" stroke="#2A2418" stroke-width="2.2" fill="none" stroke-linecap="round"/>',calm:'<path d="M-4 8q4 3 8 0" stroke="#2A2418" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+    scared:'<path d="M-6 9l3 -2l3 2l3 -2l3 2" stroke="#2A2418" stroke-width="2" fill="none"/>',proud:'<path d="M-7 6q7 8 14 0z" fill="#7A2A1E"/>'}[mood];
+  const extra={angry:'<path d="M18 -26l4 4M22 -26l-4 4M20 -28v8M16 -24h8" stroke="#D9443A" stroke-width="2.4" stroke-linecap="round"/>',
+    sad:'<path d="M12 4q3 5 0 8q-3 -3 0 -8z" fill="#7CC6E6"/>',scared:'<path d="M16 -18q4 6 0 9q-4 -3 0 -9z" fill="#7CC6E6"/><path d="M22 -4l6 -2M22 2l7 1" stroke="#2A2418" stroke-width="1.6"/>',
+    shock:'<path d="M0 -36v-6M-12 -32l-4 -5M12 -32l4 -5" stroke="#E0A526" stroke-width="2.6" stroke-linecap="round"/>',
+    proud:'<path d="M20 -26l2 5l5 1l-4 3l1 5l-4 -3l-4 3l1 -5l-4 -3l5 -1z" fill="#F2AE2E"/>',
+    happy:'<path d="M-22 -14l2 4M24 -16l-2 4" stroke="#F2AE2E" stroke-width="2.4" stroke-linecap="round"/>',smug:'',calm:''}[mood];
+  return '<g transform="translate('+x+' 64)'+(flip?' scale(-1 1)':'')+'"><rect x="-17" y="20" width="34" height="34" rx="12" fill="'+col+'"/>'+
+    '<circle r="20" fill="#FBE3CC" stroke="#2A2418" stroke-width="2"/><path d="M-20 -4q0 -20 20 -20q20 0 20 20q-6 -12 -20 -12q-14 0 -20 12z" fill="#3A2E25"/>'+
+    eyes+mouth+(mood==='happy'||mood==='proud'?'<circle cx="-12" cy="5" r="3" fill="#F5A7A0" opacity=".7"/><circle cx="12" cy="5" r="3" fill="#F5A7A0" opacity=".7"/>':'')+extra+'</g>'}
+function scene(f,bg){const n=f.length;const xs=n===1?[100]:n===2?[66,134]:[46,100,154];
+  return '<svg viewBox="0 0 200 120" style="max-height:170px"><rect width="200" height="120" rx="10" fill="'+bg+'"/><path d="M0 104h200" stroke="#2A2418" stroke-width="2" opacity=".25"/>'+
+    f.map((c,i)=>kid(xs[i],c[0],c[1],n>1&&i===n-1)).join('')+'</svg>'}
+const BGS=['#EAF1FB','#FFF4DD','#EAF6EF','#F6ECF8','#FDECEA'];
+/* 每篇兩格；每格：f 人物、n 旁白、ask 台詞（＿＿是空格）、a 答案、o 干擾 */
+const COMICS=[
+ {t:'期末考前',p:[
+  {f:[['calm','#3A9D6A']],n:'考完試，同學問老師：「考完是不是就不用再讀書了？」老師笑著說：「知識像大海一樣，永遠學不完喔。」',ask:'老師說：「＿＿，要一直保持好奇心。」',a:'學海無涯',o:['萬馬奔騰','千嬌百媚']},
+  {f:[['calm','#3A9D6A'],['happy','#5B7BD5']],n:'老師講了一個故事：古時候有個窮孩子沒錢買燈油，就在牆上鑿個洞，借鄰居的燈光讀書。',ask:'這個故事叫做＿＿。',a:'鑿壁偷光',o:['落井下石','狹路相逢']}]},
+ {t:'跌倒的同學',p:[
+  {f:[['sad','#E0952B'],['smug','#5B7BD5']],n:'小芳賽跑時跌倒了，阿哲不但不扶她，還在旁邊笑：「跑那麼慢，活該！」',ask:'阿哲這樣是＿＿。',a:'落井下石',o:['結草銜環','甘之如飴']},
+  {f:[['happy','#E0952B'],['calm','#3A9D6A']],n:'小宇扶小芳去保健室。小芳說：「你的恩情我會一直記得，以後一定好好報答你。」',ask:'小芳要＿＿。',a:'結草銜環',o:['口說無憑','萬馬奔騰']}]},
+ {t:'做書架',p:[
+  {f:[['shock','#5B7BD5']],n:'爸爸量木板時少量了一公分，結果每一片都裁錯，書架怎麼也拼不起來。',ask:'爸爸說：「真是＿＿，差之千里啊！」',a:'失之毫釐',o:['鑿壁偷光','萬馬奔騰']},
+  {f:[['happy','#5B7BD5']],n:'爸爸滿身大汗重新做了一次，雖然很累，臉上卻一直笑咪咪的。',ask:'爸爸做得很辛苦，卻＿＿。',a:'甘之如飴',o:['落井下石','縱虎歸山']}]},
+ {t:'冠軍賽',p:[
+  {f:[['angry','#5B7BD5'],['angry','#D9443A']],n:'今年最強的兩支籃球隊，在冠軍賽遇上了，誰也躲不掉。',ask:'兩隊在決賽＿＿。',a:'狹路相逢',o:['甘之如飴','結草銜環']},
+  {f:[['proud','#D9443A'],['proud','#5B7BD5'],['proud','#E0952B']],n:'比賽開始，球員們快速衝向籃框，觀眾的加油聲轟隆隆地響遍球場。',ask:'場上氣勢就像＿＿。',a:'萬馬奔騰',o:['口說無憑','學海無涯']}]},
+ {t:'抓壞人',p:[
+  {f:[['calm','#2A2418'],['angry','#555']],n:'警察抓到一個常常闖空門的小偷。有人說：「放他走吧。」警察說：「不行，放了他還會再去偷。」',ask:'放走他就是＿＿。',a:'縱虎歸山',o:['千嬌百媚','鑿壁偷光']},
+  {f:[['calm','#2A2418']],n:'小偷大喊：「我沒偷！」警察說：「光用嘴巴說沒用，監視器都拍到了。」',ask:'小偷的話＿＿。',a:'口說無憑',o:['萬馬奔騰','甘之如飴']}]},
+ {t:'舞蹈表演',p:[
+  {f:[['happy','#F08AB0']],n:'舞台上，姊姊穿著長裙轉圈跳舞，姿態柔美，全場看得目不轉睛。',ask:'姊姊的舞姿＿＿。',a:'千嬌百媚',o:['落井下石','縱虎歸山']},
+  {f:[['happy','#F08AB0'],['calm','#3A9D6A']],n:'姊姊每天練舞三小時，腳都磨破了，她卻說：「能跳舞我就很開心！」',ask:'姊姊練舞雖然辛苦，卻＿＿。',a:'甘之如飴',o:['狹路相逢','失之毫釐']}]}
+];
+/* ChatGPT 畫的漫畫格：img/c{篇}_{格}.webp；圖載不到時退回 SVG 小人 */
+function comicArt(ci,j,P,bg){const box=el('div',{class:'cart'});const im=new Image();im.alt='';im.decoding='async';
+  im.onerror=()=>{box.innerHTML=scene(P.f,bg)};im.src='img/c'+ci+'_'+j+'.webp';box.append(im);return box}
+async function comicWorld(ctx){
+  const S=ctx.stage;const list=shuffle(COMICS).slice(0,4);let max=0;const TOTAL=list.length*2;let step=0;
+  for(let k=0;k<list.length;k++){
+    if(!ctx.alive())return max;
+    const cm=list[k];
+    S.innerHTML='';
+    S.append(el('div',{class:'tag'},'漫畫 '+(k+1)+' / '+list.length+'：'+cm.t+'　漫畫會一格一格演出來，每一格選出最適合的成語。一次選對 10 分，第二次 5 分。'));
+    const strip=el('div',{class:'comic'});S.append(strip);
+    const area=el('div',{style:'display:flex;flex-direction:column;gap:10px'});S.append(area);
+    for(let j=0;j<cm.p.length;j++){
+      if(!ctx.alive())return max;
+      const P=cm.p[j];max+=10;
+      const line=el('div',{class:'say',html:P.ask.replace('＿＿','<span class="blank">＿＿＿＿</span>')});
+      const panel=el('div',{class:'panel2 pop'},el('div',{class:'num'},String(j+1)),comicArt(COMICS.indexOf(cm),j,P,BGS[(k+j)%BGS.length]),el('div',{class:'nar'},P.n),line);
+      strip.append(panel);panel.scrollIntoView({behavior:reduceMo()?'auto':'smooth',block:'nearest'});
+      await pause(700);
+      let tries=0;const used=[];const opts=shuffle([P.a,...P.o]);
+      while(true){
+        area.innerHTML='';
+        area.append(el('div',{class:'q',style:'font-size:18px'},'第 '+(j+1)+' 格：空格裡要填哪個成語？'));
+        const {pick}=await choose(area,opts,P.a,{keep:used});tries++;
+        if(pick===P.a){sfx(true);const pts=tries===1?10:5;ctx.add(pts);
+          line.innerHTML=P.ask.replace('＿＿','<b class="fill-ok">'+P.a+'</b>');
+          area.innerHTML='';area.append(el('div',{class:'fb ok',html:'對！<b>'+P.a+'</b>：'+byW(P.a).m+(pts<10?'（第二次選對，得 5 分）':'')}));break}
+        sfx(false);used.push(pick);
+        if(tries>=2){line.innerHTML=P.ask.replace('＿＿','<b class="fill-ok">'+P.a+'</b>');
+          area.innerHTML='';area.append(el('div',{class:'fb bad',html:'「'+pick+'」是「'+meanOf(pick)+'」的意思，放在這裡不通順。這一格要用 <b>'+P.a+'</b>：'+byW(P.a).m}));break}
+        area.innerHTML='';area.append(el('div',{class:'fb bad'},'「'+pick+'」是「'+meanOf(pick)+'」的意思，跟這格漫畫說的不一樣。再想想看！'));
+        await waitBtn(area,'再試一次','ghost');
+      }
+      ctx.prog(++step,TOTAL);
+      await waitBtn(area,j<cm.p.length-1?'看下一格 →':(k<list.length-1?'下一篇漫畫 →':'看成績 →'));
+      area.innerHTML='';
+    }
+  }
+  return max;
+}
+
+/* ================= 世界 3：造句連連看 ================= */
+async function lineWorld(ctx){
+  const S=ctx.stage;const sets=pickSets(2);let max=0;
+  const blankS=x=>hl(x.s,x.w,'<span class="blank">＿＿＿＿</span>');
+  const MODES=[
+    {t:'把成語連到可以填進去的「句子」',get:blankS},
+    {t:'把成語連到它的「意思」',get:x=>x.m},
+    {t:'再挑戰一組：把成語連到可以填進去的「句子」',get:blankS}];
+  const ROUNDS=sets.length;
+  for(let r=0;r<ROUNDS;r++){
+    if(!ctx.alive())return max;
+    const set=sets[r],mode=MODES[r];max+=set.length*10;
+    S.innerHTML='';
+    S.append(el('div',{class:'tag'},'第 '+(r+1)+' / '+ROUNDS+' 組　'+mode.t+'。按住左邊的成語，拉一條線到右邊（也可以先點成語、再點右邊）。一次連對 10 分，連錯過得 5 分。'));
+    const brd=el('div',{class:'lines'});
+    const L=el('div',{class:'lcol'}),R=el('div',{class:'rcol'});
+    const ov=document.createElementNS(NS,'svg');ov.setAttribute('class','lov');
+    brd.append(L,R,ov);
+    const fb=el('div',{class:'fb',style:'display:none'});
+    S.append(brd,fb);
+    const links=[];let sel=null,done=0;const miss={};
+    const pt=(b,side)=>{const B=brd.getBoundingClientRect(),q=b.getBoundingClientRect();return [side==='r'?q.right-B.left:q.left-B.left,q.top-B.top+q.height/2]};
+    function draw(tmp){const B=brd.getBoundingClientRect();ov.setAttribute('viewBox','0 0 '+B.width+' '+B.height);
+      let h='';links.forEach(k=>{const[a1,a2]=pt(k.a,'r'),[b1,b2]=pt(k.b,'l');h+='<line x1="'+a1+'" y1="'+a2+'" x2="'+b1+'" y2="'+b2+'" stroke="'+(k.ok?'#3A9D4A':'#D9443A')+'" stroke-width="5" stroke-linecap="round"/>'});
+      if(tmp){const[a1,a2]=pt(tmp.a,'r');h+='<line x1="'+a1+'" y1="'+a2+'" x2="'+(tmp.x-B.left)+'" y2="'+(tmp.y-B.top)+'" stroke="#F2AE2E" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round"/>'}
+      ov.innerHTML=h}
+    const onResize=()=>draw();window.addEventListener('resize',onResize);
+    await new Promise(res=>{
+      function connect(a,b){
+        if(a.disabled||b.disabled)return;
+        const w=a._w,ok=b._w===w;
+        if(ok){sfx(true);links.push({a,b,ok:true});a.disabled=b.disabled=true;a.classList.add('ok');b.classList.add('ok');
+          const pts=miss[w]?5:10;ctx.add(pts);done++;ctx.prog(r*4+done,ROUNDS*4);
+          fb.style.display='';fb.className='fb ok';fb.innerHTML='連對了！<b>'+w+'</b>：'+byW(w).m+(pts<10?'（連錯過，得 5 分）':'');
+          draw();if(done===set.length){window.removeEventListener('resize',onResize);setTimeout(res,600)}}
+        else{sfx(false);miss[w]=1;const k={a,b,ok:false};links.push(k);draw();
+          [a,b].forEach(x=>{x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),400)});
+          setTimeout(()=>{links.splice(links.indexOf(k),1);draw()},700);
+          fb.style.display='';fb.className='fb bad';fb.innerHTML='不對喔！「'+w+'」的意思是「'+meanOf(w)+'」；你連到的是在說「'+b._w+'」。再試試看。'}
+      }
+      function unsel(){if(sel){sel.classList.remove('sel');sel=null}}
+      set.forEach(x=>{
+        const a=el('button',{class:'lw'},x.w,el('i',{class:'dot'}));a._w=x.w;
+        a.addEventListener('pointerdown',e=>{
+          if(a.disabled)return;e.preventDefault();
+          const d={a,x:e.clientX,y:e.clientY,moved:false},x0=e.clientX,y0=e.clientY;
+          const mv=ev=>{d.x=ev.clientX;d.y=ev.clientY;if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8)d.moved=true;if(d.moved)draw(d)};
+          const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+            if(!d.moved){const was=sel===a;unsel();if(!was){sel=a;a.classList.add('sel')}draw();return}
+            draw();const t=document.elementFromPoint(ev.clientX,ev.clientY);const b=t&&t.closest('.rw');unsel();if(b&&brd.contains(b))connect(a,b)};
+          window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+        });
+        a.addEventListener('click',e=>{if(e.detail===0&&!a.disabled){const was=sel===a;unsel();if(!was){sel=a;a.classList.add('sel')}}});
+        L.append(a);
+      });
+      shuffle(set).forEach(x=>{
+        const b=el('button',{class:'rw',html:'<i class="dot"></i><span>'+mode.get(x)+'</span>'});b._w=x.w;
+        b.addEventListener('click',()=>{if(b.disabled)return;if(sel){const a=sel;unsel();connect(a,b)}else{fb.style.display='';fb.className='fb';fb.style.background='#FFF5DD';fb.textContent='先點左邊的成語，或從成語拉一條線過來喔！'}});
+        R.append(b);
+      });
+      requestAnimationFrame(()=>draw());
+    });
+    if(!ctx.alive())return max;
+    S.innerHTML='';
+    S.append(el('div',{class:'tag'},'讀一讀：課本造句'),
+      el('div',{class:'opts'},set.map(x=>el('div',{class:'fb',style:'background:var(--air);color:var(--ink);border:2px solid var(--line)',html:'<b style="font-family:var(--display);font-size:19px;color:var(--sea)">'+x.w+'</b>　'+hl(x.s,x.w)}))));
+    await waitBtn(S,r<ROUNDS-1?'下一組 →':'看成績 →');
+  }
+  return max;
+}
+
+/* ================= 世界 4：成語修理站 ================= */
+async function repairWorld(ctx){
+  const S=ctx.stage;const list=shuffle(ID.filter(x=>!x.nochar)).slice(0,8);let max=0;
+  for(let k=0;k<list.length;k++){
+    if(!ctx.alive())return max;
+    const it=list[k];max+=15;
+    const [wi,bad]=it.wrong;const chars=[...it.w];chars[wi]=bad;
+    S.innerHTML='';
+    S.append(el('div',{class:'tag'},'第 '+(k+1)+' / '+list.length+' 題　這個成語有一個字寫錯了，點出錯字（10 分），再選對的字修好它（5 分）。'));
+    S.append(el('div',{class:'draft'},'提示：'+it.m));
+    const row=el('div',{class:'slots'});S.append(row);
+    const box=el('div',{style:'display:flex;flex-direction:column;gap:10px'});S.append(box);
+    const btns=chars.map((c,i)=>{const b=el('button',{class:'tilebtn'},c);b._i=i;row.append(b);return b});
+    const hit=await new Promise(res=>btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.disabled=true);res(b._i)})));
+    btns.forEach(b=>b.style.opacity=1);
+    if(hit===wi){sfx(true);ctx.add(10);btns[wi].classList.add('bad');box.append(el('div',{class:'fb ok'},'抓到了！「'+bad+'」寫錯了。'))}
+    else{sfx(false);btns[hit].classList.add('hint');btns[wi].classList.add('bad');
+      box.append(el('div',{class:'fb bad',html:'「'+chars[hit]+'」沒有寫錯喔。寫錯的是紅色的「<b>'+bad+'</b>」。'}))}
+    box.append(el('div',{class:'q',style:'font-size:18px'},'「'+bad+'」要改成哪個字？'));
+    const right=it.w[wi];
+    const {pick}=await choose(box,shuffle(it.fix),right);
+    btns[wi].textContent=right;btns[wi].classList.remove('bad');btns[wi].classList.add('ok');
+    if(pick===right){sfx(true);ctx.add(5);box.append(el('div',{class:'fb ok',html:'修好了！<b>'+it.w+'</b>。'+it.why+'<br>課本造句：'+hl(it.s,it.w)}))}
+    else{sfx(false);box.append(el('div',{class:'fb bad',html:'不是「'+pick+'」喔，要寫成 <b>'+it.w+'</b>。'+it.why+'<br>課本造句：'+hl(it.s,it.w)}))}
+    ctx.prog(k+1,list.length);
+    await waitBtn(box,k<list.length-1?'下一題 →':'看成績 →');
+  }
+  return max;
+}
+
+/* ================= 世界 5：文章小偵探 ================= */
+
+
+/* ================= 世界 5：文章選填 ================= */
+/* [成語] 是空格；d 是放進詞語庫的干擾成語 */
+const ESSAYS=[
+ {t:'老師的話',d:['縱虎歸山','千嬌百媚'],x:'老師常說[學海無涯]，要一直保持好奇心。她講了古人[鑿壁偷光]的故事，提醒我們珍惜讀書的機會。寫數學時也要仔細，否則[失之毫釐]，差之千里。老師每天熬夜幫我們改作業，雖然辛苦卻[甘之如飴]。'},
+ {t:'大隊接力',d:['口說無憑','鑿壁偷光'],x:'大隊接力開始了，選手們衝出起跑線，氣勢就像[萬馬奔騰]。最後一棒，兩班的高手[狹路相逢]，比賽非常激烈。小芳不小心跌倒，有人還取笑她，這種[落井下石]的行為真不應該。小宇扶起小芳，小芳說會記住這份恩情，將來一定[結草銜環]。'},
+ {t:'社區小偷',d:['千嬌百媚','學海無涯'],x:'社區裡的腳踏車常常被偷，大家懷疑是一個陌生人，但[口說無憑]，必須拿出證據。管理員仔細比對監視器畫面，因為[失之毫釐]，就可能抓錯人。終於找到真正的小偷，警察說絕不能輕易放了他，否則就是[縱虎歸山]。幫忙看了一整晚監視器的管理員說，能幫上忙，再累也[甘之如飴]。'},
+ {t:'文藝晚會',d:['落井下石','結草銜環'],x:'學校舉辦文藝晚會，舞蹈班的表演[千嬌百媚]，吸引全場目光。接著鼓隊上台，鼓聲像[萬馬奔騰]，震撼全場。歌唱比賽的兩位高手在決賽[狹路相逢]，誰也不讓誰。校長說，表演讓我們知道[學海無涯]，每一種才藝都有學不完的功夫。'}
+];
+function parseEssay(x){const parts=[];let last=0;const re=/\[([^\]]+)\]/g;let m;
+  while((m=re.exec(x))){if(m.index>last)parts.push(x.slice(last,m.index));parts.push({w:m[1]});last=re.lastIndex}
+  if(last<x.length)parts.push(x.slice(last));return parts}
+async function essayWorld(ctx){
+  const S=ctx.stage;const list=shuffle(ESSAYS).slice(0,3);let max=0;
+  const TOTAL=list.reduce((a,e)=>a+parseEssay(e.x).filter(p=>typeof p==='object').length,0);let step=0;
+  for(let k=0;k<list.length;k++){
+    if(!ctx.alive())return max;
+    const es=list[k];const parts=parseEssay(es.x);const gaps=parts.filter(p=>typeof p==='object');
+    max+=gaps.length*10;
+    S.innerHTML='';
+    S.append(el('div',{class:'tag'},'文章 '+(k+1)+' / '+list.length+'：'+es.t+'　短文裡有 '+gaps.length+' 個空格。先點一個空格（黃色的是現在要填的），再從下面的成語庫選一個填進去。一次填對 10 分，第二次填對 5 分。詞語庫裡有 2 個用不到的成語喔！'));
+    const art=el('div',{class:'essay'});S.append(art);
+    const bank=el('div',{class:'bank'});S.append(el('div',{class:'small',style:'font-size:16px'},'成語庫'),bank);
+    const fb=el('div',{class:'fb',style:'display:none'});S.append(fb);
+    const box=el('div',{style:'display:flex;flex-direction:column;gap:10px'});S.append(box);
+    const holes=[];let n=0;
+    parts.forEach(p=>{if(typeof p==='string'){art.append(p);return}
+      const b=el('button',{class:'aw hole'},'（'+(++n)+'）＿＿＿＿');b._w=p.w;b._miss=0;b._done=false;holes.push(b);art.append(b)});
+    let cur=null;
+    const setCur=b=>{holes.forEach(h=>h.classList.remove('cur'));cur=b;if(b)b.classList.add('cur')};
+    const nextOpen=()=>holes.find(h=>!h._done)||null;
+    holes.forEach(h=>h.addEventListener('click',()=>{if(!h._done)setCur(h)}));
+    setCur(holes[0]);
+    const words=shuffle([...gaps.map(g=>g.w),...es.d]);
+    await new Promise(res=>{
+      words.forEach(w=>{const c=el('button',{class:'chipw'},w);c.addEventListener('click',()=>{
+        if(c.disabled||!cur)return;const h=cur;
+        if(w===h._w){sfx(true);const pts=h._miss?5:10;ctx.add(pts);h._done=true;h.disabled=true;h.textContent=w;h.classList.remove('cur','bad');h.classList.add('ok');
+          c.disabled=true;c.classList.add('used');ctx.prog(++step,TOTAL);
+          fb.style.display='';fb.className='fb ok';fb.innerHTML='填對了！<b>'+w+'</b>：'+byW(w).m+(pts<10?'（第二次填對，得 5 分）':'');
+          const nx=nextOpen();setCur(nx);if(!nx)setTimeout(res,400)}
+        else{sfx(false);h._miss++;h.classList.add('shake');setTimeout(()=>h.classList.remove('shake'),400);
+          if(h._miss>=2){h._done=true;h.disabled=true;h.textContent=h._w;h.classList.remove('cur');h.classList.add('fine');
+            const cc=[...bank.children].find(x=>x.textContent===h._w);if(cc){cc.disabled=true;cc.classList.add('used')}ctx.prog(++step,TOTAL);
+            fb.style.display='';fb.className='fb bad';fb.innerHTML='「'+w+'」是「'+meanOf(w)+'」的意思，放在這裡不通順。這一格要填 <b>'+h._w+'</b>：'+byW(h._w).m;
+            const nx=nextOpen();setCur(nx);if(!nx)setTimeout(res,400)}
+          else{fb.style.display='';fb.className='fb bad';fb.innerHTML='不對喔！「'+w+'」是「'+meanOf(w)+'」的意思。讀一讀空格前後的句子，再選一次。'}}
+      });bank.append(c)});
+    });
+    if(!ctx.alive())return max;
+    bank.querySelectorAll('button').forEach(c=>c.disabled=true);
+    await waitBtn(box,k<list.length-1?'下一篇 →':'看成績 →');
+  }
+  return max;
+}
+
+
+home();
+home();
+if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
+})();
+</script>
+
+</body></html>
