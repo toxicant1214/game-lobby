@@ -50,6 +50,7 @@ insert into public.game_levels(game, title, levels) values
   ('dissolve', '溶解實驗室（三上自然）',            6),
   ('wordplanet', '文字星球探險記（四上國語）',      7),
   ('soundlight', '聲光探險隊（四上自然）',          6),
+  ('civic',      '民主法治守護者（六上社會）',      5),
   ('sky',        '觀星國師（五上自然）',            5),
   ('burnrust',   '地下室科學怪人（五上自然）',      5),
   ('econ',       '臺灣經濟奇蹟大亨（六上社會）',    5),
