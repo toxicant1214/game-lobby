@@ -9,6 +9,6 @@
   ,{"key": "五|神秘的天空", "row": 19, "started": "2026-12-15", "branch": "game/mystic-sky", "status": "PR 43 已上線（2026-12-15）"}
   ,{"key": "五|燃燒與生鏽", "row": 20, "started": "2026-12-15", "branch": "game/burn-rust", "status": "PR 45 已上線（2026-12-15）"}
   ,{"key": "三|南一十種修辭", "row": 22, "started": "2026-12-15", "branch": "game/rhetoric-magic", "status": "PR 46 已上線（2026-12-16）"}
-  ,{"key": "六|台灣戰後經濟轉型與城鄉發展", "row": 23, "started": "2026-12-16", "branch": "game/tw-economy", "status": "製作中（pi 在對話串要求）"}
-  ,{"key": "六|翰林第四單元_生活中的規範與運作", "row": 24, "started": "2026-12-16", "branch": "game/democracy-law", "status": "製作中（pi 在對話串要求）"}
+  ,{"key": "六|台灣戰後經濟轉型與城鄉發展", "row": 23, "started": "2026-12-16", "branch": "game/tw-economy", "status": "PR 47 已開，等 pi 測試合併"}
+  ,{"key": "六|翰林第四單元_生活中的規範與運作", "row": 24, "started": "2026-12-16", "branch": "game/democracy-law", "status": "PR 48 已開，等 pi 測試合併"}
 ] }
