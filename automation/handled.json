@@ -14,4 +14,6 @@
   ,{"key": "六|G6康軒L7~L12成語", "row": 12, "started": "2026-12-16", "branch": "game/idiom-k6b", "status": "PR 49 已上線（2026-12-16）"}
   ,{"key": "六|G6南一L7-L12成語", "row": 13, "started": "2026-12-16", "branch": "game/idiom-n6b", "status": "PR 50 已上線（2026-12-16）"}
   ,{"key": "六|G6翰林L7~L12成語", "row": 14, "started": "2026-12-16", "branch": "game/idiom-h6b", "status": "PR 51 已上線（2026-12-16）"}
+  ,{"key": "六|康軒第三單元_動物大解密", "row": 25, "started": "2026-12-16", "branch": "game/bionic-lab", "status": "製作中（有趣動手玩法＋ChatGPT 插圖）"}
+  ,{"key": "六|翰林第三單元_發現大地的奧秘|上", "row": 26, "started": "2026-12-16", "branch": "game/geo-explorer-a", "status": "製作中（有趣動手玩法＋ChatGPT 插圖）；第 27 列（下）同 D 欄，key 用 |下 區分"}
 ] }
