@@ -289,6 +289,47 @@ details.miss li{margin:6px 0;line-height:1.5}
 .title-badge{font-family:var(--display);font-size:22px;background:linear-gradient(90deg,var(--sun),#FFE59A);border-radius:999px;padding:6px 18px;box-shadow:0 3px 0 var(--sun-d)}
 .foot{text-align:center;color:var(--soft);font-size:14px;padding-block:24px 8px}
 .link button{display:block}
+.map{position:relative;width:100%;aspect-ratio:3/2;border-radius:18px;overflow:hidden;box-shadow:0 3px 0 var(--sh);margin:6px 0 10px;background:#CFE7C4}
+.map .bg{width:100%;height:100%;object-fit:cover;display:block}
+.map>*:not(.bg){position:absolute;transform:translate(-50%,-50%)}
+.spr{display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.guide img.mas{object-fit:contain}
+.piles{display:flex;gap:10px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+.pile{flex:1;min-width:130px;max-width:190px;background:#fff;border:2px dashed var(--line);border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+.pile.hot,.pile.cand{border-color:var(--sun);background:#FFF8DC}
+.pile .who{height:110px;width:auto}
+.pile .who.pop{animation:pop .4s}
+.sacks{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:50px}
+.sack{width:42px;height:auto;cursor:grab;touch-action:none}
+.token{width:60px;height:auto;cursor:grab;touch-action:none}
+.token.done{cursor:default;width:44px}
+.sack.sel,.token.sel,.crate.sel{outline:4px solid var(--sky);outline-offset:2px;border-radius:12px;transform:translateY(-3px)}
+.dragghost.spr,.dragghost .spr{filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.pct{font-size:14px;text-align:center}
+.plot{background:rgba(255,255,255,.88);border:2px dashed #8B6B4A;border-radius:10px;font-size:12px;padding:2px 6px;text-align:center;white-space:nowrap}
+.plot.mine{background:#FFE9A8;border-style:solid;border-color:#E0A21B;animation:pop .4s}
+.home{aspect-ratio:1;border:3px dashed #fff;border-radius:50%;background:rgba(255,200,61,.3);animation:pulse 1.4s infinite}
+.home.hot,.home.cand{background:rgba(255,200,61,.7)}
+.home.got{animation:none;border-color:transparent;background:none}
+.home .spr{width:100%}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,200,61,.55)}}
+.zonemap{background:rgba(255,255,255,.9);border:3px dashed var(--leaf);border-radius:14px;font-size:12px;line-height:1.3;text-align:center;padding:4px 2px;transition:background .15s}
+.zonemap.site{border-color:#E0A21B}
+.zonemap.hot,.zonemap.cand{background:#FFF0B8;border-style:solid}
+.bub{background:#fff;border-radius:12px;padding:3px 8px;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.2);white-space:nowrap;animation:pop .3s}
+.crate{cursor:grab;touch-action:none}
+.crate .icon{width:56px;height:56px;object-fit:contain}
+.map .ship{animation:sail 1.6s ease-out}
+@keyframes sail{from{left:-25%}}
+.map .pop{animation:grow .6s ease-out}
+@keyframes grow{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}70%{transform:translate(-50%,-50%) scale(1.1)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.zonemap{z-index:3}
+.zonemap.store{background:none;border:none;padding:0}
+.zonemap.store .spr{width:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.zonemap.store>div{background:rgba(255,255,255,.92);border:2px dashed var(--leaf);border-radius:10px;margin-top:-6px;white-space:nowrap;padding:1px 4px}
+.zonemap.store.hot>div,.zonemap.store.cand>div{background:#FFF0B8;border-style:solid}
+.zonemap.store.hot .spr,.zonemap.store.cand .spr{transform:scale(1.08)}
+.map .pop{z-index:2}
 
 </style>
 </head><body style="margin:0">
@@ -312,7 +353,7 @@ const G={
   titles:[{min:9000,name:'五星臺灣經濟大亨'},{min:7500,name:'首席經濟規劃師'},{min:6000,name:'產業轉型推手'},{min:0,name:'實習經濟見習生'}],
   msg3:'太厲害了，這個時代的經濟由你規劃！',msgEnd:'過關了！五個時代都完成，城市變成繁榮的科技島！',
   ICON:'<rect x="6" y="30" width="12" height="28" fill="#2F8F9D"/><rect x="22" y="14" width="14" height="44" fill="#E0A21B"/><rect x="40" y="24" width="16" height="34" fill="#2F8F9D"/><path d="M4 58h56" stroke="#5A4A2A" stroke-width="4"/><path d="M26 20h6M26 28h6M26 36h6M26 44h6" stroke="#fff" stroke-width="3"/><circle cx="50" cy="12" r="7" fill="#FFC83D"/>',
-  MAS:'<svg class="mas" viewBox="0 0 80 96" aria-hidden="true"><path d="M40 6v10" stroke="#5A6B7A" stroke-width="3"/><circle cx="40" cy="6" r="4" fill="#E2602A"/><rect x="14" y="16" width="52" height="42" rx="14" fill="#BFD7E0" stroke="#5A6B7A" stroke-width="3"/><circle cx="40" cy="37" r="15" fill="#fff" stroke="#E0A21B" stroke-width="3"/><path d="M40 37V28M40 37l7 4" stroke="#2E211C" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="30" r="3" fill="#2E211C"/><circle cx="56" cy="30" r="3" fill="#2E211C"/><rect x="22" y="60" width="36" height="28" rx="8" fill="#2F8F9D"/><text x="40" y="80" text-anchor="middle" font-size="14" fill="#FFC83D" font-family="sans-serif">$</text><path d="M22 68l-10 10M58 68l10 10" stroke="#5A6B7A" stroke-width="4" stroke-linecap="round"/></svg>',
+  MAS:'<img class="mas" src="img/robot.webp" alt="">',
   AV:{
     阿美:face('<path d="M9 26q0-20 11-20t11 20" fill="#2A2020"/>','#E26A8A'),
     阿伯:face('<path d="M10 16q10-10 20 0" fill="#BBB"/>','#6B8E5A','#EBC39A','<path d="M14 18h12" stroke="#888" stroke-width="2"/>'),
@@ -364,26 +405,130 @@ const BAL=[
 ];
 
 const WORLDS=[
- {name:'1950s 農村大翻身',sub:'土地改革三步驟、政策內容填空、接住美援物資',color:'#E8F5D8',ico:'<path d="M6 50q26-14 52 0v8H6z" fill="#8DC26F"/><path d="M14 46V30l10-8 10 8v16z" fill="#C9A26B"/><path d="M40 44c0-10 4-16 10-18c-2 6 0 12 4 14" stroke="#5E9B3E" stroke-width="3" fill="none"/><circle cx="50" cy="14" r="6" fill="#FFC83D"/>',run:w1},
+ {name:'1950s 農村大翻身',sub:'親手分米袋、發地契，讓美援貨輪把村子蓋起來',color:'#E8F5D8',ico:'<path d="M6 50q26-14 52 0v8H6z" fill="#8DC26F"/><path d="M14 46V30l10-8 10 8v16z" fill="#C9A26B"/><path d="M40 44c0-10 4-16 10-18c-2 6 0 12 4 14" stroke="#5E9B3E" stroke-width="3" fill="none"/><circle cx="50" cy="14" r="6" fill="#FFC83D"/>',run:w1},
  {name:'1960s 家庭即工廠',sub:'加工出口區的因果連連看，幫女工做選擇',color:'#FFE3D6',ico:'<rect x="8" y="26" width="48" height="30" fill="#E2602A"/><path d="M8 26l12-10v10l12-10v10l12-10v10" fill="#C04A1A"/><rect x="44" y="8" width="7" height="18" fill="#888"/><path d="M16 36h8M30 36h8M16 46h8M30 46h8" stroke="#fff" stroke-width="3"/>',run:w2},
  {name:'1970s 建設大躍進',sub:'輸送帶送來十大建設，小心混進來的陷阱卡',color:'#DDEBFA',ico:'<path d="M4 50q28-14 56 0" stroke="#555" stroke-width="7" fill="none"/><path d="M4 50q28-14 56 0" stroke="#FFE" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/><path d="M40 14l14 6-14 6z" fill="#2F8F9D"/><path d="M40 14v26" stroke="#2F8F9D" stroke-width="3"/>',run:w3},
  {name:'1980s 矽島崛起',sub:'人物品牌連連看，完成產業轉型的拼圖',color:'#E8E0FA',ico:'<rect x="16" y="16" width="32" height="32" rx="4" fill="#4A6FA5"/><rect x="24" y="24" width="16" height="16" fill="#BFE3FF"/><path d="M20 10v6M28 10v6M36 10v6M44 10v6M20 48v6M28 48v6M36 48v6M44 48v6M10 20h6M10 28h6M10 36h6M10 44h6M48 20h6M48 28h6M48 36h6M48 44h6" stroke="#E0A21B" stroke-width="3"/>',run:w4},
  {name:'現代 永續平衡戰',sub:'讓發展和環保的天平平衡，最後守護灣寶農田',color:'#FFF1C4',ico:'<path d="M32 12v40" stroke="#8B6B4A" stroke-width="4"/><path d="M10 20h44" stroke="#C9A227" stroke-width="4"/><path d="M16 20l-8 16h16zM48 20l-8 16h16z" fill="none" stroke="#8B6B4A" stroke-width="2"/><circle cx="16" cy="32" r="4" fill="#2EAF6B"/><circle cx="48" cy="32" r="4" fill="#D9534F"/><path d="M22 54h20" stroke="#6B4A2A" stroke-width="5"/>',run:w5,boss:true}
 ];
 
-async function w1(ctx){
-  await story(ctx,'第 1 關 1950s 農村大翻身','叮！時光機帶你回到<b>民國 40 年代</b>。這時候大多數人靠種田過活，可是農民要向地主租土地，收成的一大半都要交給地主當<b>地租</b>，生活很辛苦。<br>我是時光機器人<b>阿時</b>。經濟規劃師，第一個任務：幫農民翻身！');if(!ctx.alive())return;
-  await timelineGame(ctx,{tag:'任務 A　土地改革時間軸',say:'政府分三步推動<b>土地改革</b>。依照實施的<b>先後順序</b>，點出政策排進時間軸！',total:450,steps:[
-    {t:'三七五減租',yr:'民國 38 年',why:'先把地租降下來。',hint:'第一步是先讓地租變便宜。'},
-    {t:'公地放領',yr:'民國 40 年',why:'再把公有土地賣給農民。',hint:'接著政府先處理自己手上的公有土地。'},
-    {t:'耕者有其田',yr:'民國 42 年',hint:'最後才向地主徵收土地。'}],ok:'三七五減租 → 公地放領 → 耕者有其田。'});if(!ctx.alive())return;
-  await clozeGame(ctx,{tag:'任務 B　政策內容填空',say:'每個政策做了什麼？把政策內容拖進正確的空格！',total:600,extra:['免費贈送土地','提高地租'],
-    text:'<span class="row2">① 三七五減租：地租不能超過收穫量的 37.5%，[[降低租金]]，減輕農民負擔。</span><span class="row2">② 公地放領：政府釋出部分公有土地，讓農民[[分期購買公地]]。</span><span class="row2">③ 耕者有其田：政府[[徵收地主土地轉賣農民]]，地主得到補償金。</span>',
-    ok:'農民有了自己的土地，耕作意願提高，產量增加、收入提升！'});if(!ctx.alive())return;
-  await rainGame(ctx,{tag:'任務 C　美援物資大放送',title:'<b>美國</b>送來援助了！把掉下來的美援項目，快速拖進「生活物資」或「基礎建設」箱。',total:450,secs:45,
-    zones:[{k:'life',label:'🍞 生活物資',bg:'linear-gradient(#FFD27A,#E0A21B)'},{k:'build',label:'🏗️ 基礎建設',bg:'linear-gradient(#7FC4CB,#2F8F9D)'}],items:AID,
-    ok:'美援提供棉花、麵粉、奶粉等生活物資，也提供資金興建電力、水利、交通等基礎建設，奠定臺灣經濟發展的基礎。'});
+/* ====== 第 1 關：會變化的農村沙盤（插圖：ChatGPT） ====== */
+const IMG=n=>'img/'+n+'.webp';
+function spr(n,cls='',style=''){return el('img',{src:IMG(n),class:'spr '+cls,alt:'',style,draggable:'false'})}
+/* 地圖：背景＋可以放東西的圖層 */
+function villageMap(){const m=el('div',{class:'map'},el('img',{src:IMG('village'),class:'bg',alt:'1950 年代的農村',draggable:'false'}));
+  m.put=(node,x,y,w)=>{node.style.left=x+'%';node.style.top=y+'%';if(w)node.style.width=w+'%';m.append(node);return node};return m}
+/* 通用：把 node 拖到 targets 其中一個（也可以先點 node 再點目標） */
+function dropOn(node,targets,onDrop){
+  let armed=false;
+  node.addEventListener('click',e=>{e.stopPropagation();if(node._dragged||node.classList.contains('done'))return;armed=!armed;node.classList.toggle('sel',armed);targets.forEach(t=>t.classList.toggle('cand',armed))});
+  targets.forEach(t=>t.addEventListener('click',()=>{if(!armed)return;armed=false;node.classList.remove('sel');targets.forEach(x=>x.classList.remove('cand'));onDrop(t)}));
+  dragable(node,(x,y)=>{const t=targets.find(t=>{const r=t.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});targets.forEach(x=>x.classList.remove('hot'));if(t)onDrop(t)},
+    (x,y)=>targets.forEach(t=>{const r=t.getBoundingClientRect();t.classList.toggle('hot',x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)}));
 }
+function bubble(m,x,y,html,cls=''){const b=el('div',{class:'bub '+cls,html});m.put(b,x,y);setTimeout(()=>b.remove(),AUTOTEST?50:2600);return b}
+
+/* 任務 A：三個政策，先選對順序，每個政策都要親手做一次 */
+async function landReform(ctx,map){
+  const steps=[{k:'375',t:'三七五減租',yr:'民國 38 年'},{k:'pub',t:'公地放領',yr:'民國 40 年'},{k:'own',t:'耕者有其田',yr:'民國 42 年'}];
+  const S=ctx.stage;
+  for(let i=0;i<3;i++){if(!ctx.alive())return;
+    // 選下一個政策（時間軸）
+    await new Promise(res=>{const ck=head(ctx,'任務 A　土地改革 '+(i+1)+'/3','先選順序，再動手做');
+      const g=guide(i===0?'政府分三步幫農民翻身。<b>第一步</b>是哪一個政策？':'做得好！<b>第 '+(i+1)+' 步</b>是哪一個？');
+      const tl=el('div',{class:'tl',style:'--n:3'});steps.forEach((s,j)=>tl.append(el('div',{class:'slot'+(j<i?' fill':j===i?' next':''),'data-k':j+1,html:j<i?s.t+'<span class="yr">'+s.yr+'</span>':'？'})));
+      const opts=el('div',{class:'otray'});S.append(map,g,tl,opts);
+      shuffle(steps.slice(i)).forEach(s=>{const b=el('button',{},s.t);if(AUTOTEST&&s===steps[i])b.dataset.ans='1';
+        b.onclick=()=>{if(s===steps[i]){sfx(true);ck.stop();window.__solve=null;res()}else{ctx.pen(50,'土地改革第 '+(i+1)+' 步是「'+steps[i].t+'」。');sfx(false);shake(b);g.say('✘ 扣 50 分。'+(i===0?'先讓地租變便宜，農民才喘得過氣。':'政府先處理自己手上的<b>公有土地</b>，最後才向地主徵收。'),'bad')}};opts.append(b)});
+      window.__solve=()=>opts.querySelector('[data-ans]')?.click()});
+    if(!ctx.alive())return;
+    if(i===0)await rentGame(ctx,map);else if(i===1)await publicLand(ctx,map);else await landToTiller(ctx,map);
+  }
+}
+/* A-1 三七五減租：把多收的米袋拖回佃農那邊 */
+function rentGame(ctx,map){return new Promise(res=>{
+  const ck=head(ctx,'三七五減租','拖米袋');const S=ctx.stage;
+  const g=guide('今年收成 <b>8 袋米</b>，地主一口氣拿走 5 袋！<br>三七五減租規定：地租最多是收成的 <b>37.5%</b>。把地主<b>多拿的米袋</b>拖回佃農那邊。');
+  const L=el('div',{class:'pile drop'},spr('landlord','who'),el('div',{class:'sacks'}),el('div',{class:'pct'}));
+  const R=el('div',{class:'pile drop'},spr('farmer','who'),el('div',{class:'sacks'}),el('div',{class:'pct'}));
+  const done=el('button',{class:'big'},'這樣分就對了！');
+  S.append(map,g,el('div',{class:'piles'},L,R),done);
+  const upd=()=>{const n=L.querySelectorAll('.sack').length;L.querySelector('.pct').innerHTML='地主 <b>'+n+'</b> 袋（'+(n/8*100).toFixed(1)+'%）';R.querySelector('.pct').innerHTML='佃農 <b>'+(8-n)+'</b> 袋'};
+  const mk=(pile)=>{const s=spr('rice','sack');pile.querySelector('.sacks').append(s);dropOn(s,[L,R],t=>{if(t!==s.closest('.pile')){t.querySelector('.sacks').append(s);sfx(true);upd()}});return s};
+  for(let k=0;k<5;k++)mk(L);for(let k=0;k<3;k++)mk(R);upd();
+  let ok=false;
+  done.onclick=()=>{if(ok)return;const n=L.querySelectorAll('.sack').length;
+    if(n===3){ok=true;ck.stop();sfx(true);ctx.tick(300,300);R.querySelector('.who').src=IMG('farmer_happy');g.say('✔ 8 × 37.5% = <b>3 袋</b>。地租降低了，農民的負擔減輕，終於吃得飽！','ok');done.remove();window.__solve=null;nextBtn(S,'下一步 →',res)}
+    else{ctx.pen(50,'三七五減租：8 袋米的 37.5% 是 3 袋，地主最多收 3 袋。');sfx(false);shake(done);g.say(n>3?'✘ 扣 50 分。地主拿 '+n+' 袋，超過 37.5% 了！再拖回來一點。':'✘ 扣 50 分。拖太多了！地主還是可以收地租，最多 37.5%，算算看是幾袋？','bad')}};
+  window.__solve=()=>{while(L.querySelectorAll('.sack').length>3)R.querySelector('.sacks').append(L.querySelector('.sack'));upd();done.click()};
+})}
+/* A-2 公地放領：把公有土地的地契交給佃農，選付款方式 */
+function publicLand(ctx,map){return new Promise(res=>{
+  const ck=head(ctx,'公地放領','拖地契');const S=ctx.stage;
+  const flag=map.put(el('div',{class:'plot pub'},'公有地'),88,90,20);
+  const g=guide('政府手上有一些<b>公有土地</b>。把官員手上的<b>地契</b>拖給佃農！');
+  const off=el('div',{class:'pile'},spr('official','who'));const deed=spr('deed','token');off.append(deed);
+  const far=el('div',{class:'pile drop'},spr('farmer','who'),el('div',{class:'small'},'佃農阿土'));
+  S.append(map,g,el('div',{class:'piles'},off,far));
+  let step=0;
+  dropOn(deed,[far],()=>{if(step)return;step=1;far.append(deed);deed.classList.add('done');sfx(true);ctx.tick(150,150);
+    g.say('地契到手了！可是阿土沒那麼多錢……政府讓他<b>怎麼付</b>？');
+    const box=el('div',{class:'opts'});S.append(box);
+    shuffle([{t:'分期付款，每年繳一點，慢慢買下來',ok:1},{t:'政府免費送給農民',why:'公地放領不是免費的，農民要<b>付錢購買</b>。'},{t:'要一次付清全部的錢',why:'農民沒那麼多錢，所以政府讓農民<b>分期付款</b>。'}]).forEach(o=>{const b=el('button',{},o.t);if(AUTOTEST&&o.ok)b.dataset.ans='1';
+      b.onclick=()=>{if(b.disabled)return;if(o.ok){box.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('ok');sfx(true);ctx.tick(150,150);ck.stop();flag.classList.add('mine');flag.textContent='阿土的田';
+        g.say('✔ 政府釋出部分公有土地，讓農民<b>分期付款</b>購買。','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}
+        else{ctx.pen(50,'公地放領：'+strip(o.why));b.disabled=true;b.classList.add('bad');sfx(false);g.say('✘ 扣 50 分。'+o.why,'bad')}};box.append(b)});
+    window.__solve=()=>box.querySelector('[data-ans]')?.click()});
+  window.__solve=()=>{far.click&&deed.click();far.click()};
+})}
+/* A-3 耕者有其田：地主的田一塊塊轉給佃農，再把補償交給地主 */
+function landToTiller(ctx,map){return new Promise(res=>{
+  const ck=head(ctx,'耕者有其田','拖地契到農家');const S=ctx.stage;
+  const g=guide('政府向地主<b>徵收</b>部分土地，再轉賣給佃農。把地主的 3 張地契，拖到地圖上的<b>農家</b>！');
+  const homes=[[19,30],[33,52],[77,68]].map(([x,y])=>map.put(el('div',{class:'home drop'}),x,y,13));
+  const lord=el('div',{class:'pile'},spr('landlord','who'));const deeds=[0,1,2].map(()=>{const d=spr('deed','token');lord.append(d);return d});
+  S.append(map,g,el('div',{class:'piles'},lord));
+  let left=3;
+  deeds.forEach(d=>dropOn(d,homes,h=>{if(h.classList.contains('got'))return g.say('這一家已經有地了，換另一家！');h.classList.add('got');h.append(spr('farmer_happy','pop'));d.remove();sfx(true);ctx.tick(100,100);
+    if(--left===0){g.say('農民都有自己的田了！可是地主臉很臭……政府要給地主什麼？把對的東西拖給地主。');compensate()}}));
+  function compensate(){const box=el('div',{class:'piles'});const opts=[{n:'bond',t:'土地債券和公營事業股票（補償）',ok:1},{n:'flour',t:'一袋麵粉',why:'政府徵收土地，要給地主<b>補償</b>：土地債券和公營事業股票。'}];
+    opts.forEach(o=>{const c=el('div',{class:'pile'},spr(o.n,'token'),el('div',{class:'small'},o.t));box.append(c);const tk=c.querySelector('.token');if(AUTOTEST&&o.ok)tk.dataset.ans='1';
+      dropOn(tk,[lord],()=>{if(o.ok){tk.classList.add('done');lord.append(tk);sfx(true);ctx.tick(150,150);ck.stop();lord.querySelector('.who').classList.add('pop');
+        g.say('✔ 地主拿到補償。有些地主把補償金投入<b>工商業經營</b>，促進臺灣經濟發展（下一關會看到）！','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}
+        else{ctx.pen(50,'耕者有其田：政府用土地債券和公營事業股票補償地主。');sfx(false);shake(tk);g.say('✘ 扣 50 分。'+o.why,'bad')}})});
+    S.append(box);window.__solve=()=>{const t=box.querySelector('[data-ans]');t.click();lord.click()}}
+  window.__solve=()=>{deeds.forEach((d,i)=>{d.click();homes[i].click()})};
+})}
+/* 任務 B：美援貨輪到港，把物資拖到倉庫或工地，地圖跟著蓋起來 */
+function aidGame(ctx,map){return new Promise(res=>{
+  const ck=head(ctx,'任務 B　美援到港了！','拖到倉庫或工地');const S=ctx.stage;
+  const ship=map.put(spr('ship','ship'),17,84,28);
+  const store=map.put(el('div',{class:'zonemap store'},spr('store'),el('div',{html:'<b>生活物資</b> 倉庫'})),31,38,24);
+  const site=map.put(el('div',{class:'zonemap site',html:'🚧 <b>基礎建設</b><br>工地'}),84,12,24);
+  const g=guide('<b>美國</b>的援助貨輪靠岸了！每箱物資拖到<b>倉庫</b>（生活物資）或<b>工地</b>（基礎建設）。放對了，村子就會改變！');
+  const tray=el('div',{class:'tray'});const fb=fbox();S.append(map,g,tray,fb);
+  const ITEMS=[
+    {n:'flour',t:'麵粉',z:'life',ok:'麵粉做成麵條、饅頭，麵粉袋還被縫成褲子！',show:()=>map.put(spr('kid','pop'),45,48,8)},
+    {n:'milk',t:'奶粉',z:'life',ok:'牛奶從此出現在大家的日常生活中。'},
+    {n:'cotton',t:'棉花',z:'life',ok:'棉花可以紡紗織布、做衣服。'},
+    {n:'dam',t:'石門水庫',z:'build',ok:'石門水庫利用美援資金完成，成為農田灌溉的水源。',show:()=>map.put(spr('dam','pop'),84,34,26)},
+    {n:'power',t:'天輪發電廠',z:'build',ok:'大甲溪天輪發電廠是第一座美援資助工程。',show:()=>map.put(spr('power','pop'),62,50,17)},
+    {n:'bridge',t:'西螺大橋',z:'build',ok:'美援提供鋼材，西螺大橋完工，南北交通更方便。',show:()=>map.put(spr('bridge','pop'),60,80,26)}];
+  const pts=450/ITEMS.length;let left=ITEMS.length;
+  shuffle(ITEMS).forEach(it=>{const c=el('div',{class:'ac crate drag'},spr(it.n,'icon'),el('span',{class:'nm'},it.t));tray.append(c);if(AUTOTEST)c.dataset.ans=it.z;
+    dropOn(c,[store,site],t=>{const z=t===site?'build':'life';
+      if(z===it.z){c.remove();sfx(true);ctx.tick(pts,pts);say(fb,'✔ '+it.ok,1);if(it.show)it.show();else bubble(map,33,34,'家家戶戶有'+it.t+'了！');
+        if(--left===0){ck.stop();g.say('🎉 美援提供生活物資，也提供資金興建電力、水利、交通等<b>基礎建設</b>，奠定臺灣經濟發展的基礎！','ok');window.__solve=null;nextBtn(S,'完成這個時代 →',res)}}
+      else{ctx.pen(50,it.t+' → '+(it.z==='life'?'生活物資':'基礎建設'));sfx(false);shake(c);say(fb,'✘ 扣 50 分。'+it.t+(it.z==='life'?'是吃的、用的，屬於<b>生活物資</b>。':'是大型工程，屬於<b>基礎建設</b>。'))}})});
+  window.__solve=()=>{tray.querySelectorAll('.crate').forEach(c=>{c.click();(c.dataset.ans==='build'?site:store).click()})};
+})}
+async function w1(ctx){
+  const map=villageMap();
+  await story(ctx,'第 1 關 1950s 農村大翻身','叮！時光機帶你回到<b>民國 40 年代</b>的農村。大多數人靠種田過活，可是佃農要向地主租地，收成的一大半都要交給地主當<b>地租</b>。<br>我是時光機器人<b>阿時</b>。經濟規劃師，幫這個村子翻身吧！');if(!ctx.alive())return;
+  await landReform(ctx,map);if(!ctx.alive())return;
+  await aidGame(ctx,map);
+}
+
 async function w2(ctx){
   await story(ctx,'第 2 關 1960s 家庭即工廠','時光機往前跳到<b>民國 50 年代</b>。農村生活變好了，政府接著推動<b>民生工業</b>，還設立了<b>加工出口區</b>，吸引國內外企業來設廠。<br>注意：這關的連連看<b>步數有限</b>，每連一條線算一步，想清楚再連！');if(!ctx.alive())return;
   await linkGame(ctx,{tag:'任務 A　因果連連看',say:'左邊是「<b>政策與背景</b>」，右邊是「<b>造成的影響</b>」。把原因和結果連起來！',total:1000,steps:6,pairs:[
