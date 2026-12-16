@@ -11,7 +11,7 @@
   ,{"key": "三|南一十種修辭", "row": 22, "started": "2026-12-15", "branch": "game/rhetoric-magic", "status": "PR 46 已上線（2026-12-16）"}
   ,{"key": "六|台灣戰後經濟轉型與城鄉發展", "row": 23, "started": "2026-12-16", "branch": "game/tw-economy", "status": "PR 47 已上線（2026-12-16）"}
   ,{"key": "六|翰林第四單元_生活中的規範與運作", "row": 24, "started": "2026-12-16", "branch": "game/democracy-law", "status": "PR 48 已上線（2026-12-16）"}
-  ,{"key": "六|G6康軒L7~L12成語", "row": 12, "started": "2026-12-16", "branch": "game/idiom-k6b", "status": "PR 49 已開，等 pi 測試合併"}
+  ,{"key": "六|G6康軒L7~L12成語", "row": 12, "started": "2026-12-16", "branch": "game/idiom-k6b", "status": "PR 49 已上線（2026-12-16）"}
   ,{"key": "六|G6南一L7-L12成語", "row": 13, "started": "2026-12-16", "branch": "game/idiom-n6b", "status": "PR 50 已開，等 pi 測試合併"}
   ,{"key": "六|G6翰林L7~L12成語", "row": 14, "started": "2026-12-16", "branch": "game/idiom-h6b", "status": "PR 51 已開，等 pi 測試合併"}
 ] }
