@@ -503,6 +503,108 @@ details.miss li{margin:6px 0;line-height:1.5}
 .picbox.wide{width:100%;aspect-ratio:3/2}
 .picbox.wide .bg{object-fit:cover;border-radius:20px}
 @media (prefers-reduced-motion: reduce){.shakebox.shaking .bg{animation:none}}
+/* ===== 實驗室失控中 ===== */
+:root{--leaf:#2F7FC1;--leaf-d:#1E5F96;--bg:#EFF5FB;--panel2:#EEF4FB;--line:#CFDDEC;--sh:#B9CCE0;--sh2:#C8D8E8;--g1:#E9DDFB;--g2:#CDE6F7}
+.npcline{display:block}.npcline::after{content:"";display:block;clear:both}
+.npc{float:right;width:96px;height:auto;margin:0 0 4px 10px;shape-outside:margin-box}
+@media (max-width:520px){.npc{width:72px}}
+.rescue{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px;border-radius:18px;background:radial-gradient(circle,#FFF8D6,#EAF2FF)}
+.rescue .spr{width:180px;height:auto}
+.core{font-size:46px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#FFF6A8,#FFC83D);box-shadow:0 0 24px #FFD84D;animation:pulse 1.4s infinite}
+.corename{font-family:var(--display);font-size:20px;color:var(--leaf-d);flex-basis:100%;text-align:center}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.pickgrid.c4{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 3px 0 var(--sh);font-family:var(--display);font-size:16px;line-height:1.3;padding:8px 6px}
+.pick.txt{justify-content:center;min-height:70px}
+.pick .pi{width:76px;height:76px;object-fit:contain}
+.pick .tick{position:absolute;right:6px;top:4px;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--line);color:#fff;display:grid;place-items:center;font-size:15px}
+.pick.on{border-color:var(--sun-d);background:#FFF6D6}.pick.on .tick{background:var(--sun-d)}
+.pick.good{border-color:#2EAF6B;background:#E9F8EF;opacity:1}.pick.good .tick{background:#2EAF6B}
+.pick.no{border-color:var(--coral);background:#FFE9E4;text-decoration:line-through}
+.lcd{align-self:center;font-family:"Courier New",monospace;font-size:38px;font-weight:700;letter-spacing:2px;background:#203A2C;color:#7CFFB0;border-radius:14px;padding:8px 26px;box-shadow:inset 0 3px 8px #0008;min-width:220px;text-align:center}
+.lcd.okd{color:#FFE07A}
+.dialbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dialbtns button{min-width:70px}
+.bk{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bk .glass{position:relative;width:62px;height:76px;border:3px solid #8FB1C8;border-top-width:2px;border-radius:4px 4px 16px 16px;background:rgba(255,255,255,.7);overflow:hidden}
+.bk .liq{position:absolute;left:0;right:0;bottom:0;height:68%;transition:background 1s}
+.bk .bkl{font-family:var(--display);font-size:14px;line-height:1.2;text-align:center;max-width:96px}
+.bk.big .glass{width:130px;height:150px;border-width:4px}
+.bk.big .bkl{font-size:17px}
+.bk.mixbk .glass{width:150px;height:170px;border-width:4px;cursor:pointer;touch-action:none}
+.bk.mixbk .liq{height:0;transition:height .8s,background 1s}
+.bk.mixbk.filled .liq{height:70%}
+.bk.mixbk.hot .glass,.bk.mixbk.cand .glass{border-color:var(--sun-d);box-shadow:0 0 0 4px #FFE59A}
+.bk.stir .glass{animation:pulse 1.4s infinite}
+.bk.stir .liq{background-image:conic-gradient(from var(--rot,0deg),rgba(255,255,255,.0),rgba(255,255,255,.55),rgba(255,255,255,0) 30%)!important}
+.bk.pour .glass{animation:wob .4s ease-in-out infinite}@keyframes wob{50%{transform:rotate(-4deg)}}
+.grains{position:absolute;left:10%;right:10%;bottom:6px;height:30px;opacity:0;transition:opacity .2s;background-image:radial-gradient(circle,#fff 2px,transparent 3px),radial-gradient(circle,#eee 2px,transparent 3px);background-size:12px 9px,9px 11px;background-color:transparent;border-radius:40% 40% 6px 6px}
+.grains.on{opacity:1}.grains.salt{background-color:rgba(255,255,255,.6)}.grains.sugar{background-color:rgba(255,240,200,.8)}
+.mixrow{display:flex;justify-content:center;padding:8px;border-radius:18px;background:radial-gradient(circle at 50% 60%,#FFFFFF,#E3EEF8)}
+.bottles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bottle{background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--sh);padding:6px 8px;color:var(--ink)}
+.bottle.on{outline:4px solid var(--sun);background:#FFF6D6}
+.papers{display:flex;gap:16px;justify-content:center}
+.paper{width:130px;height:96px;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;box-shadow:0 3px 0 var(--sh);transition:background .8s;padding:6px;border:3px solid #fff}
+.paper span{background:rgba(255,255,255,.9);border-radius:8px;padding:1px 6px;font-size:13px;font-family:var(--display);text-align:center}
+.shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shelf{min-height:90px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);background:#fff;border:3px dashed var(--line);box-shadow:none;padding:6px}
+.shelf b{color:#fff;border-radius:999px;padding:0 10px}.shelf.sa b{background:#E64C86}.shelf.sn b{background:#8A5CC9}.shelf.sb b{background:#22B39A}
+.sin{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.minit{font-size:13px;background:var(--panel2);border-radius:8px;padding:1px 6px;font-family:var(--body)}
+.cdot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;margin-right:4px;border:2px solid #fff;box-shadow:0 0 0 1px #0002}
+.secret{position:relative;height:150px;border-radius:12px;background:repeating-linear-gradient(#FFFDF6 0 26px,#E4EDF7 26px 28px);border:2px solid var(--line);display:grid;place-items:center;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.secret .ink{font-family:var(--display);font-size:34px;color:#F0509A;opacity:0;transition:opacity .2s}
+.secret.done{border-color:#F0509A}
+.spray.on{outline:4px solid var(--sun);background:#FFF6D6}
+.rulerbox{padding:46px 10px 4px}
+.ruler{position:relative;height:26px;border-radius:999px;background:linear-gradient(90deg,#E53935,#FF8A3D,#FFD93D,#9BD65A,#4CAF50,#2BB3A0,#2F7FC1,#5E4BB5,#7B3FA0)}
+.ruler .slot2{position:absolute;bottom:30px;transform:translateX(-50%);min-width:70px;font-size:13px}
+.rlab{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:4px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tool{font-size:16px}.tool.on{outline:4px solid var(--sun);background:#FFF6D6}.tool.done{background:#E9F8EF;border-color:#2EAF6B}
+.clones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.clone{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 3px 0 var(--sh);padding:6px;font-family:var(--body);font-size:13px}
+.clone .cimg{width:74px;height:60px;object-fit:contain;transition:filter .6s}
+.clone.tinted{background:linear-gradient(#fff 55%,color-mix(in srgb,var(--tint) 35%,#fff))}
+.clone .cn{font-family:var(--display);font-size:14px}
+.clone .ev{line-height:1.35;text-align:center}
+.clone.caught{border-color:var(--sun-d);background:#FFF6D6}.clone.caught::after{content:"🥅";position:absolute;right:4px;top:2px;font-size:22px}
+.clone.got{border-color:#2EAF6B}.clone.no{opacity:.6;border-color:var(--coral)}
+.off{color:var(--soft)}
+.bossbar{position:relative;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#F6EEFF,#FFF);border:2px solid #D9C8F2;border-radius:16px;padding:6px 10px}
+.bossimg{width:84px;height:66px;object-fit:contain}
+.bossimg.hurt{animation:hurt .45s}@keyframes hurt{20%{transform:translateX(-6px) rotate(-6deg);filter:brightness(2)}60%{transform:translateX(6px) rotate(4deg)}}
+.bossname{font-family:var(--display);font-size:15px}
+.dmg{position:absolute;left:60px;top:0;font-family:var(--display);font-size:26px;color:var(--coral);animation:dmg .9s forwards}@keyframes dmg{to{transform:translateY(-26px);opacity:0}}
+.pile3{position:absolute;left:18%;right:18%;bottom:0;height:0;border-radius:50% 50% 0 0;background:radial-gradient(circle,#fff 2px,#F4E3BC 3px);background-size:8px 8px;transition:height .6s}
+.bk.big .pile3{height:26px}.bk.big .pile3.h0{height:0}.bk.big .pile3.h1{height:26px}.bk.big .pile3.h2{height:44px}
+.log{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+.meter2{height:12px;border-radius:99px;background:var(--off);overflow:hidden;max-width:300px;width:100%;align-self:center}.meter2 i{display:block;height:100%;background:#22B39A;width:0}
+.hold{touch-action:none;user-select:none;-webkit-user-select:none}
+.circuit{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:18px;background:#2E3A4A}
+.circuit .slot2{background:#fff;min-width:110px}
+.ledbox{position:relative;width:90px;height:110px;display:grid;place-items:center}
+.ledimg{width:80px;height:100px;object-fit:contain;position:relative;z-index:1}
+.ledbox .glow{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(255,80,80,.9),rgba(255,80,80,0) 65%);opacity:0;transition:opacity .6s}
+.ledbox.on .glow{opacity:1;animation:pulse 1.4s infinite}
+.tester{align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;background:#2E3A4A;color:#fff;border-radius:18px;padding:12px 30px;font-family:var(--display)}
+.bulb{width:70px;height:70px;border-radius:50%;background:#55606E;border:4px solid #8893A0;transition:all .5s}
+.bulb.l1{background:#FFE98A;box-shadow:0 0 18px #FFE98A}.bulb.l2{background:#FFF7B0;box-shadow:0 0 40px 10px #FFE24D}
+.ctable{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.crow{display:flex;justify-content:space-between;gap:6px;background:var(--panel2);border-radius:10px;padding:4px 10px;font-size:15px}
+.mixrows{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:6px;align-items:center}
+.mrow .mt{font-family:var(--display);font-size:17px}
+.mrow button{font-size:15px;padding:6px}
+@media (max-width:560px){.mrow{grid-template-columns:repeat(3,1fr)}.mrow .mt{grid-column:1/-1}}
+.otray.two{grid-template-columns:1fr 1fr}
+.q{font-family:var(--display);font-size:19px}
+.map .zonemap{font-size:12px}
+.picbox{width:min(62%,250px);background:#fff}
+.pick.txt{padding:8px 26px 8px 8px}
+.rulerbox{padding-top:96px}
+.ruler .slot2.hi{bottom:76px}
+.ruler .slot2.hi::after{content:"";position:absolute;left:50%;top:100%;height:34px;border-left:2px dashed var(--leaf)}
 /* ===== 力與運動篇 ===== */
 :root{--leaf:#2F7FC1;--leaf-d:#1E5F96;--bg:#F3F1EC;--panel2:#EEF4FB;--line:#D6DDE6;--sh:#BCC7D4;--sh2:#CBD4DE;--g1:#FFE3B8;--g2:#D6E6F5}
 .know{margin-top:8px;background:#F4F8FF;border:2px solid #C9DBF2;border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.6}
@@ -540,6 +642,10 @@ details.miss li{margin:6px 0;line-height:1.5}
 .concl.c4{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .concl.rank .slot2{min-width:110px}
 .ac .nm{white-space:normal}
+.animals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.anim{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px;font-size:14px;line-height:1.3}.anim .pi{width:70px;height:64px;object-fit:contain}
+@media (max-width:520px){.animals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.inspect[hidden]{display:none}
+.lcd.sm{font-size:26px;min-width:0}
 
 </style>
 </head><body style="margin:0">
@@ -634,7 +740,7 @@ function pullHandle(node,dir,onDone){let done=false;const fire=()=>{if(done)retu
 /* ====== 實驗室失控中！力與運動篇：設定 ====== */
 const G={
   code:'forcecity',key:'forcecity_v1',table:'forcecity_scores',rpc:'submit_forcecity',nw:5,
-  title:'實驗室失控中！',
+  title:'實驗室失控中！力與運動篇',
   homeH2:'115 學年上學期・五上自然：力與運動｜暴走機械城',
   homeP:'機械城的中央動力核心故障，物流、賽車場和工廠全都失控了！跟著智慧助手<b>小S</b>，動手推、拉、踢、掛砝碼、放滑道，用力與運動的知識修好城市，找回三顆<b>能源核心</b>。',
   meterName:'⚙️ 科研積分',
@@ -770,7 +876,7 @@ async function w1(ctx){
   await pickHidden(ctx,{tag:'任務 B　磁力回收站',btn:'送進回收站',total:150,top:picBox('magnet'),
     intro:'磁力回收站只收<b>會被磁鐵明顯吸引</b>的材料。把它們全部點起來（不告訴你有幾個喔）。',
     items:[{t:'鐵釘',icon:'nail',ok:1},{t:'鐵製螺絲',icon:'screw',ok:1},{t:'鐵製迴紋針',icon:'clip',ok:1},
-      {t:'木塊',icon:'wood',why:'木頭不會被磁鐵吸引'},{t:'鋁片',icon:'alu',why:'鋁是金屬，但<b>不會</b>被一般磁鐵明顯吸引'},{t:'塑膠片',icon:'plastic',why:'塑膠不會被磁鐵吸引'},{t:'紙片',why:'紙不會被磁鐵吸引'},{t:'橡皮擦',why:'橡皮擦不會被磁鐵吸引'}],
+      {t:'木塊',icon:'wood',why:'木頭不會被磁鐵吸引'},{t:'鋁箔',icon:'alu',why:'鋁是金屬，但<b>不會</b>被一般磁鐵明顯吸引'},{t:'塑膠片',icon:'plastic',why:'塑膠不會被磁鐵吸引'},{t:'紙片',why:'紙不會被磁鐵吸引'},{t:'橡皮擦',why:'橡皮擦不會被磁鐵吸引'}],
     ok:'回收完成！'+know('磁鐵吸的是<b>鐵</b>做的東西。<b>不是所有金屬</b>都會被磁鐵吸，像鋁、銅就不會。','磁力回收場分出鐵罐和鋁罐')});if(!ctx.alive())return;
   ctx.topic='effect';
   await squeeze(ctx);if(!ctx.alive())return;
@@ -785,12 +891,12 @@ async function w1(ctx){
 function inspectMap(ctx){return new Promise(res=>{
   const ck=head(ctx,'任務 B　物流中心大維修','點放大鏡巡檢');const S=ctx.stage;const m=mapEl('logistics','物流中心');
   const SP=[
-    {t:'磁力吊車',x:16,y:30,bad:1,q:'磁力吊車吸不起<b>木箱</b>。怎麼修？',o:[{t:'改用推拉裝置（用夾子或鉤子抓起木箱）',ok:'木頭不會被磁鐵吸引，改用推拉的接觸力！'},{t:'換一顆更大的磁鐵',why:'木頭根本不會被磁鐵吸引，磁鐵再大也沒用。'},{t:'把木箱漆成鐵灰色',why:'顏色不會改變材質，木箱還是不會被吸。'}]},
-    {t:'風力裝置',x:50,y:22,bad:1,q:'風力裝置把貨物吹<b>回</b>倉庫了！貨物要往右邊的出口走。風要往哪邊吹？',o:[{t:'把電扇轉向，讓風往右（出口方向）吹',ok:'力的<b>方向</b>不同，物體運動的方向就不同。'},{t:'把電扇開更大',why:'方向錯了，開更大只會把貨物吹得更遠、更回去。'},{t:'關掉電扇就好',why:'沒有力，貨物不會自己往出口走。'}]},
-    {t:'重力滑道',x:82,y:30,bad:1,q:'貨物卡在滑道上不會往下滑。滑道出口應該怎麼調？',o:[{t:'把出口調得比入口<b>低</b>',ok:'重力把東西往下拉，出口要比較低，貨物才會往下滑。'},{t:'把出口調得比入口高',why:'貨物要往上爬，重力會讓它滑回來。'},{t:'出口和入口一樣高',why:'一樣高時，重力沒辦法讓貨物沿著滑道前進。'}]},
-    {t:'水力運輸道',x:30,y:70,bad:1,q:'漂浮貨物停在水道裡不動。怎麼讓它前進？',o:[{t:'打開閘門讓水流動，用水流推動貨物',ok:'流動的水直接推動貨物，這是<b>水力</b>（接觸力）。'},{t:'把貨物丟到地上用滾的',why:'這樣就不是水力運輸了。'},{t:'在水道上放磁鐵',why:'漂浮貨物不一定是鐵做的，水力運輸要靠水流。'}]},
-    {t:'輸送帶',x:58,y:58,bad:0},
-    {t:'貨物接收區',x:84,y:76,bad:0}];
+    {t:'磁力吊車',x:24,y:34,bad:1,q:'磁力吊車吸不起<b>木箱</b>。怎麼修？',o:[{t:'改用推拉裝置（用夾子或鉤子抓起木箱）',ok:'木頭不會被磁鐵吸引，改用推拉的接觸力！'},{t:'換一顆更大的磁鐵',why:'木頭根本不會被磁鐵吸引，磁鐵再大也沒用。'},{t:'把木箱漆成鐵灰色',why:'顏色不會改變材質，木箱還是不會被吸。'}]},
+    {t:'風力裝置',x:53,y:22,bad:1,q:'風力裝置把貨物吹<b>回</b>倉庫了！貨物要往右邊的出口走。風要往哪邊吹？',o:[{t:'把電扇轉向，讓風往右（出口方向）吹',ok:'力的<b>方向</b>不同，物體運動的方向就不同。'},{t:'把電扇開更大',why:'方向錯了，開更大只會把貨物吹得更遠、更回去。'},{t:'關掉電扇就好',why:'沒有力，貨物不會自己往出口走。'}]},
+    {t:'重力滑道',x:80,y:28,bad:1,q:'貨物卡在滑道上不會往下滑。滑道出口應該怎麼調？',o:[{t:'把出口調得比入口<b>低</b>',ok:'重力把東西往下拉，出口要比較低，貨物才會往下滑。'},{t:'把出口調得比入口高',why:'貨物要往上爬，重力會讓它滑回來。'},{t:'出口和入口一樣高',why:'一樣高時，重力沒辦法讓貨物沿著滑道前進。'}]},
+    {t:'水力運輸道',x:18,y:76,bad:1,q:'漂浮貨物停在水道裡不動。怎麼讓它前進？',o:[{t:'打開閘門讓水流動，用水流推動貨物',ok:'流動的水直接推動貨物，這是<b>水力</b>（接觸力）。'},{t:'把貨物丟到地上用滾的',why:'這樣就不是水力運輸了。'},{t:'在水道上放磁鐵',why:'漂浮貨物不一定是鐵做的，水力運輸要靠水流。'}]},
+    {t:'輸送帶',x:55,y:68,bad:0},
+    {t:'貨物接收區',x:90,y:64,bad:0}];
   const g=guide('點地圖上的 🔍 巡檢每一台設備。<b>有的壞了、有的是正常的</b>，你要自己判斷！');const panel=el('div',{class:'inspect',hidden:''});const fb=fbox();
   S.append(m,g,panel,fb);const pts=350/SP.length;let left=SP.length;
   const finish=()=>{if(--left===0){ck.stop();panel.hidden=true;g.say('🎉 所有設備巡檢完成，物流系統啟動！','ok');m.classList.add('run');window.__solve=null;nextBtn(S,'下一步 →',res)}};
@@ -853,7 +959,6 @@ function kickField(ctx,{tag,rounds,total}){return new Promise(async res=>{
         const up=()=>{svg.removeEventListener('pointermove',mv);svg.removeEventListener('pointerup',up);if(F&&Math.hypot(F[0],F[1])>8)kick(F);else{F=null;draw()}};
         svg.addEventListener('pointermove',mv);svg.addEventListener('pointerup',up);e.preventDefault()});
       async function kick(f){busy=true;let vx=R.v0[0]+f[0]*2.6,vy=R.v0[1]+f[1]*2.6;const v1=[vx,vy];let x=bx,y=by,hit=false;
-        await anim(1500,t=>{});
         if(!AUTOTEST){let last=performance.now();const t0=last;await new Promise(r=>{const s=n=>{const dt=(n-last)/1000;last=n;x+=vx*dt;y+=vy*dt;vx*=.985;vy*=.985;
           if(y<10||y>H-10){vy=-vy;y=Math.max(10,Math.min(H-10,y))}
           if(mate&&Math.hypot(x-mate.x,y-mate.y)<26)hit=true;
@@ -942,7 +1047,7 @@ function cargoBots(ctx){return new Promise(async res=>{
     S.append(g,row,bank,fb);
     slotGame(ctx,{slots,bank,fb,g,pts:50,chips:shuffle([{k:'r10',t:'扛 10 公斤重'},{k:'r30',t:'扛 30 公斤重'},{k:'r60',t:'扛 60 公斤重'},{k:'r150',t:'扛 150 公斤重'}].map(c=>({...c,icon:'bot'})))}).then(()=>{ck.stop();window.__solve=null;nextBtn(S,'下一步 →',next)})});
   if(!ctx.alive())return;
-  await choose(ctx,{tag:'任務 D-3　質量還是重量？',pts:100,intro:'那箱 50 公斤的貨物送到<b>月球</b>以後，它的<b>質量</b>是多少？',
+  await choose(ctx,{tag:'任務 D-3　質量還是重量？',pts:100,top:picBox('cargo'),intro:'那箱 50 公斤的貨物送到<b>月球</b>以後，它的<b>質量</b>是多少？',
     opts:[{t:'還是 50 公斤',ok:'質量是物體含有物質的多少，到哪裡都不變；改變的是<b>重量</b>（約 8.33 公斤重）。'},{t:'變成 8.33 公斤',why:'8.33 是月球上的<b>重量</b>（公斤重），質量不會變。'},{t:'變成 0 公斤',why:'貨物裡的物質沒有消失，質量不變。'}]});
   res();
 })}
@@ -952,7 +1057,7 @@ async function bossM(ctx){
   ctx.boss=bossBar('m_angry','磁力搬運獸 M-001',100);ctx.topic='magnet';
   await pickHidden(ctx,{tag:'魔王 第一階段　安全工具',top:ctx.boss,total:150,btn:'帶上工具',onDone:()=>ctx.boss.hit(20),
     intro:'靠近 M-001 時，鐵做的工具會被吸走。把<b>所有不會被磁鐵明顯吸引</b>的工具帶上！',
-    items:[{t:'木槌',icon:'hammer',ok:1},{t:'塑膠尺',icon:'plastic',ok:1},{t:'鋁製梯子',icon:'alu',ok:1},{t:'橡膠手套',ok:1},
+    items:[{t:'木槌',icon:'hammer',ok:1},{t:'塑膠尺',icon:'plastic',ok:1},{t:'鋁片',icon:'alu',ok:1},{t:'橡膠手套',ok:1},
       {t:'鐵釘',icon:'nail',why:'鐵會被磁鐵吸引'},{t:'鐵製螺絲',icon:'screw',why:'鐵會被磁鐵吸引'},{t:'鐵製迴紋針',icon:'clip',why:'鐵會被磁鐵吸引'}],
     ok:'工具都安全！木頭、塑膠、橡膠、鋁都不會被磁鐵明顯吸引。'});if(!ctx.alive())return;
   ctx.topic='effect';
@@ -993,9 +1098,12 @@ function hpBattle(ctx,{qs,pts}){return new Promise(res=>{
 async function w3(ctx){
   await story(ctx,'第 3 關 極速競技場',npc('asu','年度競速大賽快開始了，可是測速設備全壞了！<br>賽車工程師<b>阿速</b>：「研究員，幫我測出誰最快，還要修好滑道和能源設備！」'));if(!ctx.alive())return;
   ctx.topic='speed';
-  await raceWatch(ctx,{tag:'任務 A　賽車資格測試 1/2',mode:'dist',pts:150,intro:'三輛賽車都跑 <b>100 公尺</b>。按「開始比賽」看看，再選出<b>速度最快</b>的賽車。',
+  await choose(ctx,{tag:'任務 A-1　動物競速大賽',pts:100,top:el('div',{class:'animals'},[['cheetah','獵豹短距離奔跑','約 100 公里／小時'],['falcon','遊隼俯衝','約 300 公里／小時'],['sailfish','旗魚','約 100 公里／小時'],['runbot','人形仿生機器人','約 30 公里／小時']].map(a=>el('div',{class:'anim'},spr(a[0],'pi'),el('b',{},a[1]),el('span',{class:'small'},a[2])))),
+    intro:'競技場邀請了四位特別選手。看看牠們的<b>速度紀錄</b>（每小時能移動的距離），誰最快？',
+    opts:[{t:'遊隼',ok:'速度用<b>同樣的時間（1 小時）</b>比距離，遊隼俯衝約 300 公里最快。客機約 900 公里／小時又更快！'},{t:'獵豹',why:'獵豹約 100 公里／小時，比遊隼俯衝慢。'},{t:'旗魚',why:'旗魚約 100 公里／小時。'},{t:'人形仿生機器人',why:'機器人只有約 30 公里／小時。'}]});if(!ctx.alive())return;
+  await raceWatch(ctx,{tag:'任務 A-2　賽車資格測試 1/2',mode:'dist',pts:100,intro:'三輛賽車都跑 <b>100 公尺</b>。按「開始比賽」看看，再選出<b>速度最快</b>的賽車。',
     cars:[{t:'紅車',c:0,v:8},{t:'藍車',c:200,v:5},{t:'綠車',c:100,v:10}],ans:1,ok:'距離一樣時，<b>花的時間越短</b>，速度越快。藍車只花 5 秒！'});if(!ctx.alive())return;
-  await raceWatch(ctx,{tag:'任務 A　賽車資格測試 2/2',mode:'time',pts:150,intro:'三輛賽車都跑 <b>5 秒</b>。按「開始比賽」看看，再選出<b>速度最快</b>的賽車。',
+  await raceWatch(ctx,{tag:'任務 A-2　賽車資格測試 2/2',mode:'time',pts:100,intro:'三輛賽車都跑 <b>5 秒</b>。按「開始比賽」看看，再選出<b>速度最快</b>的賽車。',
     cars:[{t:'紅車',c:0,v:90},{t:'藍車',c:200,v:60},{t:'綠車',c:100,v:120}],ans:2,ok:'時間一樣時，<b>跑的距離越遠</b>，速度越快。綠車跑了 120 公尺！'});if(!ctx.alive())return;
   await arrive(ctx);if(!ctx.alive())return;
   await suspects(ctx);if(!ctx.alive())return;
@@ -1037,7 +1145,7 @@ function arrive(ctx){return new Promise(async res=>{
       const sx=v=>20+v/180*360;for(let m=0;m<=180;m+=30)svg.append(sv('line',{x1:sx(m),x2:sx(m),y1:70,y2:84,stroke:'#fff'}),sv('text',{x:sx(m),y:66,fill:'#fff','font-size':10,'text-anchor':'middle'},m+''));
       svg.append(sv('path',{d:`M${sx(r.d)} 8V60`,stroke:'#FFC83D','stroke-width':3}),sv('path',{d:`M${sx(r.d)} 8h18l-6 7 6 7h-18z`,fill:'#E2523A'}));
       const car=svImg('car',sx(0)-20,24,40,28);svg.append(car);let v=5;
-      const disp=el('div',{class:'lcd'});const upd=()=>disp.textContent='速度 '+v+' 公尺／秒';upd();
+      const disp=el('div',{class:'lcd sm'});const upd=()=>disp.textContent='速度 '+v+' 公尺／秒';upd();
       const btns=el('div',{class:'dialbtns'},[-5,-1,1,5].map(d=>el('button',{class:'ghost',onclick:()=>{v=Math.max(1,Math.min(40,v+d));upd()}},(d>0?'＋':'－')+Math.abs(d))));
       const go=el('button',{class:'big'},'🚗 出發');const fb=fbox();S.append(g,svg,disp,btns,go,fb);
       go.onclick=async()=>{go.disabled=true;const end=Math.min(180,v*r.t);await anim(1500,t=>car.setAttribute('x',sx(end*t)-20));go.disabled=false;
@@ -1128,7 +1236,7 @@ async function w4(ctx){
   await pickHidden(ctx,{tag:'任務 A　彈性材料蒐集',total:250,btn:'放進材料箱',
     intro:'把剛剛測過、<b>放手後會恢復原狀</b>（有彈性）的材料全部點起來。',
     items:[{t:'彈簧',icon:'spring',ok:1},{t:'橡皮筋',icon:'rband',ok:1},{t:'海綿',icon:'sponge',ok:1},{t:'橡皮球',icon:'rball',ok:1},{t:'塑膠尺（輕輕彎）',icon:'plastic',ok:1},
-      {t:'黏土',icon:'clay',why:'黏土被壓扁後不會恢復'},{t:'鋁箔',icon:'alu',why:'鋁箔揉皺後不會恢復'},{t:'麵團',why:'麵團被捏過會留下形狀'}],
+      {t:'黏土',icon:'clay',why:'黏土被壓扁後不會恢復'},{t:'鋁箔',icon:'alu',why:'鋁箔揉皺後不會恢復'},{t:'麵團',icon:'dough',why:'麵團被捏過會留下形狀'}],
     ok:'彈性材料組完成！'+know('受力變形、放手後能<b>恢復原狀</b>的性質叫<b>彈性</b>；恢復原狀的力叫<b>彈力</b>。<br>拉太長、壓太用力，超過<b>彈性限度</b>就恢復不了。','伸縮原子筆、汽車避震器、彈簧床','放手會回來是彈性，拉過頭就回不來')});if(!ctx.alive())return;
   ctx.topic='spring';
   await springLab(ctx);if(!ctx.alive())return;
@@ -1183,7 +1291,7 @@ function springLab(ctx){return new Promise(async res=>{
   task.need=0;await task('任務 B　彈簧實驗 3/5','把砝碼<b>全部取下</b>，彈簧回到幾公分？',()=>n!==0?'先把砝碼全部取下！':'',7,'沒超過彈性限度，彈簧會恢復原長。','彈簧恢復成原長 <b>7 公分</b>，表示還在<b>彈性限度</b>內。',undefined,6,10);if(!ctx.alive())return;
   task.need=0;await task('任務 B　彈簧實驗 4/5','<b>推算</b>：照這個規律（每 20 公克重伸長 1 公分），掛一個<b>未知零件</b>後，彈簧總長 <b>10.5 公分</b>。零件多重？',()=>'',70,'伸長 10.5－7＝3.5 公分，每 1 公分是 20 公克重。','伸長 3.5 公分 × 20＝<b>70 公克重</b>。','公克重',0,50,[-10,-5,5,10],0);if(!ctx.alive())return;
   ctx.topic='spring';
-  await choose(ctx,{tag:'任務 B　彈簧實驗 5/5',pts:120,intro:'阿修測了三條彈簧，<b>取下砝碼後</b>的長度如下。哪一條<b>超過彈性限度</b>壞掉了？<div class="ctable" style="margin-top:6px"><div class="crow"><span>甲：原長 7 → 取下後</span><b>7 公分</b></div><div class="crow"><span>乙：原長 6 → 取下後</span><b>9 公分</b></div><div class="crow"><span>丙：原長 5 → 取下後</span><b>5 公分</b></div></div>',
+  await choose(ctx,{tag:'任務 B　彈簧實驗 5/5',pts:120,top:picBox('weight'),intro:'阿修測了三條彈簧，<b>取下砝碼後</b>的長度如下。哪一條<b>超過彈性限度</b>壞掉了？<div class="ctable" style="margin-top:6px"><div class="crow"><span>甲：原長 7 → 取下後</span><b>7 公分</b></div><div class="crow"><span>乙：原長 6 → 取下後</span><b>9 公分</b></div><div class="crow"><span>丙：原長 5 → 取下後</span><b>5 公分</b></div></div>',
     opts:[{t:'乙',ok:'乙取下砝碼後回不到原長，被拉過頭、超過<b>彈性限度</b>，永久變形了。'},{t:'甲',why:'甲回到原長 7 公分，還正常。'},{t:'丙',why:'丙回到原長 5 公分，還正常。'}]});
   res();
 })}
@@ -1218,10 +1326,11 @@ async function w5(ctx){
   await pullLab(ctx);if(!ctx.alive())return;
   ctx.topic='energy';
   await rubHeat(ctx);if(!ctx.alive())return;
+  await readIntel(ctx);if(!ctx.alive())return;
   ctx.topic='friction';
   await mapSort(ctx,{tag:'任務 E-2　城市巡檢與改造',hint:'拖改造零件到設施',map:'factory',total:350,
     intro:'把改造零件拖到需要它的城市設施。想一想：這裡要<b>增加摩擦力</b>（防滑）還是<b>減少摩擦力、阻力</b>（好移動）？',
-    zones:[{k:'park',label:'貨車停車場',x:16,y:22},{k:'gear',label:'機械齒輪室',x:50,y:20},{k:'move',label:'貨物搬運區',x:84,y:22},{k:'train',label:'高速列車站',x:16,y:72},{k:'bath',label:'工廠浴室',x:50,y:74},{k:'safe',label:'安全測試中心',x:84,y:72}],
+    zones:[{k:'park',label:'貨車停車場',x:16,y:30},{k:'gear',label:'機械齒輪室',x:50,y:34},{k:'move',label:'貨物搬運區',x:84,y:30},{k:'train',label:'高速列車站',x:16,y:82},{k:'bath',label:'工廠浴室',x:50,y:82},{k:'safe',label:'安全測試中心',x:84,y:82}],
     items:[{t:'有紋路的輪胎',icon:'tire',z:'park',ok:'輪胎紋路<b>增加摩擦力</b>，抓地又排水。'},{t:'潤滑油',icon:'oilcan',z:'gear',ok:'潤滑油<b>減少摩擦</b>，齒輪轉得順、不易磨損。'},{t:'搬運滾輪推車',icon:'trolley',z:'move',ok:'輪子用滾的，<b>減少移動阻力</b>。'},
       {t:'流線型車頭',icon:'train',z:'train',ok:'流線型<b>減少空氣阻力</b>。'},{t:'防滑地墊',icon:'mat',z:'bath',ok:'防滑墊<b>增加摩擦力</b>，不容易滑倒。'},{t:'安全帶',icon:'seatbelt',z:'safe',ok:'急停時身體會往前衝，安全帶把你固定住。'}],
     ok:'城市改造完成！'+know('摩擦力會<b>阻礙</b>接觸面滑動。想防滑就<b>增加</b>摩擦（紋路、防滑墊），想省力就<b>減少</b>摩擦（輪子、上油）。空氣和水也有阻力，流線型可以減少阻力。','北極熊腳掌的毛和肉墊、足球釘鞋、冰刀、瓶蓋紋路','想防滑，增加摩擦；想省力，減少摩擦；流線外形，減少阻力')});if(!ctx.alive())return;
@@ -1276,7 +1385,7 @@ function coinLab(ctx){return new Promise(async res=>{
       if(done.size===3){ck.stop();go.remove();bar.remove();window.__solve=null;nextBtn(S,'看結論 →',next)}};
     window.__solve=async()=>{for(const k of Object.keys(D)){s=k;go.disabled=false;await go.onclick()}}});
   if(!ctx.alive())return;
-  await choose(ctx,{tag:'任務 E-1　哪個摩擦力最大？',pts:60,intro:'塑膠板滑 30 公分、厚紙板 20 公分、砂紙只有 8 公分。哪一種接觸面的<b>摩擦力最大</b>？',
+  await choose(ctx,{tag:'任務 E-1　哪個摩擦力最大？',pts:60,top:picBox('sandpaper'),intro:'塑膠板滑 30 公分、厚紙板 20 公分、砂紙只有 8 公分。哪一種接觸面的<b>摩擦力最大</b>？',
     opts:[{t:'粗糙砂紙',ok:'滑得最短，表示摩擦力最大，最快把硬幣停下來。'},{t:'光滑塑膠板',why:'滑得最遠，表示摩擦力最小。'},{t:'三種一樣',why:'滑行距離不一樣，摩擦力也不一樣。'}]});
   res();
 })}
@@ -1308,6 +1417,21 @@ function rubHeat(ctx){return new Promise(async res=>{
   await choose(ctx,{tag:'任務 E-1　熱從哪裡來？',pts:100,intro:'搓手時手變熱了，這是什麼能量轉換？',
     opts:[{t:'手的動能，因為摩擦轉換成熱能',ok:'摩擦可以把<b>動能轉換成熱能</b>。腳踏車煞車時零件會變熱，也是同樣的道理。'},{t:'電能轉換成熱能',why:'手上沒有電。'},{t:'熱能憑空產生',why:'能量不會憑空產生，是由動能轉換來的。'}]});
   res();
+})}
+function readIntel(ctx){return new Promise(res=>{
+  const ck=head(ctx,'任務 E-3　隱藏科學情報','點卡片閱讀');const S=ctx.stage;
+  const g=guide('城市各處藏著<b>科學情報</b>，點卡片讀一讀（不計分），至少讀 3 篇，等一下改造城市會用到！');
+  const A=[{n:'paw',t:'北極熊的防滑鞋',b:'北極熊腳掌有濃密的毛、粗糙的肉墊和彎彎的爪子，在冰上可以<b>增加摩擦力</b>，不容易滑倒。早期北極居民也用動物皮毛做雪靴。'},
+    {n:'cleats',t:'足球鞋的祕密',b:'足球鞋底凸起的<b>鞋釘</b>可以抓住草地和泥土，增加抓地力，讓球員快速奔跑、急停和轉彎時不滑倒。'},
+    {n:'train',t:'高鐵為什麼有尖尖的車頭？',b:'高速列車要對抗很大的<b>空氣阻力</b>。尖長、圓滑的流線型車頭能減少阻力。臺灣高鐵最高營運時速約 300 公里。'},
+    {n:'parachute',t:'降落傘的科學',b:'降落傘反而要<b>增加</b>空氣阻力！大大的傘面讓空氣阻力變大，下降速度變慢，才能安全落地。'},
+    {n:'seatbelt',t:'交通安全的科學',b:'車子突然停下時，乘客會繼續往前衝。<b>安全帶</b>把身體固定住；速度越快動能越大，撞擊越危險。柔軟的座椅不能取代安全帶。'},
+    {n:'rball',t:'冰上的運動科學',b:'冰刀和冰面之間的摩擦很小，所以能滑很遠。冰壺選手用刷子<b>刷冰</b>，改變冰面狀況，調整冰壺滑行的距離和路線。'}];
+  const grid=el('div',{class:'pickgrid c4'});const box=el('div',{class:'know',hidden:''});const seen=new Set();
+  A.forEach((a,i)=>{const b=el('button',{class:'pick'},spr(a.n,'pi'),el('span',{},a.t));grid.append(b);b.onclick=()=>{box.hidden=false;box.innerHTML='<b>📰 '+a.t+'</b>'+a.b;seen.add(i);b.classList.add('good');sfx(true);
+    if(seen.size>=3&&!S.querySelector('.big')){ck.stop();window.__solve=null;nextBtn(S,'去改造城市 →',res)}}});
+  S.append(g,grid,box);
+  window.__solve=()=>{[...grid.children].slice(0,3).forEach(b=>b.click())};
 })}
 async function coreShield(ctx){
   const W=DB.weak||{};const ks=Object.keys(W).filter(k=>QB[k]&&W[k]>0).sort((a,b)=>W[b]-W[a]);
