@@ -6,6 +6,7 @@
 .essay .hole.cur{background:#FFF3D6;border-color:var(--sun);color:var(--ink)}
 .essay .hole.fine{background:#FCE8E4;color:#9E3727;border-color:#E9A79C;border-style:solid;opacity:1}
 .panel2 svg{max-height:170px}
+.panel2 .cart img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;border-radius:10px}
 </style></head><body>
 <a class="bz-back" href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
 <script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
@@ -564,6 +565,9 @@ const COMICS=[
   {f:[['sad','#5B7BD5'],['sad','#E0952B']],n:'新聞報導遠方發生大地震，房子倒了，到處都是受傷、哭喊的人。',ask:'災區＿＿，讓人好難過。',a:'哀鴻遍野',o:['酒酣耳熟','泛泛之交']},
   {f:[['happy','#3A9D6A'],['happy','#D9443A']],n:'全國的人捐出物資和錢。救難隊長說：「謝謝大家全心全力的幫忙！」',ask:'隊長感謝大家＿＿。',a:'鼎力相助',o:['勾心鬥角','萎靡不振']}]}
 ];
+/* ChatGPT 畫的漫畫格：img/c{篇}_{格}.webp；圖載不到時退回 SVG 小人 */
+function comicArt(ci,j,P,bg){const box=el('div',{class:'cart'});const im=new Image();im.alt='';im.decoding='async';
+  im.onerror=()=>{box.innerHTML=scene(P.f,bg)};im.src='img/c'+ci+'_'+j+'.webp';box.append(im);return box}
 async function comicWorld(ctx){
   const S=ctx.stage;const list=shuffle(COMICS).slice(0,4);let max=0;const TOTAL=list.length*2;let step=0;
   for(let k=0;k<list.length;k++){
@@ -577,7 +581,7 @@ async function comicWorld(ctx){
       if(!ctx.alive())return max;
       const P=cm.p[j];max+=10;
       const line=el('div',{class:'say',html:P.ask.replace('＿＿','<span class="blank">＿＿＿＿</span>')});
-      const panel=el('div',{class:'panel2 pop'},el('div',{class:'num'},String(j+1)),el('div',{html:scene(P.f,BGS[(k+j)%BGS.length])}),el('div',{class:'nar'},P.n),line);
+      const panel=el('div',{class:'panel2 pop'},el('div',{class:'num'},String(j+1)),comicArt(COMICS.indexOf(cm),j,P,BGS[(k+j)%BGS.length]),el('div',{class:'nar'},P.n),line);
       strip.append(panel);panel.scrollIntoView({behavior:reduceMo()?'auto':'smooth',block:'nearest'});
       await pause(700);
       let tries=0;const used=[];const opts=shuffle([P.a,...P.o]);
