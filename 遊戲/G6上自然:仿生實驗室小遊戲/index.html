@@ -402,6 +402,8 @@ details.miss li{margin:6px 0;line-height:1.5}
 .tree>.slot2,.tree>.gate,.tree>.yn{position:absolute;transform:translate(-50%,-50%)}
 .tree .gate{min-width:21%;min-height:40px;font-size:14px}
 .tree .gate.pre{border-radius:12px;border:3px solid var(--leaf);background:#fff;padding:4px 8px;font-family:var(--display)}
+.tree .gate.pre{display:grid;place-items:center;text-align:center;font-size:15px;font-weight:700;color:var(--ink,#234)}
+@media (max-width:520px){.tree .gate.pre{font-size:13px}}
 .tree .leaf{min-width:17%;max-width:19%;min-height:66px;padding:2px}
 .tree .leaf .who{width:48px;height:48px;object-fit:contain}
 .tree .leaf .nm{font-size:13px}
@@ -463,6 +465,13 @@ details.miss li{margin:6px 0;line-height:1.5}
 .spot2.hot,.spot2.cand{background:#FFF0B8;border-style:solid}
 .map .cagepic{transition:opacity .6s}.map .cagepic.gone{opacity:0}
 
+.linkl{position:absolute;inset:0;width:100%;height:100%;transform:none!important;pointer-events:none;z-index:1}
+.linkl .ln2{stroke:#2EAF6B;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;animation:draw .5s ease-out}
+@keyframes draw{from{opacity:0}}
+.lk{font-family:var(--display);font-size:18px;background:#fff;border:3px solid var(--leaf);border-radius:14px;padding:6px 12px;cursor:grab;touch-action:none;user-select:none;z-index:3;box-shadow:0 3px 0 var(--sh)}
+.lk.sel{outline:4px solid var(--sky)}.lk.done{border-color:#2EAF6B;background:#E9F8EF;cursor:default}
+.dot2{width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;font-weight:700;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;z-index:3;animation:pulse 1.4s infinite}
+.dot2.cand,.dot2.hot{background:var(--sun-d)}.dot2.done{background:#2EAF6B;animation:none}
 </style>
 </head><body style="margin:0">
 <a class="bz-back"  href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
@@ -569,16 +578,30 @@ const G={
 };
 const ICO=n=>'<image href="img/'+n+'.webp" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>';
 const WORLDS=[
- {name:'肌肉與骨骼動力室',sub:'親手把手臂拉彎、放下，看肌肉怎麼收縮舒張',color:'#FFE3D6',ico:ICO('arm_bent'),run:w1},
- {name:'生物分類檢索站',sub:'把條件裝上分類門，讓動物走到自己的格子',color:'#E8F5D8',ico:ICO('frog'),run:w2},
+ {name:'肌肉與骨骼動力室',sub:'親手把手臂拉彎、放下，再連出肌腱和關節',color:'#FFE3D6',ico:ICO('arm_bent'),run:w1},
+ {name:'生物分類檢索站',sub:'看分類門的條件，讓動物走到自己的格子',color:'#E8F5D8',ico:ICO('frog'),run:w2},
  {name:'生命層次組裝線',sub:'顯微鏡一層層拉遠，再搖晃石灰水做呼氣實驗',color:'#DDEBFA',ico:ICO('cell'),run:w3},
  {name:'呼吸器官大點名',sub:'幫空氣找到回家的路，再把動物送進生態箱',color:'#E8E0FA',ico:ICO('whale'),run:w4},
  {name:'大自然仿生設計局',sub:'向動物借靈感完成發明，打造友善養殖村',color:'#FFF1C4',ico:ICO('eagle'),run:w5,boss:true}
 ];
 
 /* ====== 第 1 關：肌肉與骨骼動力室 ====== */
+/* 連連看：名稱連到手臂上的位置 */
+function linkArm(ctx,box,fb,pts){return new Promise(res=>{
+  const svg=sv('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none',class:'linkl'});box.append(svg);
+  const L=[{k:'tendon',t:'肌腱',y:30,dx:84,dy:32,ok:'連對了！<b>肌腱</b>把肌肉連接到骨骼上，它自己不會主動收縮。',why:'這個點是兩根骨頭相接、可以彎曲的地方喔。'},
+           {k:'joint',t:'關節',y:62,dx:53,dy:44,ok:'連對了！<b>關節</b>連結兩根骨骼，裡面有軟骨當緩衝，手臂才能彎曲。',why:'這個點是肌肉末端接到骨頭的地方喔。'}];
+  const D=shuffle(L).map((l,i)=>{const d=el('div',{class:'dot2',html:String(i+1)});box.put(d,l.dx,l.dy);d.k=l.k;return d});
+  let left=L.length;
+  L.forEach(l=>{const n=el('div',{class:'lk'},l.t);box.put(n,10,l.y);if(AUTOTEST)n.dataset.k=l.k;
+    dropOn(n,D,d=>{if(n.classList.contains('done')||d.classList.contains('done'))return;D.forEach(x=>x.classList.remove('cand'));
+      if(d.k===l.k){n.classList.add('done');d.classList.add('done');sfx(true);ctx.tick(pts,pts);say(fb,'✔ '+l.ok,1);
+        svg.append(sv('line',{x1:16,y1:l.y,x2:l.dx,y2:l.dy,class:'ln2'}));if(--left===0)res()}
+      else{ctx.pen(50,l.t+'的位置連錯了：'+strip(l.why));sfx(false);shake(n);say(fb,'✘ 扣 50 分。'+l.why)}})});
+  window.__solve=()=>{box.querySelectorAll('.lk:not(.done)').forEach(n=>{n.click();D.find(d=>d.k===n.dataset.k).click()})};
+})}
 function armGame(ctx){return new Promise(async res=>{
-  const ck=head(ctx,'任務 A　手臂動力模擬器','拉手掌、放標籤');const S=ctx.stage;
+  const ck=head(ctx,'任務 A　手臂動力模擬器','拉手掌、連連看');const S=ctx.stage;
   const box=picBox('arm_straight','arm');const g=guide('這是一隻伸直的手臂。抓住黃色的<b>手掌把手</b>往上拉，把手臂彎起來！');
   const bank=el('div',{class:'tray'});const fb=fbox();S.append(box,g,bank,fb);
   const h=box.put(el('div',{class:'handle',html:'✋'}),26,86);
@@ -603,11 +626,8 @@ function armGame(ctx){return new Promise(async res=>{
     slots:[{node:in2,ans:'r',q:'手臂伸直時的內側肌肉',ok:'伸直時內側肌肉<b>舒張</b>，換它放鬆了。',why:'手臂伸直時，內側肌肉放鬆變長，是<b>舒張</b>。'},
            {node:out2,ans:'c',q:'手臂伸直時的外側肌肉',ok:'外側肌肉<b>收縮</b>，把前臂拉直！兩組肌肉一收一放，手臂才能彎曲和伸直。',why:'手臂伸直靠外側肌肉用力變短，是<b>收縮</b>。',onOk:()=>glow2.classList.add('on')}]});
   bank.innerHTML='';[in2,out2,glow2].forEach(x=>x.remove());
-  g.say('最後找出兩個重要構造：<b>肌腱</b>和<b>關節</b>。把標籤拖到手臂上閃閃發亮的位置。');
-  const jt=box.put(slotEl('',' spot'),53,44),td=box.put(slotEl('',' spot'),84,32);
-  await slotGame(ctx,{bank,fb,g,pts,chips:[{k:'joint',t:'關節'},{k:'tendon',t:'肌腱'}],
-    slots:[{node:jt,ans:'joint',q:'手肘的位置',ok:'這裡是<b>關節</b>：連結兩根骨骼，裡面有軟骨當緩衝，手臂才能彎曲。',why:'兩根骨頭相接、可以彎曲的地方是<b>關節</b>。'},
-           {node:td,ans:'tendon',q:'肌肉末端接到骨頭的位置',ok:'這裡是<b>肌腱</b>：把肌肉連接到骨骼上，它自己不會主動收縮。',why:'肌肉末端連到骨頭的堅韌構造是<b>肌腱</b>。'}]});
+  g.say('最後來<b>連連看</b>：先點左邊的名稱，再點手臂上它所在的<b>圓點</b>（也可以直接拖過去），連出一條線！');
+  await linkArm(ctx,box,fb,pts);
   ck.stop();g.say('🎉 骨骼撐住身體，肌肉靠<b>收縮與舒張</b>拉動骨骼，肌腱和關節一起合作，我們才能活動！','ok');window.__solve=null;nextBtn(S,'下一步 →',res);
 })}
 function raceGame(ctx){return new Promise(res=>{
@@ -644,32 +664,25 @@ const TREE={gates:[
   {n:'butterfly',t:'蝴蝶',x:66,y:45,from:'g5',side:'y'},
   {n:'goldfish',t:'金魚',x:89,y:45,from:'g5',side:'n'}]};
 function treeGame(ctx){return new Promise(res=>{
-  const ck=head(ctx,'任務　二分法檢索站','先裝門，再送動物');const S=ctx.stage;
+  const ck=head(ctx,'任務　二分法檢索站','動物拖到格子');const S=ctx.stage;
   const box=el('div',{class:'tree'});const svg=sv('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none',class:'lines'});box.append(svg);
   const pos={};TREE.gates.forEach(gt=>pos[gt.id]=gt);
   const lines={};
   [...TREE.gates,...TREE.leaves].forEach(nd=>{if(!nd.from)return;const p=pos[nd.from];
     const l=sv('path',{d:'M'+p.x+' '+(p.y+5)+' L'+nd.x+' '+(nd.y-5),class:'ln'});svg.append(l);lines[(nd.id||nd.n)]=l;
     const lab=el('span',{class:'yn '+nd.side},nd.side==='y'?'是':'否');lab.style.left=(p.x+nd.x)/2+'%';lab.style.top=(p.y+nd.y)/2+'%';box.append(lab)});
-  const gateEl={};TREE.gates.forEach(gt=>{const d=gt.pre?el('div',{class:'gate pre'},el('span',{class:'ans',html:gt.t})):slotEl('','gate');d.style.left=gt.x+'%';d.style.top=gt.y+'%';box.append(d);gateEl[gt.id]=d});
+  const gateEl={};TREE.gates.forEach(gt=>{const d=el('div',{class:'gate pre'},el('span',{class:'ans',html:gt.t+'？'}));d.style.left=gt.x+'%';d.style.top=gt.y+'%';box.append(d);gateEl[gt.id]=d});
   const leafEl={};TREE.leaves.forEach(lf=>{const d=slotEl('','leaf');d.style.left=lf.x+'%';d.style.top=lf.y+'%';box.append(d);leafEl[lf.n]=d});
-  const g=guide('這是課本的<b>二分法</b>分類圖，門上的條件被挖掉了！每個門把動物「一分為二」：符合的走<b>是</b>，不符合的走<b>否</b>。先把條件卡裝到門上。');
+  const g=guide('這是課本的<b>二分法</b>分類圖。每道門把動物「一分為二」：符合條件的走<b>是</b>，不符合的走<b>否</b>。從最上面的門開始判斷，把每隻動物拖到牠最後會走到的<b>格子</b>！');
   const bank=el('div',{class:'tray'});const fb=fbox();S.append(box,g,bank,fb);
-  const below=(id)=>TREE.leaves.filter(lf=>{let f=lf.from,s=lf.side;const path=[[f,s]];while(pos[f]&&pos[f].from){path.push([pos[f].from,pos[f].side]);f=pos[f].from}return path.some(p=>p[0]===id)});
-  const side=(lf,id)=>{let f=lf.from,s=lf.side;while(f!==id){s=pos[f].side;f=pos[f].from}return s};
-  const gateWhy=id=>{const b=below(id);const y=b.filter(l=>side(l,id)==='y').map(l=>l.t),n=b.filter(l=>side(l,id)==='n').map(l=>l.t);return '這道門要把「'+y.join('、')+'」（是）和「'+n.join('、')+'」（否）分開，什麼條件可以做到？'};
-  const gs=TREE.gates.filter(x=>!x.pre);
-  slotGame(ctx,{bank,fb,g,pts:150,chips:shuffle(gs.map(x=>({k:x.k,t:x.t}))),
-    slots:gs.map(x=>({node:gateEl[x.id],ans:x.k,q:'分類門（'+below(x.id).map(l=>l.t).join('、')+'）',why:gateWhy(x.id),ok:'這道門裝好了：<b>'+x.t+'</b>？'}))}).then(()=>{
-    g.say('門都裝好了！現在把每隻動物拖到牠最後會走到的<b>格子</b>，牠會沿著路線走一遍給你看。');
-    const path=lf=>{const ids=[lf.n];let f=lf.from;ids.push(f);while(pos[f].from){f=pos[f].from;ids.push(f)}return ids};
-    return slotGame(ctx,{bank,fb,g,pts:150,chips:shuffle(TREE.leaves.map(l=>({k:l.n,t:l.t,icon:l.n}))),
-      slots:TREE.leaves.map(lf=>({node:leafEl[lf.n],ans:lf.n,q:lf.t+'的位置',why:'從最上面的門開始，一道一道問：'+lf.t+'符合條件就走「是」，不符合就走「否」。',ok:lf.t+'到站了！',
-        onOk:t=>{t.querySelector('.ans').innerHTML='';t.append(spr(lf.n,'who'),el('span',{class:'nm'},lf.t));path(lf).forEach(id=>{const l=lines[id];if(l){l.classList.remove('lit');void l.getBoundingClientRect();l.classList.add('lit')}})}}))});
+  const path=lf=>{const ids=[lf.n];let f=lf.from;ids.push(f);while(pos[f].from){f=pos[f].from;ids.push(f)}return ids};
+  slotGame(ctx,{bank,fb,g,pts:250,chips:shuffle(TREE.leaves.map(l=>({k:l.n,t:l.t,icon:l.n}))),
+    slots:TREE.leaves.map(lf=>({node:leafEl[lf.n],ans:lf.n,q:lf.t+'的位置',why:'從最上面的門開始，一道一道問：符合條件就走「是」，不符合就走「否」。這一格不是這隻動物。',ok:lf.t+'到站了！',
+      onOk:t=>{t.querySelector('.ans').innerHTML='';t.append(spr(lf.n,'who'),el('span',{class:'nm'},lf.t));path(lf).forEach(id=>{const l=lines[id];if(l){l.classList.remove('lit');void l.getBoundingClientRect();l.classList.add('lit')}})}}))
   }).then(()=>{ck.stop();g.say('🎉 二分法就是每次用一個條件把生物<b>一分為二</b>，「非此即彼」，一路分到每一種生物！','ok');window.__solve=null;nextBtn(S,'完成這間實驗室 →',res)});
 })}
 async function w2(ctx){
-  await story(ctx,'第 2 關 生物分類檢索站','第二間是<b>檢索站</b>。水牛、蛙、蝴蝶、金魚、兔和雞要通過一道道<b>分類門</b>，才能找到自己的房間。<br>可是門上的條件牌掉光了，請你修好它們！');if(!ctx.alive())return;
+  await story(ctx,'第 2 關 生物分類檢索站','第二間是<b>檢索站</b>。水牛、蛙、蝴蝶、金魚、兔和雞要通過一道道<b>分類門</b>，才能找到自己的房間。<br>看清楚每道門上的條件，幫動物找到正確的房間吧！');if(!ctx.alive())return;
   await treeGame(ctx);
 }
 
