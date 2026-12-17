@@ -366,7 +366,7 @@ kx:{G:[
  ['[妻]子','[淒]涼','[棲]息'],['義[賣]','購[買]'],['[倍]增','[陪]伴','[賠]償'],['[謎]團','[迷]路'],['[鐘]聲','[鍾]愛'],['[嘖]嘖稱奇','油[漬]','[責]任'],['手舞足[蹈]','[滔]滔不絕','[稻]米'],['[蹦]蹦跳跳','[繃]帶','[崩]塌']],
 P:[['薄',[['ㄅㄛˊ','稀[薄]'],['ㄅㄛˋ','[薄]荷']]],['哩',[['ㄌㄧˇ','咖[哩]'],['ㄌㄧ','嘰[哩]咕嚕']]],['濟',[['ㄐㄧˋ','同舟共[濟]'],['ㄐㄧˇ','人才[濟]濟']]],['呢',[['ㄋㄧˊ','[呢]絨'],['˙ㄋㄜ','為什麼[呢]']]],
  ['朝',[['ㄔㄠˊ','[朝]廷'],['ㄓㄠ','[朝]氣']]],['華',[['ㄏㄨㄚˊ','[華]麗'],['ㄏㄨㄚˋ','[華]山']]],['扁',[['ㄅㄧㄢˇ','[扁]平'],['ㄆㄧㄢ','[扁]舟']]],['旋',[['ㄒㄩㄢˊ','[旋]轉'],['ㄒㄩㄢˋ','[旋]風']]],
- ['背',[['ㄅㄟˋ','[背]心'],['ㄅㄟ','[背]包']]],['匙',[['ㄔˊ','湯[匙]'],['˙ㄕ','鑰[匙]']]],['泊',[['ㄅㄛˊ','漂[泊]'],['ㄆㄛ','湖[泊]']]],['盛',[['ㄕㄥˋ','[盛]放'],['ㄔㄥˊ','[盛]湯']]]]},
+ ['背',[['ㄅㄟˋ','[背]心'],['ㄅㄟ','[背]包']]],['匙',[['ㄔˊ','湯[匙]'],['˙ㄕ','鑰[匙]']]],['泊',[['ㄅㄛˊ','湖[泊]','精靈來到湖泊旁。'],['ㄆㄛ','梁山[泊]',null,1]]],['盛',[['ㄔㄥˊ','[盛]放','精靈用盤子盛放水果。'],['ㄕㄥˋ','茂[盛]']]]]},
 ny:{G:[
  ['[晴]天','心[情]','[清]水','眼[睛]'],['[陶]土','[淘]汰'],['[目]前','[日]期'],['鋒[芒]','匆[忙]','遺[忘]'],['[劇]烈','[戲]院'],['[抖]動','漏[斗]','[科]學','[料]理'],['線[索]','樸[素]'],['[渡]海','強[度]'],['[統]計','補[充]'],['增[值]','垂[直]','移[植]'],
  ['[陣]雨','[陳]列'],['[披]風','[被]子','[波]浪'],['眼[眶]','[框]架'],['[辮]子','[辯]論','[辨]別'],['[挺]身而出','[庭]院'],['木[板]','[版]本','[飯]菜'],
@@ -464,18 +464,18 @@ const CONJ=[['因為','所以','因果'],['雖然','但是','轉折'],['不但',
 const COMPLEX=[
  {a:'今天下大雨',b:'運動會延期了',c:['因為','所以'],t:'因果',d:1},
  {a:'這道題很難',b:'小芳還是解出來了',c:['雖然','但是'],t:'轉折',d:1},
- {a:'哥哥會彈鋼琴',b:'會拉小提琴',c:['不但','而且'],t:'遞進',d:1},
- {a:'明天放晴',b:'我們去海邊玩',c:['如果','就'],t:'假設',d:1},
+ {s1:'哥哥',a:'會彈鋼琴',b:'會拉小提琴',c:['不但','而且'],t:'遞進',d:1},
+ {a:'明天放晴',s2:'我們',b:'去海邊玩',c:['如果','就'],t:'假設',d:1},
  {a:'你肯每天練習',b:'一定會進步',c:['只要','就'],t:'條件',d:1},
  {a:'把作業寫完',b:'可以玩電腦',c:['只有','才'],t:'條件',d:2},
- {a:'爸爸一邊開車',b:'一邊聽廣播',c:['一邊','一邊'],t:'並列',d:1},
+ {s1:'爸爸',a:'開車',b:'聽廣播',c:['一邊','一邊'],t:'並列',d:1},
  {a:'早點到學校',b:'姐姐天沒亮就出門了',c:['為了',''],t:'目的',d:2},
- {a:'颳風下雨',b:'爺爺每天去公園散步',c:['無論','都'],t:'條件',d:2},
+ {a:'颳風下雨',s2:'爺爺每天',b:'去公園散步',c:['無論','都'],t:'條件',d:2},
  {a:'考了一百分',b:'不能驕傲',c:['即使','也'],t:'假設',d:3},
- {a:'這家店的麵包好吃',b:'價格便宜',c:['既','又'],t:'並列',d:2},
- {a:'他沒有遲到',b:'公車壞在半路上',c:['不是','而是'],t:'並列',d:3},
+ {s1:'這家店的麵包',a:'好吃',b:'便宜',c:['既','又'],t:'並列',d:2},
+ {a:'他故意遲到',b:'公車壞在半路上',c:['不是','而是'],t:'並列',d:3},
  {a:'松鼠先生失敗了很多次',b:'他一直沒有放棄',c:['雖然','但是'],t:'轉折',d:1},
- {a:'珊瑚礁被破壞',b:'海洋生物會失去家園',c:['如果','就'],t:'假設',d:2},
+ {a:'珊瑚礁被破壞',s2:'海洋生物',b:'會失去家園',c:['如果','就'],t:'假設',d:2},
  {a:'大家同心協力',b:'把老虎趕走了',c:['因為','所以'],t:'因果',d:1},
  {a:'愛麗絲喝了果汁',b:'身體縮小了',c:['因為','所以'],t:'因果',d:1}];
 // 危橋修復：{s 句子（用到錯的關聯詞）, bad 錯詞, good 正確詞, o 其他選項, why, d}
@@ -1013,14 +1013,14 @@ const G1={
 const strip=w=>w.replace(/[\[\]]/g,'');
 const keyCh=w=>(w.match(/\[(.)\]/)||[])[1];
 const holeW=w=>w.replace(/\[(.)\]/,'□');
-function pWords(){const out=[];CHARS[VER].P.forEach(([ch,rs])=>rs.forEach(([z,w])=>out.push({ch,z,w,rs:rs.map(r=>r[0])})));return out}
+function pWords(){const out=[];CHARS[VER].P.forEach(([ch,rs])=>rs.forEach(([z,w,q,skip])=>{if(!skip)out.push({ch,z,w,q,rs:rs.map(r=>r[0])})}));return out}
 function gSize(lv){return CHARS[VER].G.filter(g=>lv===1?g.length<=3:true)}
 const G2={
  zhuyin(lv,n){return Array.from({length:n},()=>box=>{const ws=[];const used=new Set();for(const x of shuffle(pWords())){if(used.has(x.z)||ws.length>=2+lv)continue;used.add(x.z);ws.push(x)}
   return matchQ(box,{q:'把詞語蘑菇和正確的注音配成一對，就能消除蘑菇！（紅字要念什麼？）',pairs:ws.map(x=>[x.w,x.z]),ex:'同一個字在不同詞語裡，讀音可能不一樣。',resc:i=>({q:'「'+mark(ws[i].w)+'」的紅字念什麼？',a:ws[i].z,o:ws[i].rs.filter(z=>z!==ws[i].z)})})})},
  sortm(lv,n){return pick(gSize(lv).filter(g=>new Set(g.map(keyCh)).size===g.length),n).map(g=>box=>matchQ(box,{q:'這些字長得好像！把字菇菇搬到正確的詞語裡：',pairs:g.map(w=>[keyCh(w),holeW(w)]),ex:'正確：'+g.map(strip).join('、'),resc:i=>({q:'「'+holeW(g[i])+'」的空格要填哪個字？',a:keyCh(g[i]),o:g.map(keyCh).filter(c=>c!==keyCh(g[i]))})}))},
  poly(lv,n){return pick(pWords(),n).map(x=>box=>{let o=x.rs.filter(z=>z!==x.z);if(lv>=2){const fake=x.z.replace(/[ˊˇˋ˙]/g,'')+(x.z.includes('ˋ')?'ˊ':'ˋ');if(!x.rs.includes(fake)&&fake!==x.z)o.push(fake)}
-  return chooseQ(box,{q:'多音字變身術：精靈站在「'+mark(x.w)+'」裡，紅字要念什麼？',o,a:x.z,ex:'「'+x.ch+'」在「'+strip(x.w)+'」念 '+x.z+'。'})})},
+  return chooseQ(box,{q:'多音字變身術：'+(x.q?esc(x.q)+'<br>':'')+'精靈站在「'+mark(x.w)+'」裡，紅字要念什麼？',o,a:x.z,ex:'「'+x.ch+'」在「'+strip(x.w)+'」念 '+x.z+'。',why:Object.fromEntries(o.map(z=>[z,'「'+x.ch+'」在「'+strip(x.w)+'」不念 '+z+'，要念 '+x.z+'。']))})})},
  bomb(lv,n){const G=CHARS[VER].G;return Array.from({length:n},()=>box=>{const gs=pick(G,3);const bi=Math.random()*3|0;const g=gs[bi];const wi=g.findIndex(w=>keyCh(w)&&g.some(v=>keyCh(v)!==keyCh(w)));const w=g[wi];const right=keyCh(w);const wrongC=g.map(keyCh).find(c=>c!==right);
   const words=gs.map((gg,i)=>i===bi?w.replace('['+right+']',wrongC):strip(pick(gg,1)[0]));const toks=[];let badIdx=-1;
   words.forEach((ww,i)=>{if(i)toks.push('、');[...ww].forEach((c,j)=>{if(i===bi&&c===wrongC&&badIdx<0&&ww.indexOf(wrongC)===j)badIdx=toks.length;toks.push(c)})});
@@ -1046,19 +1046,19 @@ const G3={
  broken(lv,n){return pick(byLv(WORD_MIX,lv,x=>x[4]),n).map(x=>box=>{const wrong=x[2][0];const [pre,post]=x[0].split('＿');const cut=s=>s.match(/.{1,4}/g)||[];const toks=[...cut(pre),wrong,...cut(post)];
   return fixQ(box,{q:'失控實驗體把語詞弄錯了！點出用錯的語詞：',toks,bad:cut(pre).length,good:x[1],o:[wrong,x[2][1]],why:x[3]})})}};
 /* ---- 04 複句連接橋 ---- */
-const cjs=x=>(x.c[0]?x.c[0]:'')+x.a+'，'+(x.c[1]?x.c[1]:'')+x.b+'。';
+const cjsL=x=>(x.s1||'')+(x.c[0]||'')+x.a+'，',cjsR=x=>(x.s2||'')+(x.c[1]||'')+x.b+'。',cjs=x=>cjsL(x)+cjsR(x);
 const CJWHY={因果:'前面是原因，後面是結果。',轉折:'後面的意思和前面相反或出乎意料。',遞進:'後面比前面更進一層。',假設:'先假設一個情況，再說結果。',條件:'前面是條件，有這個條件才會有後面的結果。',並列:'兩件事同時存在或對比，沒有誰先誰後。',目的:'前面說要達成的目標，後面是做法。'};
 const G4={
  parts(lv,n){return Array.from({length:n},()=>box=>{const ps=[],backs=new Set(),fronts=new Set();for(const c of shuffle(CONJ)){if(backs.has(c[1])||fronts.has(c[0])||c[1].startsWith('（')||ps.length>=3+lv)continue;backs.add(c[1]);fronts.add(c[0]);ps.push(c)}
   return matchQ(box,{q:'關聯詞零件庫：把會一起出現的關聯詞配成一組橋梁零件！',pairs:ps.map(c=>[c[0]+'…',c[1]+'…']),ex:'這些關聯詞常常成對出現。'})})},
- link(lv,n){return Array.from({length:n},()=>box=>{const xs=pick(byLv(COMPLEX,lv),2+lv);return matchQ(box,{q:'複句連連橋：把合理的前半句和後半句接起來，讓精靈過橋！',pairs:xs.map(x=>[(x.c[0]||'')+x.a+'，',(x.c[1]||'')+x.b+'。']),ex:'接好的句子要前後意思通順。'})})},
- build(lv,n){return pick(byLv(COMPLEX,lv),n).map(x=>box=>{const ans=[x.c[0],x.a+'，',x.c[1],x.b+'。'].filter(Boolean);const dec=pick(CONJ.map(c=>c[1]).filter(c=>!ans.includes(c)&&!c.startsWith('（')),lv>1?1:0);
+ link(lv,n){return Array.from({length:n},()=>box=>{const xs=pick(byLv(COMPLEX,lv),2+lv);return matchQ(box,{q:'複句連連橋：把合理的前半句和後半句接起來，讓精靈過橋！',pairs:xs.map(x=>[cjsL(x),cjsR(x)]),ex:'接好的句子要前後意思通順。'})})},
+ build(lv,n){return pick(byLv(COMPLEX,lv),n).map(x=>box=>{const ans=[x.s1,x.c[0],x.a+'，',x.s2,x.c[1],x.b+'。'].filter(Boolean);const dec=pick(CONJ.map(c=>c[1]).filter(c=>!ans.includes(c)&&!c.startsWith('（')),lv>1?1:0);
   return assembleQ(box,{q:'句子工程師：把零件組成一個通順的句子（'+x.t+'複句）。',ans,dec,small:true,ex:cjs(x)})})},
  repair(lv,n){return pick(byLv(BADCONJ,lv),n).map(x=>box=>{const i=x.s.indexOf(x.bad);const pre=x.s.slice(0,i),post=x.s.slice(i+x.bad.length);const cut=s=>s.split(/(?<=，)/).flatMap(t=>t.match(/.{1,5}/g)||[]);const toks=[...cut(pre),x.bad,...cut(post)];
   return fixQ(box,{q:'危橋修復隊：這座橋有一個關聯詞用錯了，點出它！',toks,bad:cut(pre).length,good:x.good,o:x.o,why:x.why})})},
  fork(lv,n){return pick(byLv(COMPLEX,lv),n).map(x=>box=>{const o=pick(CJ_TYPES.filter(t=>t!==x.t),lv);return chooseQ(box,{q:'複句岔路口：這是哪一種複句？選對路才能前進！<br><b>'+esc(cjs(x))+'</b>',o,a:x.t,two:true,ex:x.t+'複句：'+CJWHY[x.t],why:Object.fromEntries(o.map(t=>[t,t+'複句是「'+CJWHY[t]+'」這句不是。']))})})},
  pairfill(lv,n){return pick(byLv(COMPLEX,lv).filter(x=>x.c[1]),n).map(x=>box=>{const a=x.c[0]+'…'+x.c[1];const o=pick(CONJ.filter(c=>c[0]!==x.c[0]&&!c[1].startsWith('（')),2).map(c=>c[0]+'…'+c[1]);
-  return chooseQ(box,{q:'造橋：選出最適合的一組關聯詞。<br>（　）'+esc(x.a)+'，（　）'+esc(x.b)+'。',o,a,ex:cjs(x)})})},
+  return chooseQ(box,{q:'造橋：選出最適合的一組關聯詞。<br>'+esc(x.s1||'')+'（　）'+esc(x.a)+'，'+esc(x.s2||'')+'（　）'+esc(x.b)+'。',o,a,ex:cjs(x)})})},
  judge(lv,n){return pick(BADCONJ,n).map(x=>box=>{const good=Math.random()<.5;const s=good?x.s.replace(x.bad,x.good):x.s;
   return chooseQ(box,{q:'這句話的關聯詞用得合理嗎？<br><b>'+esc(s)+'</b>',o:['不合理'],a:good?'合理':'不合理',two:true,noLeaf:true,ex:good?'用「'+x.good+'」是對的。':x.why}).then(v=>v)})}};
 G4.judge=(lv,n)=>pick(BADCONJ,n).map(x=>box=>{const good=Math.random()<.5;const s=good?x.s.replace(x.bad,x.good):x.s;const a=good?'合理':'不合理';return chooseQ(box,{q:'這句話的關聯詞用得合理嗎？<br><b>'+esc(s)+'</b>',o:[good?'不合理':'合理'],a,two:true,noLeaf:true,ex:good?'用「'+x.good+'」是對的。':x.why})});
