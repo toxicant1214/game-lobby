@@ -62,6 +62,6 @@
 
 ## 網站主機（2026-12-16 起）
 
-- 正式網站：https://gamebook-beast.pages.dev （Cloudflare Pages，main 的 `遊戲` 資料夾，push 到 main 就上線）。免費、流量不限、每月可部署 500 次。
+- 正式網站：https://gamebook-beast.com （pi 2026-12-17 在 Cloudflare 買的網域，接到 Cloudflare Pages 專案 gamebook-beast；備用網址 gamebook-beast.pages.dev）。main 的 `遊戲` 資料夾，push 到 main 就上線。免費、流量不限、每月可部署 500 次。
 - 舊網址 gamebook-beast.netlify.app 只負責轉址到新網址（`netlify-redirect/`），`netlify.toml` 設定成平常不部署，因為 Netlify 每次正式部署扣 15 點、2026-12 額度用完網站被關過。不要把 netlify.toml 改回發布 `遊戲`。
 - Netlify 的 deploy-preview 網址已經沒有用了，一律用 Cloudflare 的預覽網址。
