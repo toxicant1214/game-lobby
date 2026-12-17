@@ -65,4 +65,5 @@
 - 正式網站：https://gamebook-beast.com （pi 2026-12-17 在 Cloudflare 買的網域，接到 Cloudflare Pages 專案 gamebook-beast；備用網址 gamebook-beast.pages.dev）。main 的 `遊戲` 資料夾，push 到 main 就上線。免費、流量不限、每月可部署 500 次。
 - 備用網址 gamebook-beast.pages.dev 由 `functions/_middleware.js` 301 轉到 gamebook-beast.com（PR 預覽的子網域不轉）；`遊戲/_routes.json` 讓圖片、js 不經過這段程式，省 Workers 免費額度。
 - 舊網址 gamebook-beast.netlify.app 只負責轉址到新網址（`netlify-redirect/`），`netlify.toml` 設定成平常不部署，因為 Netlify 每次正式部署扣 15 點、2026-12 額度用完網站被關過。不要把 netlify.toml 改回發布 `遊戲`。
-- Netlify 的 deploy-preview 網址已經沒有用了，一律用 Cloudflare 的預覽網址。
+- Netlify 的 deploy-preview 網址已經沒有用了（打不開），一律用 Cloudflare 的預覽網址。
+- 自己要打開預覽檢查時：雲端環境的網路白名單只有 gamebook-beast.com 和 gamebook-beast.pages.dev，沒有 `*.gamebook-beast.pages.dev`，所以 curl 打不開分支預覽；改用雲端瀏覽器（remote-browser 工具）打開，2026-12-17 測過可以。
