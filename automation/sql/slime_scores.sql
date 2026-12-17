@@ -118,5 +118,5 @@ end $function$;
 grant execute on function public.admin_reset_game(text, text) to anon;
 
 -- 老師查看頁的遊戲清單
-insert into public.game_levels(game, title, levels) values ('slime', '實驗室失控中！（五上自然）', 5)
+insert into public.game_levels(game, title, levels) values ('slime', '實驗室失控中！水溶液篇（五上自然）', 5)
 on conflict (game) do update set title = excluded.title, levels = excluded.levels;
