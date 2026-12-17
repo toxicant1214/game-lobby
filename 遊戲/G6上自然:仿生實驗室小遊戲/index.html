@@ -465,13 +465,20 @@ details.miss li{margin:6px 0;line-height:1.5}
 .spot2.hot,.spot2.cand{background:#FFF0B8;border-style:solid}
 .map .cagepic{transition:opacity .6s}.map .cagepic.gone{opacity:0}
 
-.linkl{position:absolute;inset:0;width:100%;height:100%;transform:none!important;pointer-events:none;z-index:1}
+.lwrap{position:relative;width:min(100%,380px);margin:4px auto 8px}
+.zoomv{position:relative;aspect-ratio:1/1;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 50% 45%,#FFFFFF,#E4F2EE);box-shadow:0 3px 0 var(--sh)}
+.zoomv img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.zoomv .dot2{position:absolute;transform:translate(-50%,-50%)}
+.zoomv .tdn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tdo{fill:#FBF8EF;stroke:#8a6a4f;stroke-width:.8;stroke-linejoin:round}.tdl{stroke:#d9cfbd;stroke-width:.5;fill:none}
+.ztag{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.9);border-radius:10px;padding:3px 9px;font-size:13px;color:#456}
+.lkrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:26px}
+.linkl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 .linkl .ln2{stroke:#2EAF6B;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;animation:draw .5s ease-out}
 @keyframes draw{from{opacity:0}}
-.lk{width:31%;font-size:12px;line-height:1.35;background:#fff;border:3px solid var(--leaf);border-radius:12px;padding:5px 7px;cursor:grab;touch-action:none;user-select:none;z-index:3;box-shadow:0 3px 0 var(--sh)}
+.lk{position:relative;font-size:12px;line-height:1.35;background:#fff;border:3px solid var(--leaf);border-radius:12px;padding:5px 7px;cursor:grab;touch-action:none;user-select:none;z-index:3;box-shadow:0 3px 0 var(--sh)}
 .lk b{display:block;font-family:var(--display);font-size:17px;font-weight:400}.lk small{display:block;font-size:12px;color:#456}.lk small b{display:inline;font:inherit;font-weight:700;color:var(--leaf)}
 .lk.sel{outline:4px solid var(--sky)}.lk.done{border-color:#2EAF6B;background:#E9F8EF;cursor:default}
-.dot2{width:28px;height:28px;font-size:14px;border-radius:50%;background:var(--coral);color:#fff;font-weight:700;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;z-index:3;animation:pulse 1.4s infinite}
+.dot2{width:30px;height:30px;font-size:15px;border-radius:50%;background:var(--coral);color:#fff;font-weight:700;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;z-index:3;animation:pulse 1.4s infinite}
 .dot2.cand,.dot2.hot{background:var(--sun-d)}.dot2.done{background:#2EAF6B;animation:none}
 </style>
 </head><body style="margin:0">
@@ -589,19 +596,28 @@ const WORLDS=[
 /* ====== 第 1 關：肌肉與骨骼動力室 ====== */
 /* 連連看：名稱連到手臂上的位置 */
 function linkArm(ctx,box,fb,pts){return new Promise(res=>{
-  const svg=sv('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none',class:'linkl'});box.append(svg);
-  const M=[{k:'muscle',t:'肌肉',d:'紅色、有彈性，會<b>收縮和舒張</b>，拉動骨骼。',dx:64,dy:21,ok:'連對了！<b>肌肉</b>會收縮、舒張，拉著骨骼讓手臂動起來。',why:'這個點是紅色、會收縮舒張的<b>肌肉</b>喔。'},
-           {k:'tendon',t:'肌腱',d:'白色、很堅韌，把<b>肌肉連到骨骼</b>上。',dx:55.5,dy:36.5,ok:'連對了！<b>肌腱</b>是肌肉和骨骼之間白色堅韌的構造，把肌肉連接到骨骼上。',why:'這個點是肌肉和骨頭之間白色的<b>肌腱</b>喔。'},
-           {k:'joint',t:'關節',d:'<b>兩根骨骼相接</b>的地方，讓手臂能彎曲。',dx:58.5,dy:43,ok:'連對了！<b>關節</b>連結兩根骨骼，裡面有軟骨當緩衝，手臂才能彎曲。',why:'這個點是兩根骨頭相接、可以彎曲的<b>關節</b>喔。'}];
-  const P=[[17,10],[17,29],[80,76]];const L=shuffle(M).map((l,i)=>Object.assign({},l,{x:P[i][0],y:P[i][1]}));
-  const D=shuffle(L.slice()).map((l,i)=>{const d=el('div',{class:'dot2',html:String(i+1)});box.put(d,l.dx,l.dy);d.k=l.k;return d});
+  /* 放大手肘：顯示原圖 x 30–80%、y 14% 起的正方形區域（放大 2 倍） */
+  const X0=30,Y0=14,Z=2,R=360/251,zx=x=>(x-X0)*Z,zy=y=>(y-Y0)*Z*R;
+  const wrap=el('div',{class:'lwrap'}),zv=el('div',{class:'zoomv'}),im=el('img',{src:IMG('arm_straight'),alt:'',draggable:'false'});
+  im.style.width=Z*100+'%';im.style.left=-X0*Z+'%';im.style.top=-Y0*Z*R+'%';const tsv=sv('svg',{viewBox:'0 0 100 100',class:'tdn'});tsv.append(sv('path',{d:'M55.3 57 L61.7 60 Q54 72 48.2 84.5 Q46.8 86.5 45.8 83.5 Q50.5 70 55.3 57Z',class:'tdo'}),sv('path',{d:'M58.5 60.5 Q53 71 47.2 82',class:'tdl'}));
+  zv.append(im,tsv,el('div',{class:'ztag'},'🔍 手肘放大圖'));
+  const row=el('div',{class:'lkrow'}),svg=sv('svg',{class:'linkl'});wrap.append(zv,row,svg);
+  box.style.display='none';box.after(wrap);
+  const M=[{k:'muscle',t:'肌肉',d:'紅色、有彈性，會<b>收縮和舒張</b>，拉動骨骼。',zx:68,zy:23,ok:'連對了！<b>肌肉</b>會收縮、舒張，拉著骨骼讓手臂動起來。',why:'這個點是紅色、會收縮舒張的<b>肌肉</b>喔。'},
+           {k:'tendon',t:'肌腱',d:'白色、很堅韌，把<b>肌肉連到骨骼</b>上。',zx:51.5,zy:72,ok:'連對了！<b>肌腱</b>是肌肉和骨骼之間白色堅韌的構造，把肌肉連接到骨骼上。',why:'這個點是肌肉和骨頭之間白色的<b>肌腱</b>喔。'},
+           {k:'joint',t:'關節',d:'<b>兩根骨骼相接</b>的地方，讓手臂能彎曲。',zx:60,zy:85,ok:'連對了！<b>關節</b>連結兩根骨骼，裡面有軟骨當緩衝，手臂才能彎曲。',why:'這個點是兩根骨頭相接、可以彎曲的<b>關節</b>喔。'}];
+  const L=shuffle(M.slice());
+  const D=shuffle(M.slice()).map((l,i)=>{const d=el('div',{class:'dot2',html:String(i+1)});d.style.left=l.zx+'%';d.style.top=l.zy+'%';zv.append(d);d.k=l.k;return d});
+  const pairs=[];const draw=()=>{const w=wrap.getBoundingClientRect();svg.innerHTML='';pairs.forEach(([n,d])=>{const a=n.getBoundingClientRect(),c=d.getBoundingClientRect();
+    svg.append(sv('line',{x1:a.left+a.width/2-w.left,y1:a.top-w.top+2,x2:c.left+c.width/2-w.left,y2:c.top+c.height/2-w.top,class:'ln2'}))})};
+  addEventListener('resize',draw);
   let left=L.length;
-  L.forEach(l=>{const n=el('div',{class:'lk',html:'<b>'+l.t+'</b><small>'+l.d+'</small>'});box.put(n,l.x,l.y);if(AUTOTEST)n.dataset.k=l.k;
+  L.forEach(l=>{const n=el('div',{class:'lk',html:'<b>'+l.t+'</b><small>'+l.d+'</small>'});row.append(n);if(AUTOTEST)n.dataset.k=l.k;
     dropOn(n,D,d=>{if(n.classList.contains('done')||d.classList.contains('done'))return;D.forEach(x=>x.classList.remove('cand'));
       if(d.k===l.k){n.classList.add('done');d.classList.add('done');sfx(true);ctx.tick(pts,pts);say(fb,'✔ '+l.ok,1);
-        svg.append(sv('line',{x1:l.x,y1:l.y,x2:l.dx,y2:l.dy,class:'ln2'}));if(--left===0)res()}
+        pairs.push([n,d]);draw();if(--left===0)res()}
       else{const w=M.find(m=>m.k===d.k);ctx.pen(50,l.t+'的位置連錯了：'+strip(w.why));sfx(false);shake(n);say(fb,'✘ 扣 50 分。'+w.why)}})});
-  window.__solve=()=>{box.querySelectorAll('.lk:not(.done)').forEach(n=>{n.click();D.find(d=>d.k===n.dataset.k).click()})};
+  window.__solve=()=>{row.querySelectorAll('.lk:not(.done)').forEach(n=>{n.click();D.find(d=>d.k===n.dataset.k).click()})};
 })}
 function armGame(ctx){return new Promise(async res=>{
   const ck=head(ctx,'任務 A　手臂動力模擬器','拉手掌、連連看');const S=ctx.stage;
@@ -629,7 +645,7 @@ function armGame(ctx){return new Promise(async res=>{
     slots:[{node:in2,ans:'r',q:'手臂伸直時的內側肌肉',ok:'伸直時內側肌肉<b>舒張</b>，換它放鬆了。',why:'手臂伸直時，內側肌肉放鬆變長，是<b>舒張</b>。'},
            {node:out2,ans:'c',q:'手臂伸直時的外側肌肉',ok:'外側肌肉<b>收縮</b>，把前臂拉直！兩組肌肉一收一放，手臂才能彎曲和伸直。',why:'手臂伸直靠外側肌肉用力變短，是<b>收縮</b>。',onOk:()=>glow2.classList.add('on')}]});
   bank.innerHTML='';[in2,out2,glow2].forEach(x=>x.remove());
-  g.say('最後來<b>連連看</b>：讀一讀三張卡片的介紹，先點卡片，再點手臂上它所在的<b>圓點</b>（也可以直接拖過去），連出一條線！');
+  g.say('最後來<b>連連看</b>：讀一讀下面三張卡片，先點卡片，再點放大圖上它所在的<b>圓點</b>（也可以直接拖過去），連出一條線！');
   await linkArm(ctx,box,fb,100);
   ck.stop();g.say('🎉 骨骼撐住身體，肌肉靠<b>收縮與舒張</b>拉動骨骼，肌腱和關節一起合作，我們才能活動！','ok');window.__solve=null;nextBtn(S,'下一步 →',res);
 })}
