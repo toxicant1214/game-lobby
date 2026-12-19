@@ -82,6 +82,14 @@ td.name{font-weight:700}
     <div class="row">
       <div><label for="game">遊戲</label><select id="game"><option value="all">全部遊戲</option></select></div>
       <div><label for="q">找名字或代碼</label><input id="q" type="search" placeholder="例如：王小明"></div>
+      <div><label for="sort">排序</label><select id="sort">
+        <option value="last">最近玩的在最上面</option>
+        <option value="first">最早玩的在最上面</option>
+        <option value="name">依姓名</option>
+        <option value="plays">玩最多次的在上面</option>
+        <option value="passed">過最多關的在上面</option>
+        <option value="best">總分最高的在上面</option>
+      </select></div>
     </div>
     <div class="stats" id="stats"></div>
     <p class="msg" id="msg" aria-live="polite"></p>
@@ -123,7 +131,7 @@ const SUPABASE_URL = "https://wbxpqyrkgdaqvtsmijoe.supabase.co";
 const SUPABASE_KEY = "sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
 const $ = id => document.getElementById(id);
 const say = (t, cls) => { $('msg').textContent = t; $('msg').className = 'msg ' + (cls || ''); };
-let PASS = '', ROWS = [], SORT = 'name';
+let PASS = '', ROWS = [], SORT = 'last';
 
 async function rpc(fn, args){
   const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method:'POST',
@@ -154,7 +162,8 @@ const SORTERS = {
   passed:(a,b) => b.passed_levels/b.levels - a.passed_levels/a.levels,
   clr:   (a,b) => (b.cleared?1:0) - (a.cleared?1:0),
   best:  (a,b) => b.total_best - a.total_best,
-  last:  (a,b) => String(b.last_played).localeCompare(String(a.last_played))
+  last:  (a,b) => String(b.last_played||'').localeCompare(String(a.last_played||'')),
+  first: (a,b) => String(a.last_played||'9').localeCompare(String(b.last_played||'9'))
 };
 
 function render(){
@@ -223,7 +232,7 @@ async function loadTw(){
 }
 function renderTw(){
   const q=$('q').value.trim().toUpperCase();
-  const rows=TW.filter(r=>!q||r.name.toUpperCase().includes(q)||r.code.includes(q));
+  const rows=TW.filter(r=>!q||r.name.toUpperCase().includes(q)||r.code.includes(q)).sort(SORT==='first'?SORTERS.first:SORTERS.last);
   $('twStats').innerHTML=`<span><b>${rows.length}</b>位孩子玩過</span><span><b>${rows.filter(r=>r.chapters>=41).length}</b>位全部完成</span>`;
   $('twBody').innerHTML=rows.length?rows.map(r=>`<tr><td class="name">${esc(r.name)}</td><td data-l="代碼">${esc(r.code)}</td><td data-l="玩到">${esc(twWhere(r.done_chs||[]))}</td><td class="num" data-l="完成">${r.chapters} / 41</td><td class="num" data-l="星星">${r.stars} / 123</td><td class="num" data-l="史料卡">${r.cards}</td><td class="num" data-l="魔王">${r.bosses} / 8</td><td class="num" data-l="錯題">${twWbLeft(r.wb)}</td><td data-l="最後玩">${fmt(r.last_played)}</td></tr>`).join('')
     :`<tr><td colspan="9">${q?'找不到這個名字。':'還沒有孩子玩過。'}</td></tr>`;
@@ -236,7 +245,8 @@ $('login').addEventListener('submit', e => { e.preventDefault(); login($('pass')
 $('game').addEventListener('change', load);
 $('q').addEventListener('input', render);
 $('reload').addEventListener('click', load);
-$('head').addEventListener('click', e => { const th = e.target.closest('th'); if(th){ SORT = th.dataset.k; render(); } });
+$('head').addEventListener('click', e => { const th = e.target.closest('th'); if(th){ SORT = th.dataset.k; $('sort').value = [...$('sort').options].some(o=>o.value===SORT) ? SORT : ''; render(); } });
+$('sort').addEventListener('change', () => { if($('sort').value){ SORT = $('sort').value; render(); renderTw(); } });
 $('csv').addEventListener('click', () => {
   const head = ['姓名','代碼','遊戲','玩了幾次','過關','關卡數','全破','最高總分','最後玩'];
   const lines = ROWS.slice().sort(SORTERS[SORT]).map(r => [r.name, r.code, r.title, r.plays, r.passed_levels, r.levels,
