@@ -301,7 +301,8 @@ function render(){
 function renderClasses(){
   $('clTitle').textContent = '各班上線比例・' + periodLabel();
   const cs = new Set(KIDS.map(k => k.klass || NOCLASS));
-  const order = CLASSES.concat([...cs].filter(c => c !== NOCLASS && !CLASSES.includes(c)).sort()).concat(cs.has(NOCLASS) ? [NOCLASS] : []);
+  // 沒分班的代碼都是老師，不列出來
+  const order = CLASSES.concat([...cs].filter(c => c !== NOCLASS && !CLASSES.includes(c)).sort());
   $('clBody').innerHTML = order.map(c => {
     const ks = kidsOf(c), n = classSize(c);
     const on = ks.filter(k => isOn(k.code)).length, pl = ks.filter(k => PLAYED.has(k.code)).length;
