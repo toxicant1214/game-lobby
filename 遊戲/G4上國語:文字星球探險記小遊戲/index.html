@@ -856,6 +856,7 @@ function fbBox(ok,html){return el('div',{class:'fb '+(ok?'ok':'no'),html})}
 function cheer(ok){const c=document.querySelector('.cheer');if(!c)return;c.innerHTML=spiritSvg(S?S.sp:0,3,64,ok?1:-1);if(ok){c.classList.remove('jump');void c.offsetWidth;c.classList.add('jump')}}
 function missed(r){if(!S||!r)return;S.miss.push(r)}
 function hit(ok,node){if(!S)return;if(ok){SND.ok();cheer(true);if(node)burstAt(node,8)}else{SND.no();cheer(false)}}
+if(window.bzWrapSfx)hit=bzWrapSfx(hit,'wordplanet');
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const mark=s=>esc(s).replace(/\[(.+?)\]/g,'<span class="hl">$1</span>');
 

@@ -335,6 +335,7 @@ function quiz(cfg){
     ops.addEventListener("click",function(e){
       var b=e.target.closest(".opt"); if(!b||done||b.disabled) return;
       var o=opts[+b.dataset.k];
+      if(window.bzAnswer)bzAnswer('plants',null,q.q+'（答案：'+q.opts[q.ans]+'）',o.ok,o.t);
       if(o.ok){ var g = cfg.timed ? cfg.base+Math.ceil(left)*3 : (tries===0?cfg.base:Math.round(cfg.base*0.4)); finish(g,true); }
       else {
         tries++; b.classList.add("bad"); b.disabled=true;

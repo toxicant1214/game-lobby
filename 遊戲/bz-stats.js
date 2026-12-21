@@ -44,6 +44,65 @@
       if(ans[key].length >= 60 && w !== "?") flush(game, w);
     }catch(e){}
   };
+  /* 自動記錄：遊戲每次播答對／答錯音效 sfx(true/false) 時，
+     抓畫面上最後一個看得到的題目（class="q"）和孩子剛按的按鈕。
+     題目後面接上正確答案（答對時按的那個，或答錯後畫面標出來的那個），
+     這樣「這張圖是哪個成語？」這種同樣字的題目也分得開。
+     遊戲自己呼叫 bzAnswer 的話，同一下就不重複記。 */
+  var autoT = null, seen = typeof WeakMap === "function" ? new WeakMap() : null;
+  var _bzAnswer = window.bzAnswer;
+  window.bzAnswer = function(){ if(autoT){ clearTimeout(autoT); autoT = null; } return _bzAnswer.apply(this, arguments); };
+  window.bzWrapped = [];
+  function visible(e){ return !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length); }
+  function lastVisible(sel){ var qs = document.querySelectorAll(sel); for(var i = qs.length - 1; i >= 0; i--){ if(visible(qs[i])) return qs[i]; } return null; }
+  function isPickable(e){ return e && e !== document.body && (/^(BUTTON|A|LABEL)$/.test(e.tagName) || /button|option/.test(e.getAttribute("role") || "")); }
+  /* 用法：在遊戲裡 function sfx(){...} 的下一行加
+     if(window.bzWrapSfx)sfx=bzWrapSfx(sfx,'遊戲代號'); */
+  window.bzWrapSfx = function(orig, game, sel){
+    if(typeof orig !== "function" || orig.bzWrapped) return orig;
+    window.bzWrapped.push(game);
+    var wrapped = function(ok, skip){
+      try{
+        if(typeof ok === "boolean" && skip !== 1 && get("bz_code")){
+          var qe = lastVisible(sel || ".q");
+          var ae = document.activeElement, pick = isPickable(ae) ? txt(ae, 60) : "";
+          if(qe){
+            if(autoT) clearTimeout(autoT);
+            autoT = setTimeout(function(){
+              autoT = null;
+              var q = txt(qe, 150), key = game + "|?";
+              if(!q) return;
+              if(q.length < 30){   // 題目太短（例如「這句有沒有用到設問？」），把旁邊的句子一起記
+                [qe.nextElementSibling, qe.previousElementSibling].some(function(sib){
+                  if(!sib || !visible(sib) || sib.querySelector("button") || /^(BUTTON|IMG|SVG)$/i.test(sib.tagName)) return false;
+                  var c = txt(sib, 80); if(c.length < 4) return false;
+                  q = q + "｜" + c; return true;
+                });
+              }
+              var right = ok ? pick : "";
+              if(!ok){
+                var oks = document.querySelectorAll("button.ok,[role=button].ok,.opt.ok,.choice.ok,button.right,button.correct");
+                for(var i = 0; i < oks.length; i++){ if(visible(oks[i]) && oks[i] !== ae){ right = txt(oks[i], 60); break; } }
+              }
+              var item = { q: q, ok: ok, a: pick };
+              var rec = seen && seen.get(qe);
+              if(!rec || rec.q !== q){ rec = { q: q, items: [] }; if(seen) seen.set(qe, rec); }
+              rec.items.push(item);
+              if(right && right.length <= 40){
+                rec.items.forEach(function(it){ if(it.q === q) it.q = q + "（答案：" + right + "）"; });
+                rec.items = [];
+              }
+              (ans[key] || (ans[key] = [])).push(item);
+            }, 0);
+          }
+        }
+      }catch(e){}
+      return orig.apply(this, arguments);
+    };
+    wrapped.bzWrapped = true;
+    return wrapped;
+  };
+  window.bzPendingAnswers = function(){ return ans; };
   window.bzFlushAnswers = function(){ flush(null, null, true); };
   addEventListener("pagehide", function(){ flush(null, null, true); });
   document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") flush(null, null, true, true); });

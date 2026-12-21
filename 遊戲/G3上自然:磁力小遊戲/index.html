@@ -121,6 +121,8 @@ const NS='http://www.w3.org/2000/svg';
 function svg(viewBox,inner){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',viewBox);s.innerHTML=inner;return s}
 let actx=null;
 function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+if(window.bzWrapSfx)sfx=bzWrapSfx(sfx,'force');
+
 function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;function f(now){let p=reduce?1:Math.min(1,(now-t0)/ms);fn(p);if(p<1)requestAnimationFrame(f);else res()}requestAnimationFrame(f)})}
 const ease=p=>1-Math.pow(1-p,3);
 
@@ -278,7 +280,7 @@ function finish(i,score,max,secs){
     up,
     el('p',{},msg),
     el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<3&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一個世界'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
-  sfx(st>0);
+  sfx(st>0,1);
 }
 
 /* 題目卡：單選 / 複選，回傳是否答對 */
@@ -295,7 +297,7 @@ function ask(parent,{q,opts,ans,explain,multi=false,tag,onAnswer}){
       done=true;
       const ok=multi?(sel.size===good.size&&[...sel].every(x=>good.has(x))):sel.has(ans);
       Object.entries(btns).forEach(([k,b])=>{k=+k;b.disabled=true;b.style.opacity=1;b.classList.remove('sel');if(good.has(k))b.classList.add('ok');else if(sel.has(k))b.classList.add('bad')});
-      sfx(ok);if(onAnswer)onAnswer(ok);
+      sfx(ok);if(window.bzAnswer)bzAnswer('force',null,(typeof q==='object'?q.textContent:q),ok,[...sel].map(i=>typeof opts[i]==='object'?opts[i].textContent:opts[i]));if(onAnswer)onAnswer(ok);
       box.append(el('div',{class:'fb '+(ok?'ok':'bad')},(ok?'答對了！':'差一點！')+(explain?' '+explain:'')));
       const nx=el('button',{onclick:()=>{box.remove();res(ok)}},'下一步 →');
       if(okBtn)okBtn.remove();
@@ -494,7 +496,7 @@ async function magnetWorld(ctx){
   if(!ctx.alive())return max;
   const bonus=got>=8?Math.min(10,Math.floor(leftT/2)):0;ctx.add(got*3+bonus);pg();
   note.textContent=got>=8?'全部吸起來了！還剩 '+Math.ceil(leftT)+' 秒，時間加分 '+bonus+' 分。':'時間到！吸起 '+got+' 個鐵製品。';
-  sfx(got>=8);
+  sfx(got>=8,1);
   const qa=el('div');S.append(qa);
   await Q(qa,{tag:'想一想',q:'為什麼十元硬幣和鋁罐吸不起來？',opts:['它們不是鐵製品','它們太重了','磁鐵沒電了'],ans:0,explain:'磁鐵只能吸住鐵製品，這種吸引的力量叫做磁力。'});
   await Q(qa,{tag:'想一想',q:'「金屬做的東西，都會被磁鐵吸住。」這句話對嗎？',opts:['○ 對','× 錯'],ans:1,explain:'鋁罐、十元硬幣也是金屬，但不是鐵製品，所以吸不起來。'});
