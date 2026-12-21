@@ -146,8 +146,6 @@ details summary{cursor:pointer;color:var(--ink-soft);font-size:14px}
         <thead><tr><th>班級</th><th>全班人數</th><th>有代碼</th><th>期間內上線</th><th>期間內玩過遊戲</th><th>平均上線天數</th><th>平均每人玩過</th></tr></thead>
         <tbody id="ovClasses"></tbody>
       </table></div>
-      <h3 id="idleTitle">這段期間沒有上線的孩子</h3>
-      <div class="chips" id="idleKids"></div>
     </section>
 
     <!-- 遊戲完成 -->
@@ -354,12 +352,6 @@ function renderOverview(){
       <td class="num" data-l="平均上線">${r1(ks.reduce((s, k) => s + (ONLINE[k.code] || 0), 0) / (n || 1))} 天</td>
       <td class="num" data-l="平均每人玩過">${r1(ks.reduce((s, k) => s + (gamesBy[k.code] || new Set()).size, 0) / (n || 1))} 個遊戲</td></tr>`;
   }).join('') || '<tr><td colspan="7" class="empty">還沒有孩子。</td></tr>';
-  const idle = kids.filter(k => !isOn(k)).sort((a,b) => String(b.last_seen||'').localeCompare(String(a.last_seen||'')));
-  const noCode = Math.max(0, N - kids.length);
-  $('idleTitle').textContent = `這段期間沒有上線的孩子（${idle.length + noCode} 人）`;
-  $('idleKids').innerHTML = (idle.length ? idle.map(k => `<span class="chip" title="最後上線 ${fmt(k.last_seen)}">${esc(k.name)}${$('klass').value==='all' && k.klass ? '・' + esc(k.klass) : ''}<span class="dim">　${k.last_seen ? fmt(k.last_seen).split(' ')[0] : '沒上線過'}</span></span>`).join('') : '')
-    + (noCode ? `<span class="chip rust">另外 ${noCode} 人還沒有代碼</span>` : '')
-    || '<span class="note">全部都有上線 👍</span>';
 }
 
 /* ===== 遊戲完成 ===== */
