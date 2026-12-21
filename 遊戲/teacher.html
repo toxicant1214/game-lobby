@@ -90,6 +90,20 @@ details summary{cursor:pointer;color:var(--ink-soft);font-size:14px}
   .tablewrap td.wide,.tablewrap td.wr{flex:1 1 100%;white-space:normal}
   .tablewrap td.wide .meter{width:100%}
 }
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:15px}
+.crumbs a{color:var(--moss);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.crumbs span{color:var(--ink-soft)}
+td a.kid{color:var(--ink);font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.st-none{color:var(--rust);font-weight:700}
+.st-part{color:var(--ink)}
+tr.none td{background:#FBF3EF}
+.gcard{background:#fff;border:1px solid var(--line);padding:16px;display:grid;gap:10px}
+.gcard h3{margin:0}
+.gcard .meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink-soft);font-size:14px}
+.gcard .meta b{color:var(--ink);font-size:16px}
+.mini th,.mini td{padding:6px 8px;font-size:14px}
+.ok{color:var(--moss);font-weight:700}.no{color:var(--rust);font-weight:700}
+@media (max-width:640px){.tablewrap tr.none{background:#FBF3EF}.tablewrap tr.none td{background:transparent}}
 </style>
 </head>
 <body>
@@ -97,7 +111,7 @@ details summary{cursor:pointer;color:var(--ink-soft);font-size:14px}
   <a class="back" href="./index.html">← 回遊戲書房</a>
   <div>
     <h1>老師查看</h1>
-    <p class="sub">各班上線比例、每個遊戲的完成率和分數、哪一關最卡、全班最常錯的題目。</p>
+    <p class="sub">先看各班上線比例，點班級看每個孩子玩了什麼、有沒有玩完，再點孩子看他的每一關和錯題。</p>
   </div>
 
   <form class="card" id="login">
@@ -112,7 +126,6 @@ details summary{cursor:pointer;color:var(--ink-soft);font-size:14px}
   <div id="app" hidden style="display:grid;gap:20px">
     <div class="filters">
       <div class="row">
-        <div><label for="klass">班級</label><select id="klass"></select></div>
         <div><label for="period">期間</label><select id="period">
           <option value="all">全部</option>
           <option value="1">今天</option>
@@ -120,110 +133,57 @@ details summary{cursor:pointer;color:var(--ink-soft);font-size:14px}
           <option value="30">最近 30 天</option>
           <option value="custom">自選日期…</option>
         </select></div>
-        <div><label for="game">遊戲</label><select id="game"><option value="all">全部遊戲</option></select></div>
+        <div id="gameBox" hidden><label for="game">遊戲（只列這個年級的）</label><select id="game"></select></div>
       </div>
       <div class="row" id="customRow" hidden>
         <div><label for="dFrom">從</label><input id="dFrom" type="date"></div>
         <div><label for="dTo">到</label><input id="dTo" type="date"></div>
         <button type="button" id="dGo" style="flex:0 0 auto">看這段期間</button>
       </div>
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="overview" aria-selected="true">班級總覽</button>
-        <button type="button" role="tab" data-tab="games" aria-selected="false">遊戲完成</button>
-        <button type="button" role="tab" data-tab="wrong" aria-selected="false">錯題</button>
-        <button type="button" role="tab" data-tab="kids" aria-selected="false">學生名單</button>
-      </div>
+      <nav class="crumbs" id="crumbs" aria-label="目前位置"></nav>
       <p class="msg" id="msg" aria-live="polite" style="min-height:0"></p>
     </div>
 
-    <!-- 班級總覽 -->
-    <section class="card" id="tab-overview">
-      <h2 id="ovTitle">班級總覽</h2>
-      <div class="tiles" id="ovTiles"></div>
-      <h3>各班上線比例</h3>
-      <p class="sub">「上線」是這段期間至少打開遊戲書房一次。比例的分母是主任室填的<b>全班總人數</b>；沒填的班用已分到這班的代碼數。</p>
+    <!-- 第 1 層：班級列表 -->
+    <section class="card" id="v-classes">
+      <h2 id="clTitle">各班上線比例</h2>
+      <p class="sub">「上線」是這段期間至少打開遊戲書房一次。分母是主任室填的全班總人數。點班級看每個孩子。</p>
       <div class="tablewrap"><table>
-        <thead><tr><th>班級</th><th>全班人數</th><th>有代碼</th><th>期間內上線</th><th>期間內玩過遊戲</th><th>平均上線天數</th><th>平均每人玩過</th></tr></thead>
-        <tbody id="ovClasses"></tbody>
+        <thead><tr><th>班級</th><th>全班人數</th><th>這段期間上線</th><th>這段期間玩過遊戲</th></tr></thead>
+        <tbody id="clBody"></tbody>
       </table></div>
     </section>
 
-    <!-- 遊戲完成 -->
-    <section class="card" id="tab-games" hidden>
-      <h2>遊戲完成情況</h2>
-      <p class="sub">點一個遊戲，看每一關的過關率和分數。「參與」是這班有幾成孩子玩過；「全破」是每一關都過關。</p>
+    <!-- 第 2 層：班級 -->
+    <section class="card" id="v-class" hidden>
+      <h2 id="kcTitle"></h2>
+      <div class="tiles" id="kcTiles"></div>
       <div class="tablewrap"><table>
-        <thead><tr><th>遊戲</th><th>參與</th><th>全破</th><th>平均過關</th><th>平均總分</th><th>總分範圍</th></tr></thead>
-        <tbody id="gmBody"></tbody>
+        <thead><tr id="kcHead"></tr></thead>
+        <tbody id="kcBody"></tbody>
       </table></div>
-      <div id="gmDetail" hidden style="display:grid;gap:12px">
-        <h3 id="gdTitle"></h3>
-        <div class="tiles" id="gdTiles"></div>
+      <p class="note" id="kcNote"></p>
+      <div id="kcGame" hidden style="display:grid;gap:12px">
+        <h3>這班每一關的過關率</h3>
         <div class="tablewrap"><table>
-          <thead><tr><th>關卡</th><th>挑戰人數</th><th>過關率</th><th>平均要玩幾次</th><th>第一次平均分</th><th>最高分平均</th><th>分數範圍</th></tr></thead>
-          <tbody id="gdLevels"></tbody>
+          <thead><tr><th>關卡</th><th>挑戰人數</th><th>過關率</th><th>平均要玩幾次</th><th>最高分平均</th></tr></thead>
+          <tbody id="kcLevels"></tbody>
         </table></div>
-        <p class="note">過關率低、要玩很多次的關卡，就是孩子卡住的地方。「第一次平均分」比「最高分平均」低很多，表示孩子是靠多玩幾次才過的。</p>
-        <h3>還沒玩這個遊戲的孩子</h3>
-        <div class="chips" id="gdNot"></div>
+        <h3>這班最常錯的題目</h3>
+        <div class="tablewrap"><table>
+          <thead><tr><th>#</th><th>題目</th><th>答錯過</th><th>還沒答對的孩子</th><th>常見錯答</th></tr></thead>
+          <tbody id="kcWrong"></tbody>
+        </table></div>
+        <p class="note">錯題從 2026 年 12 月 21 日起才開始記錄。</p>
       </div>
+      <div class="row"><button type="button" class="ghost" id="csv" style="flex:0 0 auto">這張表下載成 Excel 檔</button></div>
     </section>
 
-    <!-- 錯題 -->
-    <section class="card" id="tab-wrong" hidden>
-      <h2>全班最常錯的題目</h2>
-      <p class="sub" id="wrongSub">依「答錯過的人數」排序。可以用上面的遊戲選單只看一個遊戲。</p>
-      <div class="tablewrap"><table>
-        <thead><tr><th>#</th><th>題目</th><th>答錯過</th><th>錯誤率</th><th>還沒答對的孩子</th><th>常見錯答</th></tr></thead>
-        <tbody id="wrBody"></tbody>
-      </table></div>
-      <p class="note">錯題從 2026 年 12 月新版上線後才開始記錄，之前玩的沒有錯題資料。「錯誤率」是所有作答裡答錯的比例；「還沒答對」是最後一次作答還是錯的孩子。</p>
-    </section>
-
-    <!-- 學生名單 -->
-    <section class="card" id="tab-kids" hidden>
-      <h2>學生名單</h2>
-      <div class="row">
-        <div><label for="q">找名字或代碼</label><input id="q" type="search" placeholder="例如：王小明"></div>
-        <div><label for="sort">排序</label><select id="sort">
-          <option value="last">最近玩的在最上面</option>
-          <option value="first">最早玩的在最上面</option>
-          <option value="name">依姓名</option>
-          <option value="klass">依班級</option>
-          <option value="plays">玩最多次的在上面</option>
-          <option value="passed">過最多關的在上面</option>
-          <option value="best">總分最高的在上面</option>
-        </select></div>
-      </div>
-      <div class="tablewrap"><table>
-        <thead><tr id="head"></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table></div>
-      <div class="row">
-        <button type="button" class="ghost" id="csv" style="flex:0 0 auto">下載成 Excel 檔</button>
-      </div>
-      <p class="note">「玩了幾次」是每玩完一關算一次。排行榜每兩個月清除時，遊玩紀錄也會一起清除（舊資料有備份），錯題紀錄會保留。</p>
-    </section>
-
-    <section class="card" id="tw" hidden>
-      <h2 style="margin:0">台灣時光探險隊・學生進度</h2>
-      <p class="sub" style="margin:0">從遊戲書房登入玩的孩子，進度存在雲端，這裡看得到每個人玩到哪裡。</p>
-      <div class="tiles" id="twStats"></div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>姓名</th><th>班級</th><th>玩到哪裡</th><th>完成章數</th><th>星星</th><th>史料卡</th><th>打倒魔王</th><th>錯題</th><th>最後玩</th></tr></thead>
-          <tbody id="twBody"></tbody>
-        </table>
-      </div>
-      <h3 style="margin:18px 0 4px">台灣時光探險隊：最常錯的題目</h3>
-      <p class="sub" style="margin:0">依「答錯過的人數」排序。孩子在遊戲裡的錯題本連續答對 2 次，才算練會。</p>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>#</th><th>題目</th><th>答錯過</th><th>還沒練會</th></tr></thead>
-          <tbody id="twWrong"></tbody>
-        </table>
-      </div>
-      <p class="note">共 41 章、8 個時代魔王，每章最多 3 顆星（滿分 123 顆）。「玩到哪裡」是完成的最後一章。</p>
+    <!-- 第 3 層：孩子 -->
+    <section class="card" id="v-kid" hidden>
+      <h2 id="kdTitle"></h2>
+      <div class="tiles" id="kdTiles"></div>
+      <div id="kdGames" style="display:grid;gap:12px"></div>
     </section>
 
     <div class="row"><button type="button" class="ghost" id="reload" style="flex:0 0 auto">重新整理</button></div>
@@ -235,8 +195,8 @@ const SUPABASE_KEY = "sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
 const $ = id => document.getElementById(id);
 const say = (t, cls) => { $('msg').textContent = t; $('msg').className = 'msg ' + (cls || ''); };
 const NOCLASS = '__none__';
-let PASS = '', TAB = 'overview', SORT = 'last', OPEN_GAME = null;
-let KIDS = [], KID = {}, LEVELS = [], ANSWERS = [], GAMES = {}, CLASSES = [], SIZES = {}, ONLINE = {}, TW = [];
+let PASS = '', VIEW = 'classes', CUR_CLASS = null, CUR_KID = null;
+let KIDS = [], KID = {}, LEVELS = [], ANSWERS = [], GAMES = {}, CLASSES = [], SIZES = {}, ONLINE = {}, TW = [], CSV = null;
 
 async function rpc(fn, args){
   const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method:'POST',
@@ -248,6 +208,7 @@ async function rpc(fn, args){
 async function rest(path){ const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, { headers:{ apikey:SUPABASE_KEY } }); return r.ok ? r.json() : []; }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = t => t ? new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const fmtD = t => t ? new Date(t).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'}) : '—';
 const pct = (a,b) => b ? Math.round(a / b * 100) : 0;
 const avg = a => a.length ? a.reduce((s,x)=>s+x,0) / a.length : 0;
 const r1 = x => Math.round(x * 10) / 10;
@@ -255,6 +216,7 @@ function meter(n, d, opts={}){
   const p = pct(n, d);
   return `<div class="meter${opts.bad && p >= opts.bad ? ' bad' : ''}" title="${n} / ${d}（${p}%）"><div class="bar"><i style="width:${p}%"></i></div><span class="t">${opts.label || `${n}/${d}`}　${p}%</span></div>`;
 }
+const tile = (k, v, s, unit) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}${unit?`<small>${unit}</small>`:''}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
 function worldName(w){
   if(w === 'boss') return '魔王關';
   if(w === 'all') return '整個遊戲';
@@ -262,19 +224,18 @@ function worldName(w){
   const m = /^w?(\d+)$/.exec(w); return m ? `第 ${m[1]} 關` : w;
 }
 function worldOrder(w){ if(w === 'boss') return 999; const m = /(\d+)/.exec(w); return m ? +m[1] : 500; }
-const tile = (k, v, s, unit) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}${unit?`<small>${unit}</small>`:''}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
 
-/* ===== 篩選 ===== */
-const kidOf = code => KID[code] || { code, name:'（代碼已停用）', klass:'' };
-function klassMatch(code){
-  const k = $('klass').value; if(k === 'all') return true;
-  const kk = kidOf(code).klass || '';
-  return k === NOCLASS ? !kk : kk === k;
+/* ===== 年級 ===== */
+const CN = { '三':3, '四':4, '五':5, '六':6 };
+function gameGrade(title){ const m = /（([三四五六])(上|下|年級)/.exec(title || ''); return m ? CN[m[1]] : null; }
+function classGrade(c){ const m = /^G(\d)/i.exec(c || ''); return m ? +m[1] : null; }
+function gradeGames(c){
+  const g = classGrade(c);
+  const list = Object.values(GAMES).filter(x => g ? gameGrade(x.title) === g : true);
+  return list.sort((a,b) => a.title.localeCompare(b.title, 'zh-Hant'));
 }
-const kidsInClass = () => KIDS.filter(k => klassMatch(k.code));
-const gameMatch = g => $('game').value === 'all' || $('game').value === g;
-const klassLabel = () => { const k = $('klass').value; return k === 'all' ? '全部班級' : k === NOCLASS ? '還沒分班' : k; };
-/* 期間：回傳台灣日期 from/to（含），null = 不限 */
+
+/* ===== 期間 ===== */
 const twDate = d => d.toLocaleDateString('sv', { timeZone:'Asia/Taipei' });
 function range(){
   const p = $('period').value, today = twDate(new Date());
@@ -282,7 +243,7 @@ function range(){
   if(p === 'custom') return { from:$('dFrom').value || null, to:$('dTo').value || null };
   return { from: twDate(new Date(Date.now() - (p - 1) * 864e5)), to: today };
 }
-const md = d => d ? d.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/') : '';
+const md = d => d ? (+d.slice(5,7)) + '/' + (+d.slice(8,10)) : '';
 function periodLabel(){
   const p = $('period').value, r = range();
   if(p === 'all') return '全部時間';
@@ -290,228 +251,186 @@ function periodLabel(){
   if(p !== 'custom') return `最近 ${p} 天（${md(r.from)}～${md(r.to)}）`;
   return r.from || r.to ? `${r.from ? md(r.from) : '最早'}～${r.to ? md(r.to) : '今天'}` : '全部時間';
 }
-/* 班級總人數：主任室有填就用填的，沒填用有代碼的人數 */
-function classSize(c){
-  const reg = KIDS.filter(k => (k.klass || NOCLASS) === c).length;
-  return c !== NOCLASS && SIZES[c] ? Math.max(SIZES[c], reg) : reg;
+function since(){ const r = range(); return r.from ? new Date(r.from + 'T00:00:00+08:00').toISOString() : null; }
+function until(){ const r = range(); return r.to ? new Date(new Date(r.to + 'T00:00:00+08:00').getTime() + 864e5).toISOString() : null; }
+
+/* ===== 共用 ===== */
+const kidOf = code => KID[code] || { code, name:'（代碼已停用）', klass:'' };
+const kidsOf = c => KIDS.filter(k => (k.klass || NOCLASS) === c).sort((a,b) => a.name.localeCompare(b.name, 'zh-Hant'));
+function classSize(c){ const reg = kidsOf(c).length; return c !== NOCLASS && SIZES[c] ? Math.max(SIZES[c], reg) : reg; }
+const className = c => c === NOCLASS ? '還沒分班' : c;
+let PLAYED = new Set();
+const isOn = code => ONLINE[code] > 0 || PLAYED.has(code);
+/* 一個孩子在一個遊戲的彙總 */
+function kidGame(code, game){
+  const ls = LEVELS.filter(l => l.code === code && l.game === game);
+  if(!ls.length) return null;
+  const G = GAMES[game], passed = ls.filter(l => l.passed).length;
+  return { levels: ls, passed, total: G ? G.levels : passed, cleared: G && passed >= G.levels,
+           best: ls.reduce((s,l) => s + l.best, 0), plays: ls.reduce((s,l) => s + l.tries, 0),
+           last: ls.reduce((m,l) => !m || l.last_at > m ? l.last_at : m, null) };
 }
-function sizeOfFilter(){
-  const k = $('klass').value;
-  if(k !== 'all') return classSize(k);
-  const cs = new Set(KIDS.map(x => x.klass || NOCLASS)); CLASSES.forEach(c => cs.add(c));
-  return [...cs].reduce((s, c) => s + classSize(c), 0);
+function progress(kg){
+  if(!kg) return '<span class="st-none">沒玩</span>';
+  return kg.cleared ? '<span class="trophy">🏆 全破</span>' : `<span class="st-part">${kg.passed} / ${kg.total} 關</span>`;
 }
 
-/* 每個孩子每個遊戲的彙總 */
-function perKidGame(){
-  const m = {};
-  LEVELS.forEach(l => {
-    if(!klassMatch(l.code) || !gameMatch(l.game) || !GAMES[l.game]) return;
-    const key = l.game + '|' + l.code;
-    const x = m[key] || (m[key] = { game:l.game, code:l.code, plays:0, passed:0, best:0, last:null, worlds:0 });
-    x.plays += l.tries; x.worlds++; if(l.passed) x.passed++; x.best += l.best;
-    if(!x.last || l.last_at > x.last) x.last = l.last_at;
-  });
-  return Object.values(m).map(x => {
-    const g = GAMES[x.game], k = kidOf(x.code);
-    return Object.assign(x, { title:g.title, levels:g.levels, cleared: x.passed >= g.levels, name:k.name, klass:k.klass || '' });
-  });
+/* ===== 導覽 ===== */
+function go(view, c, k){
+  VIEW = view; if(c !== undefined) CUR_CLASS = c; if(k !== undefined) CUR_KID = k;
+  if(view === 'class' && c !== undefined){
+    const gs = gradeGames(CUR_CLASS), cur = $('game').value;
+    $('game').innerHTML = '<option value="all">全部（這個年級的遊戲）</option>' + gs.map(g => `<option value="${esc(g.game)}">${esc(g.title)}</option>`).join('');
+    $('game').value = gs.some(g => g.game === cur) ? cur : 'all';
+  }
+  render(); window.scrollTo({ top:0, behavior:'smooth' });
+}
+function render(){
+  $('v-classes').hidden = VIEW !== 'classes'; $('v-class').hidden = VIEW !== 'class'; $('v-kid').hidden = VIEW !== 'kid';
+  $('gameBox').hidden = VIEW !== 'class';
+  const cr = ['<a data-go="classes">全部班級</a>'];
+  if(VIEW !== 'classes') cr.push('<span>›</span>', VIEW === 'class' ? `<span>${esc(className(CUR_CLASS))}</span>` : `<a data-go="class">${esc(className(CUR_CLASS))}</a>`);
+  if(VIEW === 'kid') cr.push('<span>›</span>', `<span>${esc(kidOf(CUR_KID).name)}</span>`);
+  $('crumbs').innerHTML = cr.join(' ');
+  if(VIEW === 'classes') renderClasses();
+  if(VIEW === 'class') renderClass();
+  if(VIEW === 'kid') renderKid();
 }
 
-/* ===== 班級總覽 ===== */
-function renderOverview(){
-  const kids = kidsInClass(), N = sizeOfFilter();
-  const playedSet = new Set(LEVELS.map(l => l.code));
-  const isOn = k => ONLINE[k.code] > 0 || playedSet.has(k.code);   // 有玩遊戲一定有上線（12/21 以前的上線只能從遊玩紀錄推回來）
-  const on = kids.filter(isOn).length, today = kids.filter(k => k.days_today).length;
-  const played = kids.filter(k => playedSet.has(k.code)).length;
-  const days = kids.reduce((s, k) => s + (ONLINE[k.code] || 0), 0);
-  $('ovTitle').textContent = '班級總覽・' + klassLabel() + '・' + periodLabel();
-  $('ovTiles').innerHTML =
-    tile('全班人數', N, N > kids.length ? `其中 ${kids.length} 人有代碼` : '', '人') +
-    tile('期間內上線', pct(on, N) + '%', `${on} / ${N} 人`) +
-    tile('期間內玩過遊戲', pct(played, N) + '%', `${played} / ${N} 人`) +
-    tile('平均每人上線', r1(days / (N || 1)), '天（每天記錄從 12/21 開始）') +
-    tile('今天上線', today, pct(today, N) + '%', '人');
-  const groups = {};
-  KIDS.forEach(k => { const g = k.klass || NOCLASS; (groups[g] = groups[g] || []).push(k); });
-  CLASSES.forEach(c => { groups[c] = groups[c] || []; });
-  const order = CLASSES.concat(Object.keys(groups).filter(c => c !== NOCLASS && !CLASSES.includes(c)).sort()).concat(groups[NOCLASS] ? [NOCLASS] : []);
-  const gamesBy = {};
-  LEVELS.forEach(l => { (gamesBy[l.code] = gamesBy[l.code] || new Set()).add(l.game); });
-  $('ovClasses').innerHTML = order.map(c => {
-    const ks = groups[c], n = classSize(c);
-    const pl = ks.filter(k => gamesBy[k.code]).length, o = ks.filter(isOn).length;
-    const sel = $('klass').value === c ? ' sel' : '';
-    const noSize = c !== NOCLASS && !SIZES[c];
-    return `<tr class="click${sel}" data-k="${esc(c)}"><td class="name">${c === NOCLASS ? '還沒分班' : esc(c)}</td>
-      <td class="num" data-l="全班">${n} 人${noSize ? '<div class="note">主任室還沒填</div>' : ''}</td>
-      <td class="num" data-l="有代碼">${ks.length} 人</td>
-      <td class="wide" data-l="上線">${meter(o, n)}</td>
-      <td class="wide" data-l="玩過遊戲">${meter(pl, n)}</td>
-      <td class="num" data-l="平均上線">${r1(ks.reduce((s, k) => s + (ONLINE[k.code] || 0), 0) / (n || 1))} 天</td>
-      <td class="num" data-l="平均每人玩過">${r1(ks.reduce((s, k) => s + (gamesBy[k.code] || new Set()).size, 0) / (n || 1))} 個遊戲</td></tr>`;
-  }).join('') || '<tr><td colspan="7" class="empty">還沒有孩子。</td></tr>';
+/* ===== 第 1 層：班級列表 ===== */
+function renderClasses(){
+  $('clTitle').textContent = '各班上線比例・' + periodLabel();
+  const cs = new Set(KIDS.map(k => k.klass || NOCLASS));
+  const order = CLASSES.concat([...cs].filter(c => c !== NOCLASS && !CLASSES.includes(c)).sort()).concat(cs.has(NOCLASS) ? [NOCLASS] : []);
+  $('clBody').innerHTML = order.map(c => {
+    const ks = kidsOf(c), n = classSize(c);
+    const on = ks.filter(k => isOn(k.code)).length, pl = ks.filter(k => PLAYED.has(k.code)).length;
+    return `<tr class="click" data-k="${esc(c)}"><td class="name"><a class="kid">${esc(className(c))}</a></td>
+      <td class="num" data-l="全班">${n} 人${c !== NOCLASS && !SIZES[c] ? '<div class="note">主任室還沒填人數</div>' : ''}</td>
+      <td class="wide" data-l="上線">${meter(on, n, { label:`${on}/${n} 人` })}</td>
+      <td class="wide" data-l="玩過遊戲">${meter(pl, n, { label:`${pl}/${n} 人` })}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="empty">還沒有班級。請先到主任室設定。</td></tr>';
 }
 
-/* ===== 遊戲完成 ===== */
-function renderGames(){
-  const N = sizeOfFilter();
-  const rows = perKidGame();
-  const by = {};
-  rows.forEach(r => (by[r.game] = by[r.game] || []).push(r));
-  const list = Object.keys(by).map(g => {
-    const rs = by[g], best = rs.map(r => r.best);
-    return { g, title:GAMES[g].title, levels:GAMES[g].levels, n:rs.length, cleared:rs.filter(r => r.cleared).length,
-             passed:avg(rs.map(r => r.passed)), best:avg(best), min:Math.min(...best), max:Math.max(...best) };
-  }).sort((a,b) => b.n - a.n || a.title.localeCompare(b.title, 'zh-Hant'));
-  $('gmBody').innerHTML = list.length ? list.map(x => `<tr class="click${OPEN_GAME===x.g?' sel':''}" data-g="${esc(x.g)}">
-      <td class="name wr">${esc(x.title)}</td>
-      <td class="wide" data-l="參與">${meter(x.n, Math.max(N, x.n), { label:`${x.n}/${Math.max(N, x.n)} 人` })}</td>
-      <td class="wide" data-l="全破">${meter(x.cleared, x.n, { label:`${x.cleared}/${x.n} 人` })}</td>
-      <td class="num" data-l="平均過關">${r1(x.passed)} / ${x.levels} 關</td>
-      <td class="num" data-l="平均總分">${Math.round(x.best)}</td>
-      <td class="num" data-l="範圍">${x.min}～${x.max}</td></tr>`).join('')
-    : `<tr><td colspan="6" class="empty">${periodLabel()}還沒有孩子玩過${$('game').value==='all'?'':'這個遊戲'}。</td></tr>`;
-  if(OPEN_GAME && !by[OPEN_GAME]) OPEN_GAME = null;
-  if(!OPEN_GAME && $('game').value !== 'all' && by[$('game').value]) OPEN_GAME = $('game').value;
-  renderGameDetail(OPEN_GAME, by[OPEN_GAME] || []);
-}
-function renderGameDetail(g, rs){
-  $('gmDetail').hidden = !g; if(!g) return;
-  const G = GAMES[g], kids = kidsInClass(), N = sizeOfFilter();
-  $('gdTitle').textContent = G.title + '・' + klassLabel() + '・' + periodLabel();
-  const cleared = rs.filter(r => r.cleared).length;
-  const ws = {};
-  LEVELS.forEach(l => { if(l.game !== g || !klassMatch(l.code)) return; (ws[l.world] = ws[l.world] || []).push(l); });
-  const tries = LEVELS.filter(l => l.game === g && klassMatch(l.code)).reduce((s,l) => s + l.tries, 0);
-  $('gdTiles').innerHTML = tile('玩過', rs.length, N ? `全班 ${N} 人的 ${pct(rs.length, N)}%` : '', '人') +
-    tile('全破', cleared, `玩過的人的 ${pct(cleared, rs.length)}%`, '人') +
-    tile('平均總分', Math.round(avg(rs.map(r => r.best))), `共 ${G.levels} 關的最高分加起來`) +
-    tile('總共玩了', tries, `平均每人 ${r1(tries / (rs.length || 1))} 次`, '次');
-  const lv = Object.keys(ws).sort((a,b) => worldOrder(a) - worldOrder(b) || a.localeCompare(b));
-  $('gdLevels').innerHTML = lv.map(w => {
-    const ls = ws[w], ok = ls.filter(l => l.passed), best = ls.map(l => l.best);
-    return `<tr><td class="name">${esc(worldName(w))}</td>
-      <td class="num" data-l="挑戰">${ls.length} 人</td>
-      <td class="wide" data-l="過關率">${meter(ok.length, ls.length, { label:`${ok.length}/${ls.length} 人` })}</td>
+/* ===== 第 2 層：班級 ===== */
+function renderClass(){
+  const c = CUR_CLASS, ks = kidsOf(c), n = classSize(c), g = $('game').value, gs = gradeGames(c);
+  const on = ks.filter(k => isOn(k.code)).length, pl = ks.filter(k => PLAYED.has(k.code)).length;
+  $('kcTitle').textContent = className(c) + '・' + periodLabel() + (g === 'all' ? '' : '・' + GAMES[g].title);
+  const noCode = Math.max(0, n - ks.length);
+  $('kcNote').textContent = (noCode ? `另外還有 ${noCode} 人沒有代碼，不在表格裡。` : '') + '點孩子的名字，看他每一關的分數和錯題。';
+  $('kcGame').hidden = g === 'all';
+  if(g === 'all'){
+    const gkeys = gs.map(x => x.game);
+    const rows = ks.map(k => {
+      const kg = gkeys.map(x => kidGame(k.code, x)).filter(Boolean);
+      return { k, played: kg.length, cleared: kg.filter(x => x.cleared).length, days: ONLINE[k.code] || 0 };
+    }).sort((a,b) => a.played - b.played || a.k.name.localeCompare(b.k.name, 'zh-Hant'));
+    $('kcTiles').innerHTML = tile('全班', n, noCode ? `${ks.length} 人有代碼` : '', '人') +
+      tile('這段期間上線', on + ' / ' + n, pct(on, n) + '%') +
+      tile('這段期間玩過遊戲', pl + ' / ' + n, pct(pl, n) + '%') +
+      tile('這個年級的遊戲', gs.length, '', '個');
+    $('kcHead').innerHTML = '<th>姓名</th><th>玩過幾個遊戲</th><th>全破幾個</th><th>上線天數</th><th>最後上線</th>';
+    $('kcBody').innerHTML = rows.length ? rows.map(r => `<tr class="${r.played ? '' : 'none'}">
+      <td class="name"><a class="kid" data-code="${esc(r.k.code)}">${esc(r.k.name)}</a></td>
+      <td class="num" data-l="玩過">${r.played ? `${r.played} / ${gs.length} 個` : '<span class="st-none">都沒玩</span>'}</td>
+      <td class="num" data-l="全破">${r.cleared} 個</td>
+      <td class="num" data-l="上線">${r.days} 天</td>
+      <td data-l="最後上線">${fmtD(r.k.last_seen)}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="empty">這班還沒有孩子分到代碼。</td></tr>';
+    CSV = [['姓名','玩過幾個遊戲','全破幾個','上線天數','最後上線'], ...rows.map(r => [r.k.name, r.played + '/' + gs.length, r.cleared, r.days, r.k.last_seen ? new Date(r.k.last_seen).toLocaleString('zh-TW') : ''])];
+    return;
+  }
+  /* 選了一個遊戲 */
+  const G = GAMES[g];
+  const rows = ks.map(k => ({ k, kg: kidGame(k.code, g) }))
+    .sort((a,b) => (a.kg ? (a.kg.cleared ? 2 : 1) : 0) - (b.kg ? (b.kg.cleared ? 2 : 1) : 0) || (a.kg ? a.kg.passed : -1) - (b.kg ? b.kg.passed : -1) || a.k.name.localeCompare(b.k.name, 'zh-Hant'));
+  const did = rows.filter(r => r.kg), clr = did.filter(r => r.kg.cleared).length;
+  $('kcTiles').innerHTML = tile('全班', n, noCode ? `${ks.length} 人有代碼` : '', '人') +
+    tile('玩過', did.length + ' / ' + n, pct(did.length, n) + '%') +
+    tile('全破', clr + ' / ' + n, pct(clr, n) + '%') +
+    tile('沒玩', n - did.length, '', '人');
+  $('kcHead').innerHTML = `<th>姓名</th><th>進度（共 ${G.levels} 關）</th><th>總分</th><th>玩了幾次</th><th>最後玩</th>`;
+  $('kcBody').innerHTML = rows.length ? rows.map(r => `<tr class="${r.kg ? '' : 'none'}">
+    <td class="name"><a class="kid" data-code="${esc(r.k.code)}">${esc(r.k.name)}</a></td>
+    <td data-l="進度">${progress(r.kg)}</td>
+    <td class="num" data-l="總分">${r.kg ? r.kg.best : '—'}</td>
+    <td class="num" data-l="玩了">${r.kg ? r.kg.plays + ' 次' : '—'}</td>
+    <td data-l="最後玩">${r.kg ? fmt(r.kg.last) : '—'}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">這班還沒有孩子分到代碼。</td></tr>';
+  CSV = [['姓名','進度','總分','玩了幾次','最後玩'], ...rows.map(r => [r.k.name, r.kg ? (r.kg.cleared ? '全破' : r.kg.passed + '/' + r.kg.total + ' 關') : '沒玩', r.kg ? r.kg.best : '', r.kg ? r.kg.plays : '', r.kg && r.kg.last ? new Date(r.kg.last).toLocaleString('zh-TW') : ''])];
+  /* 每一關過關率 */
+  const codes = new Set(ks.map(k => k.code)), ws = {};
+  LEVELS.forEach(l => { if(l.game === g && codes.has(l.code)) (ws[l.world] = ws[l.world] || []).push(l); });
+  $('kcLevels').innerHTML = Object.keys(ws).sort((a,b) => worldOrder(a) - worldOrder(b) || a.localeCompare(b)).map(w => {
+    const ls = ws[w], ok = ls.filter(l => l.passed).length;
+    return `<tr><td class="name">${esc(worldName(w))}</td><td class="num" data-l="挑戰">${ls.length} 人</td>
+      <td class="wide" data-l="過關率">${meter(ok, ls.length, { label:`${ok}/${ls.length} 人` })}</td>
       <td class="num" data-l="平均玩">${r1(avg(ls.map(l => l.tries)))} 次</td>
-      <td class="num" data-l="第一次平均">${Math.round(avg(ls.map(l => l.first_score)))} 分</td>
-      <td class="num" data-l="最高分平均">${Math.round(avg(best))} 分</td>
-      <td class="num" data-l="範圍">${Math.min(...best)}～${Math.max(...best)}</td></tr>`;
-  }).join('') || '<tr><td colspan="7" class="empty">還沒有關卡紀錄。</td></tr>';
-  const did = new Set(rs.map(r => r.code));
-  const not = kids.filter(k => !did.has(k.code));
-  $('gdNot').innerHTML = not.length ? not.map(k => `<span class="chip">${esc(k.name)}${$('klass').value==='all' && k.klass ? '・' + esc(k.klass) : ''}</span>`).join('') : '<span class="note">全班都玩過了 👍</span>';
-}
-
-/* ===== 錯題 ===== */
-function renderWrong(){
+      <td class="num" data-l="最高分平均">${Math.round(avg(ls.map(l => l.best)))} 分</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="empty">這段期間這班還沒有人玩。</td></tr>';
+  /* 錯題 */
   const agg = {};
   ANSWERS.forEach(a => {
-    if(!klassMatch(a.code) || !gameMatch(a.game) || !GAMES[a.game]) return;
-    const key = a.game + '|' + a.q;
-    const x = agg[key] || (agg[key] = { game:a.game, world:a.world, q:a.q, kids:0, wrongKids:0, wrong:0, total:0, left:[], picks:{} });
-    x.kids++; x.wrong += a.wrong; x.total += a.wrong + a.right_n;
-    if(a.wrong > 0) x.wrongKids++;
+    if(a.game !== g || !codes.has(a.code)) return;
+    const x = agg[a.q] || (agg[a.q] = { q:a.q, world:a.world, kids:0, wrongKids:0, left:[], picks:{} });
+    x.kids++; if(a.wrong > 0) x.wrongKids++;
     if(a.wrong > 0 && !a.last_ok) x.left.push(kidOf(a.code).name);
     (a.picks || []).forEach(p => { x.picks[p] = (x.picks[p] || 0) + 1; });
   });
-  const all = $('game').value === 'all';
-  const top = Object.values(agg).filter(x => x.wrongKids > 0)
-    .sort((a,b) => b.wrongKids - a.wrongKids || b.wrong / b.total - a.wrong / a.total).slice(0, all ? 30 : 50);
-  $('wrongSub').textContent = `${klassLabel()}・${periodLabel()}・${all ? '全部遊戲（前 30 題）' : GAMES[$('game').value].title}。依「答錯過的人數」排序。`;
-  $('wrBody').innerHTML = top.length ? top.map((x, i) => {
-    const picks = Object.entries(x.picks).sort((a,b) => b[1] - a[1]).slice(0, 3).map(p => `<span class="chip rust">${esc(p[0])}</span>`).join('');
-    const left = x.left.length ? (x.left.length <= 6 ? x.left.map(n => `<span class="chip">${esc(n)}</span>`).join('')
-      : `<details><summary>${x.left.length} 人</summary><div class="chips">${x.left.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div></details>`) : '<span class="dim">都答對了</span>';
-    return `<tr><td class="num">${i+1}</td>
-      <td class="name wr">${esc(x.q)}<div class="note">${all ? esc(GAMES[x.game].title) + '・' : ''}${esc(worldName(x.world))}</div></td>
-      <td class="num" data-l="答錯過">${x.wrongKids} / ${x.kids} 人</td>
-      <td class="wide" data-l="錯誤率">${meter(x.wrong, x.total, { bad:50, label:`${x.wrong}/${x.total} 次` })}</td>
-      <td class="wr" data-l="還沒答對"><div class="chips">${left}</div></td>
-      <td class="wr" data-l="常見錯答"><div class="chips">${picks || '<span class="dim">—</span>'}</div></td></tr>`;
-  }).join('') : `<tr><td colspan="6" class="empty">${periodLabel()}還沒有錯題紀錄。孩子用新版玩過之後，這裡就會出現。</td></tr>`;
+  const top = Object.values(agg).filter(x => x.wrongKids).sort((a,b) => b.wrongKids - a.wrongKids || b.left.length - a.left.length).slice(0, 15);
+  $('kcWrong').innerHTML = top.length ? top.map((x, i) => `<tr><td class="num">${i+1}</td>
+    <td class="name wr">${esc(x.q)}<div class="note">${esc(worldName(x.world))}</div></td>
+    <td class="num" data-l="答錯過">${x.wrongKids} / ${x.kids} 人</td>
+    <td class="wr" data-l="還沒答對"><div class="chips">${x.left.length ? x.left.map(nm => `<span class="chip">${esc(nm)}</span>`).join('') : '<span class="dim">都答對了</span>'}</div></td>
+    <td class="wr" data-l="常見錯答"><div class="chips">${Object.entries(x.picks).sort((a,b) => b[1]-a[1]).slice(0,3).map(p => `<span class="chip rust">${esc(p[0])}</span>`).join('') || '<span class="dim">—</span>'}</div></td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">這段期間還沒有錯題紀錄。</td></tr>';
 }
 
-/* ===== 學生名單 ===== */
-const COLS = [
-  { k:'name',   t:'姓名',     cls:'name' },
-  { k:'klass',  t:'班級',     l:'班級' },
-  { k:'title',  t:'遊戲',     l:'遊戲', all:true, cls:'wr' },
-  { k:'plays',  t:'玩了幾次', l:'玩了', num:true },
-  { k:'passed', t:'過關',     l:'過關', num:true },
-  { k:'clr',    t:'全破' },
-  { k:'best',   t:'總分',     l:'總分', num:true },
-  { k:'last',   t:'最後玩',   l:'最後玩' }
-];
-const SORTERS = {
-  name:  (a,b) => a.name.localeCompare(b.name,'zh-Hant') || a.title.localeCompare(b.title,'zh-Hant'),
-  klass: (a,b) => (a.klass||'~').localeCompare(b.klass||'~','zh-Hant') || a.name.localeCompare(b.name,'zh-Hant'),
-  plays: (a,b) => b.plays - a.plays,
-  passed:(a,b) => b.passed/b.levels - a.passed/a.levels,
-  best:  (a,b) => b.best - a.best,
-  last:  (a,b) => String(b.last||b.last_played||'').localeCompare(String(a.last||a.last_played||'')),
-  first: (a,b) => String(a.last||a.last_played||'9').localeCompare(String(b.last||b.last_played||'9'))
-};
-let KROWS = [];
-function renderKids(){
-  const cols = COLS.filter(c => !c.all || $('game').value === 'all');
-  $('head').innerHTML = cols.map(c => `<th>${c.t}</th>`).join('');
-  const q = $('q').value.trim().toUpperCase();
-  KROWS = perKidGame().filter(r => !q || r.name.toUpperCase().includes(q) || r.code.includes(q)).sort(SORTERS[SORT]);
-  const cell = {
-    name:  r => esc(r.name),
-    klass: r => r.klass ? esc(r.klass) : '<span class="dim">還沒分班</span>',
-    title: r => esc(r.title),
-    plays: r => r.plays + ' 次',
-    passed:r => r.passed + ' / ' + r.levels,
-    clr:   r => r.cleared ? '<span class="trophy">🏆 全破</span>' : '<span class="dim">還沒</span>',
-    best:  r => r.best,
-    last:  r => fmt(r.last)
-  };
-  $('tbody').innerHTML = KROWS.length ? KROWS.map(r => '<tr>' + cols.map(c =>
-      `<td class="${c.cls||''}${c.num?' num':''}"${c.l?` data-l="${c.l}"`:''}>${cell[c.k](r)}</td>`).join('') + '</tr>').join('')
-    : `<tr><td colspan="${cols.length}" class="empty">${q ? '找不到這個名字。' : '還沒有孩子玩過。'}</td></tr>`;
-  renderTw();
+/* ===== 第 3 層：孩子 ===== */
+function renderKid(){
+  const k = kidOf(CUR_KID), gs = gradeGames(k.klass || NOCLASS);
+  $('kdTitle').textContent = k.name + '・' + className(k.klass || NOCLASS) + '・' + periodLabel();
+  const mine = [...new Set(LEVELS.filter(l => l.code === k.code).map(l => l.game))].filter(g => GAMES[g]);
+  const list = gs.map(g => g.game).concat(mine.filter(g => !gs.some(x => x.game === g)));
+  const kgs = list.map(g => ({ g, kg: kidGame(k.code, g) }));
+  const played = kgs.filter(x => x.kg);
+  $('kdTiles').innerHTML = tile('這段期間上線', ONLINE[k.code] || 0, '', '天') + tile('最後上線', fmtD(k.last_seen), '') +
+    tile('玩過的遊戲', played.length, gs.length ? `這個年級共 ${gs.length} 個` : '', '個') + tile('全破', played.filter(x => x.kg.cleared).length, '', '個');
+  kgs.sort((a,b) => (b.kg ? 1 : 0) - (a.kg ? 1 : 0) || String(b.kg && b.kg.last || '').localeCompare(String(a.kg && a.kg.last || '')));
+  $('kdGames').innerHTML = kgs.map(({ g, kg }) => {
+    const G = GAMES[g];
+    if(!kg) return `<div class="gcard"><h3>${esc(G.title)}</h3><div class="meta"><span class="st-none">這段期間沒玩</span></div></div>`;
+    const lv = kg.levels.slice().sort((a,b) => worldOrder(a.world) - worldOrder(b.world) || a.world.localeCompare(b.world));
+    const wr = ANSWERS.filter(a => a.code === k.code && a.game === g && a.wrong > 0).sort((a,b) => (a.last_ok ? 1 : 0) - (b.last_ok ? 1 : 0) || b.wrong - a.wrong);
+    return `<div class="gcard"><h3>${esc(G.title)}</h3>
+      <div class="meta"><span>進度 <b>${progress(kg)}</b></span><span>總分 <b>${kg.best}</b></span><span>玩了 <b>${kg.plays}</b> 次</span><span>最後玩 <b>${fmt(kg.last)}</b></span></div>
+      <div class="tablewrap"><table class="mini"><thead><tr><th>關卡</th><th>過關</th><th>最高分</th><th>第一次</th><th>玩了</th><th>最後玩</th></tr></thead><tbody>
+      ${lv.map(l => `<tr><td class="name">${esc(worldName(l.world))}</td><td data-l="過關">${l.passed ? '<span class="ok">✓ 過了</span>' : '<span class="no">還沒過</span>'}</td>
+        <td class="num" data-l="最高分">${l.best}</td><td class="num" data-l="第一次">${l.first_score}</td><td class="num" data-l="玩了">${l.tries} 次</td><td data-l="最後玩">${fmt(l.last_at)}</td></tr>`).join('')}
+      </tbody></table></div>
+      ${wr.length ? `<details${wr.some(a => !a.last_ok) ? ' open' : ''}><summary>答錯過的題目（${wr.length} 題，${wr.filter(a => !a.last_ok).length} 題還沒答對）</summary>
+        <div class="tablewrap"><table class="mini"><tbody>${wr.map(a => `<tr><td class="name wr">${esc(a.q)}</td><td data-l="錯">${a.wrong} 次</td><td>${a.last_ok ? '<span class="ok">後來答對了</span>' : '<span class="no">還沒答對</span>'}</td><td class="wr" data-l="選了">${(a.picks||[]).map(p => `<span class="chip rust">${esc(p)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+      ${g === 'twtime' ? twBox(k.code) : ''}
+    </div>`;
+  }).join('') || '<p class="note">這個年級還沒有遊戲。</p>';
 }
-
-/* ===== 台灣時光探險隊：學生進度 ===== */
+/* 台灣時光探險隊：雲端存檔的進度和錯題本 */
 const TW_ERAS=[["史前時代",["ch1","ch2","ch3","ch4"]],["大航海時代",["s1","s2","s5","s3","s4"]],["明鄭時期",["zk","z1","z2","z3","zs"]],
   ["清領前期",["q1","q2","q3","q4","q5"]],["清領後期",["r1","r2","rm","r3","r4"]],["日治前期",["j1","jm","j2","j3","j4","jx"]],["日治中後期",["k1","k2","k3","kw","k4","k5"]],["戰後臺灣",["p1","p2","p3","p4","p5"]]];
 function twWhere(done){let last=null;TW_ERAS.forEach(([n,ids])=>ids.forEach((id,k)=>{if(done.includes(id))last=n+" 第 "+(k+1)+" 章";}));return last||"剛開始";}
-function twWbLeft(wb){return Object.values(wb||{}).filter(e=>!e.m).length;}
-function renderTwWrong(rows){const agg={};rows.forEach(r=>Object.entries(r.wb||{}).forEach(([id,e])=>{const a=agg[id]||(agg[id]={q:e.q||id,n:0,left:0});a.n++;if(!e.m)a.left++;}));
-  const top=Object.values(agg).sort((a,b)=>b.n-a.n||b.left-a.left).slice(0,10);
-  $('twWrong').innerHTML=top.length?top.map((a,i)=>`<tr><td class="num">${i+1}</td><td class="name wr">${esc(a.q)}</td><td class="num" data-l="答錯過">${a.n} 人</td><td class="num" data-l="還沒練會">${a.left} 人</td></tr>`).join(''):'<tr><td colspan="4" class="empty">還沒有錯題紀錄。</td></tr>';}
-function renderTw(){
-  const show = TW.length && ['all','twtime'].includes($('game').value) && (TAB === 'kids' || (TAB === 'wrong' && $('game').value === 'twtime'));
-  $('tw').hidden = !show; if(!show) return;
-  const q=$('q').value.trim().toUpperCase();
-  const rows=TW.filter(r=>klassMatch(r.code)&&(!q||r.name.toUpperCase().includes(q)||r.code.includes(q))).sort(SORT==='first'?SORTERS.first:SORTERS.last);
-  $('twStats').innerHTML=tile('玩過',rows.length,'','人')+tile('全部完成',rows.filter(r=>r.chapters>=41).length,'','人');
-  $('twBody').innerHTML=rows.length?rows.map(r=>`<tr><td class="name">${esc(r.name)}</td><td data-l="班級">${esc(kidOf(r.code).klass||'—')}</td><td data-l="玩到">${esc(twWhere(r.done_chs||[]))}</td><td class="num" data-l="完成">${r.chapters} / 41</td><td class="num" data-l="星星">${r.stars} / 123</td><td class="num" data-l="史料卡">${r.cards}</td><td class="num" data-l="魔王">${r.bosses} / 8</td><td class="num" data-l="錯題">${twWbLeft(r.wb)}</td><td data-l="最後玩">${fmt(r.last_played)}</td></tr>`).join('')
-    :`<tr><td colspan="9" class="empty">${q?'找不到這個名字。':'還沒有孩子玩過。'}</td></tr>`;
-  renderTwWrong(rows);
+function twBox(code){
+  const r = TW.find(x => x.code === code); if(!r) return '';
+  const left = Object.values(r.wb || {}).filter(e => !e.m);
+  return `<div class="meta"><span>玩到 <b>${esc(twWhere(r.done_chs || []))}</b></span><span>章節 <b>${r.chapters}/41</b></span><span>星星 <b>${r.stars}/123</b></span><span>魔王 <b>${r.bosses}/8</b></span></div>
+    ${left.length ? `<details><summary>錯題本還沒練會的題目（${left.length} 題）</summary><div class="chips">${left.map(e => `<span class="chip">${esc(e.q || '')}</span>`).join('')}</div></details>` : ''}`;
 }
 
-/* ===== 畫面切換、讀資料 ===== */
-function render(){
-  ['overview','games','wrong','kids'].forEach(t => { $('tab-' + t).hidden = t !== TAB; });
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === TAB));
-  if(TAB === 'overview') renderOverview();
-  if(TAB === 'games') renderGames();
-  if(TAB === 'wrong') renderWrong();
-  if(TAB === 'kids') renderKids();
-  renderTw();
-}
-function since(){ const r = range(); return r.from ? new Date(r.from + 'T00:00:00+08:00').toISOString() : null; }
-function until(){ const r = range(); return r.to ? new Date(new Date(r.to + 'T00:00:00+08:00').getTime() + 864e5).toISOString() : null; }
+/* ===== 讀資料 ===== */
 async function loadPeriod(){
   say('讀取中…');
   try{
-    const r = range();
-    let on;
+    const r = range(); let on;
     [LEVELS, ANSWERS, on] = await Promise.all([
       rpc('teacher_levels', { p_pass: PASS, p_since: since(), p_until: until() }),
       rpc('teacher_answers', { p_pass: PASS, p_since: since(), p_until: until() }).catch(() => []),
@@ -519,31 +438,20 @@ async function loadPeriod(){
     ]);
     LEVELS = LEVELS || []; ANSWERS = ANSWERS || [];
     ONLINE = Object.fromEntries((on || []).map(x => [x.code, x.days]));
+    PLAYED = new Set(LEVELS.map(l => l.code));
     say(''); render();
   }catch(err){ say(err.wrong ? '密碼不對，請重新整理頁面再登入。' : '讀取失敗：' + err.message, 'err'); }
 }
 async function loadAll(){
-  const today = new Date().toLocaleDateString('sv', { timeZone:'Asia/Taipei' });
   KIDS = (await rpc('teacher_kids', { p_pass: PASS })) || [];
-  KIDS.forEach(k => { k.days_today = k.last_seen && new Date(k.last_seen).toLocaleDateString('sv', { timeZone:'Asia/Taipei' }) === today; });
   KID = Object.fromEntries(KIDS.map(k => [k.code, k]));
   const [games, classes] = await Promise.all([rest('game_levels?select=game,title,levels&order=title'), rest('class_list?select=name,size&order=sort,name')]);
   GAMES = Object.fromEntries(games.map(g => [g.game, g]));
   CLASSES = classes.map(c => c.name);
   SIZES = Object.fromEntries(classes.map(c => [c.name, c.size]));
-  const used = [...new Set(KIDS.map(k => k.klass).filter(Boolean))];
-  const ks = CLASSES.concat(used.filter(k => !CLASSES.includes(k)).sort());
-  const cur = $('klass').value;
-  $('klass').innerHTML = '<option value="all">全部班級</option>' + ks.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('') +
-    (KIDS.some(k => !k.klass) ? `<option value="${NOCLASS}">還沒分班</option>` : '');
-  if([...$('klass').options].some(o => o.value === cur)) $('klass').value = cur;
-  const g = $('game').value;
-  $('game').innerHTML = '<option value="all">全部遊戲</option>' + games.map(x => `<option value="${esc(x.game)}">${esc(x.title)}</option>`).join('');
-  if(GAMES[g]) $('game').value = g;
-  rpc('teacher_twtime', { p_pass: PASS }).then(r => { TW = r || []; renderTw(); }).catch(() => {});
+  rpc('teacher_twtime', { p_pass: PASS }).then(r => { TW = r || []; if(VIEW === 'kid') render(); }).catch(() => {});
   await loadPeriod();
 }
-
 async function login(pass){
   PASS = pass; $('loginBtn').disabled = true; $('loginMsg').textContent = '確認中…'; $('loginMsg').className = 'msg';
   try{
@@ -559,9 +467,10 @@ async function login(pass){
 }
 
 $('login').addEventListener('submit', e => { e.preventDefault(); login($('pass').value); });
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ TAB = b.dataset.tab; render(); } });
-$('klass').addEventListener('change', render);
-$('game').addEventListener('change', () => { OPEN_GAME = $('game').value === 'all' ? null : $('game').value; render(); });
+$('crumbs').addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if(a) go(a.dataset.go); });
+$('clBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if(tr) go('class', tr.dataset.k); });
+document.addEventListener('click', e => { const a = e.target.closest('a.kid[data-code]'); if(a) go('kid', undefined, a.dataset.code); });
+$('game').addEventListener('change', render);
 $('period').addEventListener('change', () => {
   const c = $('period').value === 'custom';
   $('customRow').hidden = !c;
@@ -573,21 +482,12 @@ $('dGo').addEventListener('click', () => {
   loadPeriod();
 });
 $('reload').addEventListener('click', () => loadAll().catch(err => say('讀取失敗：' + err.message, 'err')));
-$('q').addEventListener('input', renderKids);
-$('sort').addEventListener('change', () => { SORT = $('sort').value; renderKids(); });
-$('ovClasses').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if(!tr) return;
-  $('klass').value = tr.dataset.k === $('klass').value ? 'all' : tr.dataset.k; render(); });
-$('gmBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-g]'); if(!tr) return;
-  OPEN_GAME = OPEN_GAME === tr.dataset.g ? null : tr.dataset.g; renderGames();
-  if(OPEN_GAME) $('gmDetail').scrollIntoView({ behavior:'smooth', block:'start' }); });
 $('csv').addEventListener('click', () => {
-  const head = ['姓名','班級','代碼','遊戲','玩了幾次','過關','關卡數','全破','總分','最後玩'];
-  const lines = KROWS.map(r => [r.name, r.klass, r.code, r.title, r.plays, r.passed, r.levels,
-    r.cleared ? '是' : '否', r.best, r.last ? new Date(r.last).toLocaleString('zh-TW') : '']);
-  const csv = '\ufeff' + [head, ...lines].map(l => l.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n');
+  if(!CSV) return;
+  const csv = '\ufeff' + CSV.map(l => l.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' }));
-  a.download = '遊戲書房學生紀錄.csv'; a.click();
+  a.download = '遊戲書房_' + className(CUR_CLASS) + ($('game').value === 'all' ? '' : '_' + GAMES[$('game').value].title) + '.csv'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
