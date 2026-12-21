@@ -64,18 +64,25 @@
     var wrapped = function(ok, skip){
       try{
         if(typeof ok === "boolean" && skip !== 1 && get("bz_code")){
-          var qe = lastVisible(sel || ".q");
+          var qe = lastVisible(sel || ".q,.sent"), whole = false;
+          if(!qe){ qe = lastVisible(".sub-h,.tag"); whole = !!qe; }   // 拖拉、實驗類：用這一關的標題，後面接按的東西
           var ae = document.activeElement, pick = isPickable(ae) ? txt(ae, 60) : "";
+          if(!qe) window.bzNoQ = (window.bzNoQ || 0) + 1;
           if(qe){
             if(autoT) clearTimeout(autoT);
             autoT = setTimeout(function(){
               autoT = null;
               var q = txt(qe, 150), key = game + "|?";
               if(!q) return;
+              if(whole){
+                var item0 = { q: pick ? q + "：" + pick : q, ok: ok, a: pick };
+                (ans[key] || (ans[key] = [])).push(item0);
+                return;
+              }
               if(q.length < 30){   // 題目太短（例如「這句有沒有用到設問？」），把旁邊的句子一起記
                 [qe.nextElementSibling, qe.previousElementSibling].some(function(sib){
-                  if(!sib || !visible(sib) || sib.querySelector("button") || /^(BUTTON|IMG|SVG)$/i.test(sib.tagName)) return false;
-                  var c = txt(sib, 80); if(c.length < 4) return false;
+                  if(!sib || !visible(sib) || sib.querySelector("button") || /^(BUTTON|IMG|SVG)$/i.test(sib.tagName) || /\b(tag|ctrl|fb|opts)\b/.test(sib.className || "")) return false;
+                  var c = txt(sib, 80); if(c.length < 8) return false;
                   q = q + "｜" + c; return true;
                 });
               }

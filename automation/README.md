@@ -26,6 +26,7 @@
    4c. **遊玩次數和全破（每個遊戲都要有）**：照「除法估商王」做——
       - bz-session 腳本後面加 `<script src="../bz-stats.js"></script>`。
       - 每玩完一關（在 `if(REMOTE)pushScore(i` 前面）呼叫 `bzLog('<遊戲代號>',WKEY[i],score,st>=1)`；遊戲代號 = admin.html #which 選單用的那個。
+      - 錯題紀錄（老師查看的「錯題」）：在 `function sfx(ok){...}` 的下一行加 `if(window.bzWrapSfx)sfx=bzWrapSfx(sfx,'<遊戲代號>');`。之後每次 `sfx(true/false)` 都會記一題：題目抓畫面上最後一個看得到的 `class="q"`（或 `.sent`），沒有的話用這一關的 `.sub-h`／`.tag` 標題＋孩子按的按鈕。所以題目文字要放在 `class="q"` 裡；過關結算這種「不是答題」的音效寫成 `sfx(st>0,1)`（第二個參數 1 = 不記）。不用 sfx 的遊戲，答題時自己呼叫 `bzAnswer('<遊戲代號>',null,題目,是否答對,選的答案)`。
       - 排行榜：讀完排行榜後 `await bzStats('<遊戲代號>')`，表格加「次數」欄，名字後面加 `bzTag('<遊戲代號>',r.n)`（全破 🏆），說明文字加「🏆 = 每一關都過關；次數 = 總共玩了幾關。」
    5. 寫排行榜 SQL 到 `automation/sql/<table>.sql`（照 `automation/sql/` 裡最新那份的格式：新資料表 + submit_xxx 函式，並把新表加進 reset_leaderboards() 的清單、admin_reset_game() 的 case）。
    5b. 在 `automation/sql/play_log.sql` 的 `game_levels` 清單加一行（遊戲代號、大廳名稱、關卡數），和新遊戲的 SQL 一起執行；reset_leaderboards() 的表清單第一個一定要保留 `'play_log'`。老師查看頁（teacher.html）會自動列出新遊戲。
