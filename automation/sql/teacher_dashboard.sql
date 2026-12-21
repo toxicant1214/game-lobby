@@ -202,3 +202,73 @@ end $$;
 grant execute on function public.admin_reset_plays(text, text) to anon;
 
 notify pgrst, 'reload schema';
+
+-- ============================================================
+-- 2026-12-21 第二版：每班總人數、自選日期區間
+-- ============================================================
+alter table public.class_list add column if not exists size int;   -- 這班一共幾個人（老師填；空白就用有代碼的人數）
+
+-- 主任室一次存整份班級清單：[{"name":"G3A","size":28}, ...]
+create or replace function public.admin_save_class_list(p_pass text, p_items jsonb)
+returns int language plpgsql security definer set search_path = public as $$
+begin
+  perform assert_admin(p_pass);
+  delete from class_list where true;
+  insert into class_list(name, sort, size)
+    select left(trim(x->>'name'), 20), min(i)::int,
+           max(case when (x->>'size') ~ '^\d{1,3}$' then (x->>'size')::int end)
+    from jsonb_array_elements(p_items) with ordinality as e(x, i)
+    where trim(coalesce(x->>'name', '')) <> ''
+    group by left(trim(x->>'name'), 20);
+  return (select count(*) from class_list);
+end $$;
+grant execute on function public.admin_save_class_list(text, jsonb) to anon;
+
+-- 日期區間：p_since（含）～ p_until（不含），都可以是 null
+drop function if exists public.teacher_levels(text, timestamptz);
+create or replace function public.teacher_levels(p_pass text, p_since timestamptz, p_until timestamptz default null)
+returns table(game text, code text, world text, tries int, passed boolean, best int, first_score int, last_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  perform assert_teacher(p_pass);
+  return query
+  select l.game, l.code, l.world, count(*)::int, bool_or(l.passed), max(l.score),
+         (array_agg(l.score order by l.played_at))[1], max(l.played_at)
+  from play_log l
+  where (p_since is null or l.played_at >= p_since) and (p_until is null or l.played_at < p_until)
+  group by l.game, l.code, l.world;
+end $$;
+grant execute on function public.teacher_levels(text, timestamptz, timestamptz) to anon, authenticated;
+
+drop function if exists public.teacher_answers(text, timestamptz);
+create or replace function public.teacher_answers(p_pass text, p_since timestamptz, p_until timestamptz default null)
+returns table(game text, world text, q text, code text, wrong int, right_n int, last_ok boolean, picks text[])
+language plpgsql security definer set search_path = public as $$
+begin
+  perform assert_teacher(p_pass);
+  return query
+  select a.game, min(a.world), a.q, a.code,
+         (count(*) filter (where not a.ok))::int,
+         (count(*) filter (where a.ok))::int,
+         (array_agg(a.ok order by a.at desc))[1],
+         (array_agg(distinct a.pick) filter (where not a.ok and a.pick <> ''))[1:5]
+  from answer_log a
+  where (p_since is null or a.at >= p_since) and (p_until is null or a.at < p_until)
+  group by a.game, a.q, a.code;
+end $$;
+grant execute on function public.teacher_answers(text, timestamptz, timestamptz) to anon, authenticated;
+
+-- 區間內每個孩子上線幾天（台灣日期，p_from、p_to 都含）
+create or replace function public.teacher_online(p_pass text, p_from date, p_to date)
+returns table(code text, days int)
+language plpgsql security definer set search_path = public as $$
+begin
+  perform assert_teacher(p_pass);
+  return query
+  select d.code, count(*)::int from code_days d
+  where (p_from is null or d.day >= p_from) and (p_to is null or d.day <= p_to)
+  group by d.code;
+end $$;
+grant execute on function public.teacher_online(text, date, date) to anon, authenticated;
+
+notify pgrst, 'reload schema';
