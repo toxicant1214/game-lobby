@@ -75,7 +75,8 @@
               var q = txt(qe, 150), key = game + "|?";
               if(!q) return;
               if(whole){
-                var item0 = { q: pick ? q + "：" + pick : q, ok: ok, a: pick };
+                var title = q.replace(/第\s*\d+\s*\/\s*\d+\s*(組|題|關)/g, "").replace(/^[\s　]+/, "").split(/[，。！？]/)[0].slice(0, 24);
+                var item0 = { q: pick ? title + "：" + pick : title, ok: ok, a: pick };
                 (ans[key] || (ans[key] = [])).push(item0);
                 return;
               }
