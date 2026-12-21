@@ -48,6 +48,12 @@ td input{min-height:36px;font-size:15px;padding:4px 8px;min-width:7em}
 td.act{width:1%}
 td.ck{width:1%}td.ck input{width:22px;height:22px;min-height:0;min-width:0;margin:0}
 td select{min-height:36px;font-size:15px;padding:4px 8px;min-width:7em}
+.cls td input{min-width:5em;width:100%}
+.cls td.n{color:var(--ink-soft)}
+@media (max-width:600px){.tablewrap.cls tr{grid-template-columns:1fr 1fr}.tablewrap.cls td{grid-row:auto!important;grid-column:auto!important}
+  .tablewrap.cls td:nth-child(1)::before{content:"班級名稱";display:block;font-size:13px;color:var(--ink-soft)}
+  .tablewrap.cls td:nth-child(2)::before{content:"全班總人數";display:block;font-size:13px;color:var(--ink-soft)}
+  .tablewrap.cls td.n::before{content:"已分到這班 "}.tablewrap.cls td.act{justify-self:end}}
 textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);width:100%;min-height:120px}
 .batch{background:#FFF8E6;border:1px solid var(--gold);padding:10px 12px}
 .acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
@@ -97,9 +103,13 @@ tr.off td.code{text-decoration:line-through}
 
   <section class="card" id="classes" hidden>
     <h2>班級</h2>
-    <p class="sub">一行打一個班級名稱（例如：G3A）。存好後，下面的代碼表就能幫每個孩子選班級，老師查看會依班級統計。</p>
-    <textarea id="classText" aria-label="班級清單，一行一個"></textarea>
-    <div class="row"><button type="button" id="classSave" style="flex:0 0 auto">儲存班級清單</button>
+    <p class="sub">填每班的名稱和<b>全班總人數</b>（包含還沒拿代碼、沒上線的孩子）。老師查看的上線比例、參與率都用總人數來算。</p>
+    <div class="tablewrap cls"><table>
+      <thead><tr><th>班級名稱</th><th>全班總人數</th><th>已分到這班的代碼</th><th></th></tr></thead>
+      <tbody id="clsBody"></tbody>
+    </table></div>
+    <div class="row"><button type="button" class="ghost" id="classAdd" style="flex:0 0 auto">＋ 新增班級</button>
+      <button type="button" id="classSave" style="flex:0 0 auto">儲存班級設定</button>
       <button type="button" class="ghost" id="promote" style="flex:0 0 auto">全部升一個年級</button></div>
     <p class="note">「全部升一個年級」：新學年開學前按一次。G3A 變 G4A、G5B 變 G6B……G6 的孩子會變成「畢業」。新的班級名稱會自動加進清單。</p>
     <p class="msg" id="classMsg" aria-live="polite"></p>
@@ -193,7 +203,7 @@ tr.off td.code{text-decoration:line-through}
 const SUPABASE_URL = "https://wbxpqyrkgdaqvtsmijoe.supabase.co";
 const SUPABASE_KEY = "sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
 const $ = id => document.getElementById(id);
-let PASS = '', CODES = [], CLASSES = [], PICKED = new Set();
+let PASS = '', CODES = [], CLASSES = [], SIZES = {}, PICKED = new Set();
 const say = (id, t, cls) => { $(id).textContent = t; $(id).className = 'msg ' + (cls || ''); };
 
 async function rpc(fn, args){
@@ -222,7 +232,12 @@ function renderBatch(){
   $('batch').hidden = !PICKED.size;
   $('batchN').textContent = `已勾選 ${PICKED.size} 個`;
 }
+function refreshClassCounts(){
+  $('clsBody').querySelectorAll('tr').forEach(tr => { const n = tr.querySelector('.cn').value.trim();
+    tr.querySelector('td.n').textContent = n ? CODES.filter(c => c.active && c.klass === n).length + ' 個' : '—'; });
+}
 function renderCodes(){
+  refreshClassCounts();
   const on = CODES.filter(c=>c.active).length;
   $('stats').innerHTML = `<span><b>${on}</b>組可用</span><span><b>${CODES.length - on}</b>組停用</span><span><b>${CODES.filter(c=>c.last_seen).length}</b>組用過</span><span><b>${CODES.filter(c=>c.active && !c.klass).length}</b>組還沒分班</span>`;
   renderClassUI();
@@ -239,9 +254,20 @@ function renderCodes(){
     </tr>`).join('');
 }
 async function loadClasses(){
-  try{ const r = await fetch(SUPABASE_URL + '/rest/v1/class_list?select=name&order=sort,name', { headers:{ apikey:SUPABASE_KEY } });
-    CLASSES = r.ok ? (await r.json()).map(x=>x.name) : []; }catch(e){ CLASSES = []; }
-  $('classText').value = CLASSES.join('\n');
+  try{ const r = await fetch(SUPABASE_URL + '/rest/v1/class_list?select=name,size&order=sort,name', { headers:{ apikey:SUPABASE_KEY } });
+    const rows = r.ok ? await r.json() : []; CLASSES = rows.map(x=>x.name); SIZES = Object.fromEntries(rows.map(x=>[x.name, x.size])); }catch(e){ CLASSES = []; }
+  renderClassRows(CLASSES.map(n => ({ name:n, size:SIZES[n] })));
+}
+function renderClassRows(rows){
+  const cnt = k => CODES.filter(c => c.active && c.klass === k).length;
+  $('clsBody').innerHTML = rows.map(r => `<tr>
+    <td><input class="cn" value="${esc(r.name||'')}" maxlength="20" aria-label="班級名稱" placeholder="例如 G3A"></td>
+    <td><input class="cs" type="number" min="0" max="999" inputmode="numeric" value="${r.size ?? ''}" aria-label="${esc(r.name||'')} 全班總人數" placeholder="例如 28"></td>
+    <td class="n">${r.name ? cnt(r.name) + ' 個' : '—'}</td>
+    <td class="act"><button type="button" class="small ghost" data-del="1">刪除</button></td></tr>`).join('');
+}
+function readClassRows(){
+  return [...$('clsBody').querySelectorAll('tr')].map(tr => ({ name: tr.querySelector('.cn').value.trim(), size: tr.querySelector('.cs').value.trim() })).filter(r => r.name);
 }
 async function loadCodes(){ await loadClasses(); CODES = await rpc('admin_list_codes', { p_pass: PASS }); renderCodes(); }
 
@@ -320,16 +346,21 @@ $('promote').addEventListener('click', async () => {
     for(const k of from.sort().reverse()) await rpc('admin_set_class', { p_pass: PASS, p_codes: plan[k].codes, p_class: plan[k].to });
     const names = CLASSES.slice(); from.forEach(k => { const t = plan[k].to; if(t !== '畢業' && !names.includes(t)) names.push(t); });
     names.sort();
-    await rpc('admin_save_classes', { p_pass: PASS, p_names: names });
+    const src = {}; from.forEach(k => { src[plan[k].to] = k; });
+    // 人數跟著班級往上移：G3A 的人數變成 G4A 的；被升走的班（例如 G3A）人數清空，等新生再填
+    const items = names.map(n => ({ name:n, size: src[n] != null ? SIZES[src[n]] : (plan[n] ? null : SIZES[n]) }));
+    await rpc('admin_save_class_list', { p_pass: PASS, p_items: items });
     await loadCodes();
     say('classMsg', '升級完成：' + from.length + ' 個班。', 'ok');
   }catch(err){ say('classMsg', '升級失敗：' + err.message, 'err'); }
   b.disabled = false;
 });
+$('classAdd').addEventListener('click', () => { renderClassRows(readClassRows().concat([{ name:'', size:'' }])); const ins = $('clsBody').querySelectorAll('.cn'); ins[ins.length-1].focus(); });
+$('clsBody').addEventListener('click', e => { if(e.target.dataset.del){ e.target.closest('tr').remove(); say('classMsg', '記得按「儲存班級設定」。', ''); } });
 $('classSave').addEventListener('click', async () => {
-  const names = $('classText').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const items = readClassRows();
   $('classSave').disabled = true;
-  try{ const n = await rpc('admin_save_classes', { p_pass: PASS, p_names: names }); await loadClasses(); renderCodes();
+  try{ const n = await rpc('admin_save_class_list', { p_pass: PASS, p_items: items }); await loadClasses(); renderCodes();
     say('classMsg', `已儲存 ${n} 個班級。`, 'ok'); }
   catch(err){ say('classMsg','儲存失敗：' + err.message,'err'); }
   $('classSave').disabled = false;

@@ -115,10 +115,17 @@ details summary{cursor:pointer;color:var(--ink-soft);font-size:14px}
         <div><label for="klass">班級</label><select id="klass"></select></div>
         <div><label for="period">期間</label><select id="period">
           <option value="all">全部</option>
-          <option value="7">最近 7 天</option>
+          <option value="1">今天</option>
+          <option value="7" selected>最近 7 天</option>
           <option value="30">最近 30 天</option>
+          <option value="custom">自選日期…</option>
         </select></div>
         <div><label for="game">遊戲</label><select id="game"><option value="all">全部遊戲</option></select></div>
+      </div>
+      <div class="row" id="customRow" hidden>
+        <div><label for="dFrom">從</label><input id="dFrom" type="date"></div>
+        <div><label for="dTo">到</label><input id="dTo" type="date"></div>
+        <button type="button" id="dGo" style="flex:0 0 auto">看這段期間</button>
       </div>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" data-tab="overview" aria-selected="true">班級總覽</button>
@@ -134,12 +141,12 @@ details summary{cursor:pointer;color:var(--ink-soft);font-size:14px}
       <h2 id="ovTitle">班級總覽</h2>
       <div class="tiles" id="ovTiles"></div>
       <h3>各班上線比例</h3>
-      <p class="sub">「上線」是那幾天裡至少打開遊戲書房一次。人數算的是已經有名字或用過的代碼。</p>
+      <p class="sub">「上線」是這段期間至少打開遊戲書房一次。比例的分母是主任室填的<b>全班總人數</b>；沒填的班用已分到這班的代碼數。</p>
       <div class="tablewrap"><table>
-        <thead><tr><th>班級</th><th>人數</th><th>今天</th><th>最近 7 天上線</th><th>最近 30 天上線</th><th>玩過遊戲</th><th>平均每人玩過</th></tr></thead>
+        <thead><tr><th>班級</th><th>全班人數</th><th>有代碼</th><th>期間內上線</th><th>期間內玩過遊戲</th><th>平均上線天數</th><th>平均每人玩過</th></tr></thead>
         <tbody id="ovClasses"></tbody>
       </table></div>
-      <h3 id="idleTitle">最近 7 天沒有上線的孩子</h3>
+      <h3 id="idleTitle">這段期間沒有上線的孩子</h3>
       <div class="chips" id="idleKids"></div>
     </section>
 
@@ -231,7 +238,7 @@ const $ = id => document.getElementById(id);
 const say = (t, cls) => { $('msg').textContent = t; $('msg').className = 'msg ' + (cls || ''); };
 const NOCLASS = '__none__';
 let PASS = '', TAB = 'overview', SORT = 'last', OPEN_GAME = null;
-let KIDS = [], KID = {}, LEVELS = [], ANSWERS = [], GAMES = {}, CLASSES = [], TW = [];
+let KIDS = [], KID = {}, LEVELS = [], ANSWERS = [], GAMES = {}, CLASSES = [], SIZES = {}, ONLINE = {}, TW = [];
 
 async function rpc(fn, args){
   const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method:'POST',
@@ -269,7 +276,33 @@ function klassMatch(code){
 const kidsInClass = () => KIDS.filter(k => klassMatch(k.code));
 const gameMatch = g => $('game').value === 'all' || $('game').value === g;
 const klassLabel = () => { const k = $('klass').value; return k === 'all' ? '全部班級' : k === NOCLASS ? '還沒分班' : k; };
-const periodLabel = () => ({ all:'全部時間', '7':'最近 7 天', '30':'最近 30 天' })[$('period').value];
+/* 期間：回傳台灣日期 from/to（含），null = 不限 */
+const twDate = d => d.toLocaleDateString('sv', { timeZone:'Asia/Taipei' });
+function range(){
+  const p = $('period').value, today = twDate(new Date());
+  if(p === 'all') return { from:null, to:null };
+  if(p === 'custom') return { from:$('dFrom').value || null, to:$('dTo').value || null };
+  return { from: twDate(new Date(Date.now() - (p - 1) * 864e5)), to: today };
+}
+const md = d => d ? d.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/') : '';
+function periodLabel(){
+  const p = $('period').value, r = range();
+  if(p === 'all') return '全部時間';
+  if(p === '1') return '今天';
+  if(p !== 'custom') return `最近 ${p} 天（${md(r.from)}～${md(r.to)}）`;
+  return r.from || r.to ? `${r.from ? md(r.from) : '最早'}～${r.to ? md(r.to) : '今天'}` : '全部時間';
+}
+/* 班級總人數：主任室有填就用填的，沒填用有代碼的人數 */
+function classSize(c){
+  const reg = KIDS.filter(k => (k.klass || NOCLASS) === c).length;
+  return c !== NOCLASS && SIZES[c] ? Math.max(SIZES[c], reg) : reg;
+}
+function sizeOfFilter(){
+  const k = $('klass').value;
+  if(k !== 'all') return classSize(k);
+  const cs = new Set(KIDS.map(x => x.klass || NOCLASS)); CLASSES.forEach(c => cs.add(c));
+  return [...cs].reduce((s, c) => s + classSize(c), 0);
+}
 
 /* 每個孩子每個遊戲的彙總 */
 function perKidGame(){
@@ -289,42 +322,49 @@ function perKidGame(){
 
 /* ===== 班級總覽 ===== */
 function renderOverview(){
-  const kids = kidsInClass();
-  const played = new Set(LEVELS.filter(l => klassMatch(l.code)).map(l => l.code));
-  const today = kids.filter(k => k.days_today).length, d7 = kids.filter(k => k.days7 > 0).length, d30 = kids.filter(k => k.days30 > 0).length;
-  $('ovTitle').textContent = '班級總覽・' + klassLabel();
+  const kids = kidsInClass(), N = sizeOfFilter();
+  const playedSet = new Set(LEVELS.map(l => l.code));
+  const isOn = k => ONLINE[k.code] > 0 || playedSet.has(k.code);   // 有玩遊戲一定有上線（12/21 以前的上線只能從遊玩紀錄推回來）
+  const on = kids.filter(isOn).length, today = kids.filter(k => k.days_today).length;
+  const played = kids.filter(k => playedSet.has(k.code)).length;
+  const days = kids.reduce((s, k) => s + (ONLINE[k.code] || 0), 0);
+  $('ovTitle').textContent = '班級總覽・' + klassLabel() + '・' + periodLabel();
   $('ovTiles').innerHTML =
-    tile('孩子人數', kids.length, '', '人') +
-    tile('今天上線', today, pct(today, kids.length) + '%', '人') +
-    tile('最近 7 天上線', pct(d7, kids.length) + '%', `${d7} / ${kids.length} 人`) +
-    tile('最近 30 天上線', pct(d30, kids.length) + '%', `${d30} / ${kids.length} 人`) +
-    tile('平均每人上線', r1(avg(kids.map(k => k.days30))), '最近 30 天（12/21 起每天記錄）', '天');
+    tile('全班人數', N, N > kids.length ? `其中 ${kids.length} 人有代碼` : '', '人') +
+    tile('期間內上線', pct(on, N) + '%', `${on} / ${N} 人`) +
+    tile('期間內玩過遊戲', pct(played, N) + '%', `${played} / ${N} 人`) +
+    tile('平均每人上線', r1(days / (N || 1)), '天（每天記錄從 12/21 開始）') +
+    tile('今天上線', today, pct(today, N) + '%', '人');
   const groups = {};
   KIDS.forEach(k => { const g = k.klass || NOCLASS; (groups[g] = groups[g] || []).push(k); });
-  const order = CLASSES.filter(c => groups[c]).concat(Object.keys(groups).filter(c => c !== NOCLASS && !CLASSES.includes(c)).sort()).concat(groups[NOCLASS] ? [NOCLASS] : []);
+  CLASSES.forEach(c => { groups[c] = groups[c] || []; });
+  const order = CLASSES.concat(Object.keys(groups).filter(c => c !== NOCLASS && !CLASSES.includes(c)).sort()).concat(groups[NOCLASS] ? [NOCLASS] : []);
   const gamesBy = {};
   LEVELS.forEach(l => { (gamesBy[l.code] = gamesBy[l.code] || new Set()).add(l.game); });
   $('ovClasses').innerHTML = order.map(c => {
-    const ks = groups[c], n = ks.length;
-    const pl = ks.filter(k => gamesBy[k.code]).length;
+    const ks = groups[c], n = classSize(c);
+    const pl = ks.filter(k => gamesBy[k.code]).length, o = ks.filter(isOn).length;
     const sel = $('klass').value === c ? ' sel' : '';
+    const noSize = c !== NOCLASS && !SIZES[c];
     return `<tr class="click${sel}" data-k="${esc(c)}"><td class="name">${c === NOCLASS ? '還沒分班' : esc(c)}</td>
-      <td class="num" data-l="人數">${n}</td>
-      <td class="num" data-l="今天">${ks.filter(k => k.days_today).length}</td>
-      <td class="wide" data-l="7 天">${meter(ks.filter(k => k.days7 > 0).length, n)}</td>
-      <td class="wide" data-l="30 天">${meter(ks.filter(k => k.days30 > 0).length, n)}</td>
+      <td class="num" data-l="全班">${n} 人${noSize ? '<div class="note">主任室還沒填</div>' : ''}</td>
+      <td class="num" data-l="有代碼">${ks.length} 人</td>
+      <td class="wide" data-l="上線">${meter(o, n)}</td>
       <td class="wide" data-l="玩過遊戲">${meter(pl, n)}</td>
-      <td class="num" data-l="平均每人玩過">${r1(avg(ks.map(k => (gamesBy[k.code] || new Set()).size)))} 個遊戲</td></tr>`;
+      <td class="num" data-l="平均上線">${r1(ks.reduce((s, k) => s + (ONLINE[k.code] || 0), 0) / (n || 1))} 天</td>
+      <td class="num" data-l="平均每人玩過">${r1(ks.reduce((s, k) => s + (gamesBy[k.code] || new Set()).size, 0) / (n || 1))} 個遊戲</td></tr>`;
   }).join('') || '<tr><td colspan="7" class="empty">還沒有孩子。</td></tr>';
-  const idle = kids.filter(k => !(k.days7 > 0)).sort((a,b) => String(b.last_seen||'').localeCompare(String(a.last_seen||'')));
-  $('idleTitle').textContent = `最近 7 天沒有上線的孩子（${idle.length} 人）`;
-  $('idleKids').innerHTML = idle.length ? idle.map(k => `<span class="chip" title="最後上線 ${fmt(k.last_seen)}">${esc(k.name)}${$('klass').value==='all' && k.klass ? '・' + esc(k.klass) : ''}<span class="dim">　${k.last_seen ? fmt(k.last_seen).split(' ')[0] : '沒上線過'}</span></span>`).join('') : '<span class="note">全部都有上線 👍</span>';
-  void played;
+  const idle = kids.filter(k => !isOn(k)).sort((a,b) => String(b.last_seen||'').localeCompare(String(a.last_seen||'')));
+  const noCode = Math.max(0, N - kids.length);
+  $('idleTitle').textContent = `這段期間沒有上線的孩子（${idle.length + noCode} 人）`;
+  $('idleKids').innerHTML = (idle.length ? idle.map(k => `<span class="chip" title="最後上線 ${fmt(k.last_seen)}">${esc(k.name)}${$('klass').value==='all' && k.klass ? '・' + esc(k.klass) : ''}<span class="dim">　${k.last_seen ? fmt(k.last_seen).split(' ')[0] : '沒上線過'}</span></span>`).join('') : '')
+    + (noCode ? `<span class="chip rust">另外 ${noCode} 人還沒有代碼</span>` : '')
+    || '<span class="note">全部都有上線 👍</span>';
 }
 
 /* ===== 遊戲完成 ===== */
 function renderGames(){
-  const kids = kidsInClass(), N = kids.length;
+  const N = sizeOfFilter();
   const rows = perKidGame();
   const by = {};
   rows.forEach(r => (by[r.game] = by[r.game] || []).push(r));
@@ -347,13 +387,13 @@ function renderGames(){
 }
 function renderGameDetail(g, rs){
   $('gmDetail').hidden = !g; if(!g) return;
-  const G = GAMES[g], kids = kidsInClass();
+  const G = GAMES[g], kids = kidsInClass(), N = sizeOfFilter();
   $('gdTitle').textContent = G.title + '・' + klassLabel() + '・' + periodLabel();
   const cleared = rs.filter(r => r.cleared).length;
   const ws = {};
   LEVELS.forEach(l => { if(l.game !== g || !klassMatch(l.code)) return; (ws[l.world] = ws[l.world] || []).push(l); });
   const tries = LEVELS.filter(l => l.game === g && klassMatch(l.code)).reduce((s,l) => s + l.tries, 0);
-  $('gdTiles').innerHTML = tile('玩過', rs.length, kids.length ? `全班 ${kids.length} 人的 ${pct(rs.length, kids.length)}%` : '', '人') +
+  $('gdTiles').innerHTML = tile('玩過', rs.length, N ? `全班 ${N} 人的 ${pct(rs.length, N)}%` : '', '人') +
     tile('全破', cleared, `玩過的人的 ${pct(cleared, rs.length)}%`, '人') +
     tile('平均總分', Math.round(avg(rs.map(r => r.best))), `共 ${G.levels} 關的最高分加起來`) +
     tile('總共玩了', tries, `平均每人 ${r1(tries / (rs.length || 1))} 次`, '次');
@@ -473,15 +513,20 @@ function render(){
   if(TAB === 'kids') renderKids();
   renderTw();
 }
-function since(){ const p = $('period').value; return p === 'all' ? null : new Date(Date.now() - p * 864e5).toISOString(); }
+function since(){ const r = range(); return r.from ? new Date(r.from + 'T00:00:00+08:00').toISOString() : null; }
+function until(){ const r = range(); return r.to ? new Date(new Date(r.to + 'T00:00:00+08:00').getTime() + 864e5).toISOString() : null; }
 async function loadPeriod(){
   say('讀取中…');
   try{
-    [LEVELS, ANSWERS] = await Promise.all([
-      rpc('teacher_levels', { p_pass: PASS, p_since: since() }),
-      rpc('teacher_answers', { p_pass: PASS, p_since: since() }).catch(() => [])
+    const r = range();
+    let on;
+    [LEVELS, ANSWERS, on] = await Promise.all([
+      rpc('teacher_levels', { p_pass: PASS, p_since: since(), p_until: until() }),
+      rpc('teacher_answers', { p_pass: PASS, p_since: since(), p_until: until() }).catch(() => []),
+      rpc('teacher_online', { p_pass: PASS, p_from: r.from, p_to: r.to }).catch(() => [])
     ]);
     LEVELS = LEVELS || []; ANSWERS = ANSWERS || [];
+    ONLINE = Object.fromEntries((on || []).map(x => [x.code, x.days]));
     say(''); render();
   }catch(err){ say(err.wrong ? '密碼不對，請重新整理頁面再登入。' : '讀取失敗：' + err.message, 'err'); }
 }
@@ -490,9 +535,10 @@ async function loadAll(){
   KIDS = (await rpc('teacher_kids', { p_pass: PASS })) || [];
   KIDS.forEach(k => { k.days_today = k.last_seen && new Date(k.last_seen).toLocaleDateString('sv', { timeZone:'Asia/Taipei' }) === today; });
   KID = Object.fromEntries(KIDS.map(k => [k.code, k]));
-  const [games, classes] = await Promise.all([rest('game_levels?select=game,title,levels&order=title'), rest('class_list?select=name&order=sort,name')]);
+  const [games, classes] = await Promise.all([rest('game_levels?select=game,title,levels&order=title'), rest('class_list?select=name,size&order=sort,name')]);
   GAMES = Object.fromEntries(games.map(g => [g.game, g]));
   CLASSES = classes.map(c => c.name);
+  SIZES = Object.fromEntries(classes.map(c => [c.name, c.size]));
   const used = [...new Set(KIDS.map(k => k.klass).filter(Boolean))];
   const ks = CLASSES.concat(used.filter(k => !CLASSES.includes(k)).sort());
   const cur = $('klass').value;
@@ -524,7 +570,16 @@ $('login').addEventListener('submit', e => { e.preventDefault(); login($('pass')
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ TAB = b.dataset.tab; render(); } });
 $('klass').addEventListener('change', render);
 $('game').addEventListener('change', () => { OPEN_GAME = $('game').value === 'all' ? null : $('game').value; render(); });
-$('period').addEventListener('change', loadPeriod);
+$('period').addEventListener('change', () => {
+  const c = $('period').value === 'custom';
+  $('customRow').hidden = !c;
+  if(c){ if(!$('dTo').value) $('dTo').value = twDate(new Date()); if(!$('dFrom').value) $('dFrom').value = twDate(new Date(Date.now() - 13 * 864e5)); }
+  else loadPeriod();
+});
+$('dGo').addEventListener('click', () => {
+  if($('dFrom').value && $('dTo').value && $('dFrom').value > $('dTo').value){ say('「從」的日期要比「到」早喔。', 'err'); return; }
+  loadPeriod();
+});
 $('reload').addEventListener('click', () => loadAll().catch(err => say('讀取失敗：' + err.message, 'err')));
 $('q').addEventListener('input', renderKids);
 $('sort').addEventListener('change', () => { SORT = $('sort').value; renderKids(); });
