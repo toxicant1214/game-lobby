@@ -149,7 +149,7 @@ tr.none td{background:#FBF3EF}
       <h2 id="clTitle">各班上線比例</h2>
       <p class="sub">「上線」是這段期間至少打開遊戲書房一次。分母是主任室填的全班總人數。點班級看每個孩子。</p>
       <div class="tablewrap"><table>
-        <thead><tr><th>班級</th><th>全班人數</th><th>這段期間上線</th><th>這段期間玩過遊戲</th></tr></thead>
+        <thead><tr><th>班級</th><th>全班人數</th><th>這段期間上線</th></tr></thead>
         <tbody id="clBody"></tbody>
       </table></div>
     </section>
@@ -305,12 +305,11 @@ function renderClasses(){
   const order = CLASSES.concat([...cs].filter(c => c !== NOCLASS && !CLASSES.includes(c)).sort());
   $('clBody').innerHTML = order.map(c => {
     const ks = kidsOf(c), n = classSize(c);
-    const on = ks.filter(k => isOn(k.code)).length, pl = ks.filter(k => PLAYED.has(k.code)).length;
+    const on = ks.filter(k => isOn(k.code)).length;
     return `<tr class="click" data-k="${esc(c)}"><td class="name"><a class="kid">${esc(className(c))}</a></td>
       <td class="num" data-l="全班">${n} 人${c !== NOCLASS && !SIZES[c] ? '<div class="note">主任室還沒填人數</div>' : ''}</td>
-      <td class="wide" data-l="上線">${meter(on, n, { label:`${on}/${n} 人` })}</td>
-      <td class="wide" data-l="玩過遊戲">${meter(pl, n, { label:`${pl}/${n} 人` })}</td></tr>`;
-  }).join('') || '<tr><td colspan="4" class="empty">還沒有班級。請先到主任室設定。</td></tr>';
+      <td class="wide" data-l="上線">${meter(on, n, { label:`${on}/${n} 人` })}</td></tr>`;
+  }).join('') || '<tr><td colspan="3" class="empty">還沒有班級。請先到主任室設定。</td></tr>';
 }
 
 /* ===== 第 2 層：班級 ===== */
