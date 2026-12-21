@@ -265,9 +265,13 @@ language plpgsql security definer set search_path = public as $$
 begin
   perform assert_teacher(p_pass);
   return query
-  select d.code, count(*)::int from code_days d
-  where (p_from is null or d.day >= p_from) and (p_to is null or d.day <= p_to)
-  group by d.code;
+  select u.code, count(distinct u.day)::int from (
+    select d.code, d.day from code_days d
+    union
+    select l.code, (l.played_at at time zone 'Asia/Taipei')::date from play_log l   -- 有玩遊戲那天一定有上線
+  ) u
+  where (p_from is null or u.day >= p_from) and (p_to is null or u.day <= p_to)
+  group by u.code;
 end $$;
 grant execute on function public.teacher_online(text, date, date) to anon, authenticated;
 
