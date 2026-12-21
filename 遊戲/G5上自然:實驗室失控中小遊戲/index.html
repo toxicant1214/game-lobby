@@ -1041,7 +1041,7 @@ function teaLab(ctx){return new Promise(res=>{
     {k:'fine',t:'⚙️ 把糖磨細再加',r:'磨細的糖<b>還是沉在杯底</b>。已經飽和了，磨細也溶不下。',h:2}];
   const log=el('ul',{class:'log'});const box=el('div',{class:'toolbar'});let tried=0,busy=false;
   A.forEach(a=>{const b=el('button',{class:'ghost tool'},a.t);b.onclick=async()=>{if(busy)return;busy=true;bk.classList.add(a.k==='stir'?'stir':'pour');
-      pile.className='pile3';await T2(900);pile.className='pile3 h'+a.h;bk.classList.remove('stir','pour');sfx(a.h===0);
+      pile.className='pile3';await T2(900);pile.className='pile3 h'+a.h;bk.classList.remove('stir','pour');sfx(a.h===0,1);
       if(!b.classList.contains('done')){b.classList.add('done');tried++;ctx.tick(20,20);log.append(el('li',{html:a.t+'：'+a.r}))}
       g.say(a.r);await T2(1500);pile.className='pile3';busy=false;
       if(tried===A.length&&!S.querySelector('button.big')){ck.stop();g.say('🎉 實驗完成！只有<b>加熱</b>和<b>加水</b>能讓飽和的糖水溶更多糖。','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}};box.append(b)});
@@ -1118,7 +1118,7 @@ function conductLab(ctx){return new Promise(res=>{
     b.onclick=()=>{if(b.disabled||cur)return;if(dirty){sfx(false);ctx.pen(50,'換液體前要先清洗並擦乾電極。');say(fb,'✘ 扣 50 分。電極上還有上一杯的液體！<b>先清洗擦乾</b>，不然會污染下一杯，實驗就不公平了。');shake(wash);return}
       cur=k;b.classList.add('on');bulb.className='bulb';g.say('電極放進了<b>'+LQ[k].t+'</b>。按「通電」！');fb.hidden=true};row.append(b)});
   const on=el('button',{},'⚡ 通電'),wash=el('button',{class:'ghost'},'🚿 清洗擦乾電極');
-  on.onclick=()=>{if(!cur)return g.say('先點一杯液體！');const l=LQ[cur];bulb.className='bulb l'+l.lamp;sfx(l.lamp>0);ctx.tick(50,50);
+  on.onclick=()=>{if(!cur)return g.say('先點一杯液體！');const l=LQ[cur];bulb.className='bulb l'+l.lamp;sfx(l.lamp>0,1);ctx.tick(50,50);
     tbl.append(el('div',{class:'crow pop',html:'<span>'+l.t+'</span><b>'+(['不亮','微亮','很亮'][l.lamp])+'</b>'}));B[cur].disabled=true;B[cur].classList.remove('on');cur=null;dirty=true;
     if(--left===0){ck.stop();g.say('🎉 實驗完成！<b>食鹽水、小蘇打水</b>很亮；白醋、石灰水也會亮；<b>糖水、純水</b>不亮。燈不亮不代表完全沒有電流，只是導電能力弱。','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}
     else g.say('記下結果了！先<b>清洗擦乾電極</b>，再換下一杯。')};
@@ -1214,6 +1214,8 @@ const NS='http://www.w3.org/2000/svg';
 function sv(tag,attrs={},...kids){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}kids.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
 let actx=null;
 function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+if(window.bzWrapSfx)sfx=bzWrapSfx(sfx,'slime');
+
 function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 const T=ms=>sleep(AUTOTEST||REDUCE?Math.min(ms,30):ms);
 const strip=h=>String(h).replace(/<[^>]+>/g,'');
@@ -1628,7 +1630,7 @@ function finish(i,ctx,secs){
     allPassed?el('div',{class:'title-badge'},'🏅 '+titleFor(total).name+'（總分 '+total.toLocaleString()+'）'):null,
     ctx.misses.length?el('details',{class:'miss'},el('summary',{},'📒 查看錯題本（'+ctx.misses.length+' 題）'),el('ul',{},ctx.misses.map(m=>el('li',{html:m})))):null,
     el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<NW-1&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一關'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
-  sfx(st>0);
+  sfx(st>0,1);
 }
 
 if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});

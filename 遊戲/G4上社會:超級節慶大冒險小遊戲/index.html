@@ -282,6 +282,8 @@ const pick=(a,n)=>shuffle(a).slice(0,n);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
 let actx=null;
 function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='square';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+if(window.bzWrapSfx)sfx=bzWrapSfx(sfx,'festival');
+
 const reduceMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pause=ms=>sleep(reduceMo()?40:ms);
 
@@ -530,6 +532,7 @@ function tone(fs,{d=.09,type='square',vol=.07,gap}={}){try{actx=actx||new (windo
 const SND={ok:()=>tone([784,1047,1568],{d:.07}),bad:()=>tone([220,150],{d:.13,type:'sawtooth',vol:.05}),coin:()=>tone([988,1319],{d:.06,type:'triangle',vol:.09}),
  combo:()=>tone([523,659,784,1047,1319],{d:.06}),fan:()=>tone([523,659,784,659,784,1047,1319,1568],{d:.09,type:'triangle',vol:.09}),
  unlock:()=>tone([392,523,659,784,1047,1568],{d:.08,type:'triangle',vol:.1}),hit:()=>tone([300,120],{d:.1,type:'square',vol:.08}),boss:()=>tone([110,82,65],{d:.18,type:'sawtooth',vol:.07})};
+if(window.bzWrapSfx){const bzW=bzWrapSfx(function(){},'festival'),bzO=SND.ok,bzB=SND.bad;SND.ok=function(){bzW(true);return bzO.apply(this,arguments)};SND.bad=function(){bzW(false);return bzB.apply(this,arguments)};}
 
 /* ---------- 存檔擴充 ---------- */
 const ITEMS={hint:{i:'💡',n:'提示卡',d:'刪掉一個錯的選項，或給你一個提示',c:30},shield:{i:'🛡️',n:'無敵護盾',d:'下一次答錯不算數、不斷 COMBO',c:40},glass:{i:'⏳',n:'時光沙漏',d:'這一關的計時倒轉 20 秒',c:40},heart:{i:'❤️',n:'復活愛心',d:'魔王戰愛心用完時自動復活',c:60}};

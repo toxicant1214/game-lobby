@@ -46,6 +46,10 @@ th{font-family:var(--serif);font-size:13px;letter-spacing:.12em;color:var(--ink-
 td.code{font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:.2em}
 td input{min-height:36px;font-size:15px;padding:4px 8px;min-width:7em}
 td.act{width:1%}
+td.ck{width:1%}td.ck input{width:22px;height:22px;min-height:0;min-width:0;margin:0}
+td select{min-height:36px;font-size:15px;padding:4px 8px;min-width:7em}
+textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);width:100%;min-height:120px}
+.batch{background:#FFF8E6;border:1px solid var(--gold);padding:10px 12px}
 .acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .acts button.small{min-height:32px;padding:3px 10px;white-space:nowrap}
 @media (max-width:600px){
@@ -54,12 +58,17 @@ td.act{width:1%}
   .tablewrap table,.tablewrap tbody{display:block}
   .tablewrap tr{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;background:#fff;border:1px solid var(--line);padding:12px;margin-bottom:10px}
   .tablewrap td{border:0;padding:0;white-space:normal}
-  .tablewrap td:nth-child(2){grid-column:1/-1;grid-row:2}
-  .tablewrap td:nth-child(2) input{width:100%;min-width:0}
-  .tablewrap td:nth-child(3){grid-column:2;grid-row:1;justify-self:end}
-  .tablewrap td:nth-child(4){grid-column:1;grid-row:3;font-size:13px;color:var(--ink-soft)}
-  .tablewrap td:nth-child(4)::before{content:"最後使用 "}
-  .tablewrap td.act{grid-column:2;grid-row:3;width:auto;justify-self:end}
+  .tablewrap tr{grid-template-columns:auto auto 1fr}
+  .tablewrap td.ck{grid-column:1;grid-row:1}
+  .tablewrap td.code{grid-column:2;grid-row:1}
+  .tablewrap td.st{grid-column:3;grid-row:1;justify-self:end}
+  .tablewrap td.lb{grid-column:1/-1;grid-row:2}
+  .tablewrap td.lb input{width:100%;min-width:0}
+  .tablewrap td.kl{grid-column:1/-1;grid-row:3}
+  .tablewrap td.kl select{width:100%}
+  .tablewrap td.seen{grid-column:1/3;grid-row:4;font-size:13px;color:var(--ink-soft)}
+  .tablewrap td.seen::before{content:"最後使用 "}
+  .tablewrap td.act{grid-column:3;grid-row:4;width:auto;justify-self:end}
   .tablewrap .acts{flex-direction:row}
 }
 tr.off td{color:#9AA39C}
@@ -86,6 +95,16 @@ tr.off td.code{text-decoration:line-through}
     <p class="msg" id="loginMsg" aria-live="polite"></p>
   </form>
 
+  <section class="card" id="classes" hidden>
+    <h2>班級</h2>
+    <p class="sub">一行打一個班級名稱（例如：G3A）。存好後，下面的代碼表就能幫每個孩子選班級，老師查看會依班級統計。</p>
+    <textarea id="classText" aria-label="班級清單，一行一個"></textarea>
+    <div class="row"><button type="button" id="classSave" style="flex:0 0 auto">儲存班級清單</button>
+      <button type="button" class="ghost" id="promote" style="flex:0 0 auto">全部升一個年級</button></div>
+    <p class="note">「全部升一個年級」：新學年開學前按一次。G3A 變 G4A、G5B 變 G6B……G6 的孩子會變成「畢業」。新的班級名稱會自動加進清單。</p>
+    <p class="msg" id="classMsg" aria-live="polite"></p>
+  </section>
+
   <section class="card" id="codes" hidden>
     <h2>學生代碼</h2>
     <div class="stats" id="stats"></div>
@@ -94,14 +113,23 @@ tr.off td.code{text-decoration:line-through}
       <button type="button" id="addBtn" style="flex:0 0 auto">新增代碼</button>
       <button type="button" class="ghost" id="copyBtn" style="flex:0 0 auto">複製可用代碼</button>
     </div>
+    <div class="row">
+      <div><label for="kfilter">只看哪一班</label><select id="kfilter"></select></div>
+    </div>
+    <div class="row batch" id="batch" hidden>
+      <span id="batchN" style="flex:0 0 auto;font-weight:700"></span>
+      <select id="batchClass" aria-label="要設定的班級"></select>
+      <button type="button" id="batchGo" style="flex:0 0 auto">設成這個班</button>
+      <button type="button" class="ghost" id="batchClear" style="flex:0 0 auto">取消勾選</button>
+    </div>
     <p class="msg" id="codeMsg" aria-live="polite"></p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>代碼</th><th>備註（姓名、座號）</th><th>狀態</th><th>最後使用</th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" id="ckAll" aria-label="全選" style="width:20px;height:20px;min-height:0"></th><th>代碼</th><th>備註（姓名、座號）</th><th>班級</th><th>狀態</th><th>最後使用</th><th></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
-    <p class="note">停用後，孩子下次打開遊戲書房就會被請回輸入代碼的畫面。備註打完按 Enter 或點別處就會存。</p>
+    <p class="note">停用後，孩子下次打開遊戲書房就會被請回輸入代碼的畫面。備註打完按 Enter 或點別處就會存。班級選了就會存；要一次改很多個，先勾選左邊的方框。</p>
   </section>
 
   <section class="card" id="records" hidden>
@@ -165,7 +193,7 @@ tr.off td.code{text-decoration:line-through}
 const SUPABASE_URL = "https://wbxpqyrkgdaqvtsmijoe.supabase.co";
 const SUPABASE_KEY = "sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
 const $ = id => document.getElementById(id);
-let PASS = '', CODES = [];
+let PASS = '', CODES = [], CLASSES = [], PICKED = new Set();
 const say = (id, t, cls) => { $(id).textContent = t; $(id).className = 'msg ' + (cls || ''); };
 
 async function rpc(fn, args){
@@ -178,19 +206,44 @@ async function rpc(fn, args){
 const fmt = t => t ? new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+function classOpts(cur, blank){
+  const list = CLASSES.slice(); if(cur && !list.includes(cur)) list.push(cur);
+  return `<option value="">${blank}</option>` + list.map(k => `<option value="${esc(k)}"${k===cur?' selected':''}>${esc(k)}</option>`).join('');
+}
+function renderClassUI(){
+  const f = $('kfilter').value;
+  $('kfilter').innerHTML = '<option value="*">全部</option>' + CLASSES.concat(CODES.map(c=>c.klass).filter(k=>k && !CLASSES.includes(k)))
+    .filter((k,i,a)=>a.indexOf(k)===i).map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('') + '<option value="">還沒分班</option>';
+  $('kfilter').value = [...$('kfilter').options].some(o=>o.value===f) ? f : '*';
+  $('batchClass').innerHTML = classOpts('', '（清除班級）');
+  if(CLASSES.length) $('batchClass').value = CLASSES[0];
+}
+function renderBatch(){
+  $('batch').hidden = !PICKED.size;
+  $('batchN').textContent = `已勾選 ${PICKED.size} 個`;
+}
 function renderCodes(){
   const on = CODES.filter(c=>c.active).length;
-  $('stats').innerHTML = `<span><b>${on}</b>組可用</span><span><b>${CODES.length - on}</b>組停用</span><span><b>${CODES.filter(c=>c.last_seen).length}</b>組用過</span>`;
-  $('tbody').innerHTML = CODES.map(c => `
+  $('stats').innerHTML = `<span><b>${on}</b>組可用</span><span><b>${CODES.length - on}</b>組停用</span><span><b>${CODES.filter(c=>c.last_seen).length}</b>組用過</span><span><b>${CODES.filter(c=>c.active && !c.klass).length}</b>組還沒分班</span>`;
+  renderClassUI();
+  const f = $('kfilter').value;
+  $('tbody').innerHTML = CODES.filter(c => f === '*' || (c.klass||'') === f).map(c => `
     <tr class="${c.active?'':'off'}" data-code="${c.code}">
+      <td class="ck"><input type="checkbox" data-ck="1"${PICKED.has(c.code)?' checked':''} aria-label="勾選 ${c.code}"></td>
       <td class="code">${c.code}</td>
-      <td><input value="${esc(c.label||'')}" maxlength="20" aria-label="${c.code} 的備註"></td>
-      <td><span class="pill ${c.active?'on':'off'}">${c.active?'可用':'停用'}</span></td>
-      <td>${fmt(c.last_seen)}</td>
+      <td class="lb"><input value="${esc(c.label||'')}" maxlength="20" aria-label="${c.code} 的備註"></td>
+      <td class="kl"><select aria-label="${c.code} 的班級">${classOpts(c.klass||'', '還沒分班')}</select></td>
+      <td class="st"><span class="pill ${c.active?'on':'off'}">${c.active?'可用':'停用'}</span></td>
+      <td class="seen">${fmt(c.last_seen)}</td>
       <td class="act"><div class="acts"><button type="button" data-act="toggle" class="small ${c.active?'danger':'ghost'}">${c.active?'停用':'恢復'}</button>${c.active?` <button type="button" data-act="reissue" class="small ghost" title="代碼外流時用：舊代碼停用，給同一位學生一組新代碼">換新代碼</button>`:''}</div></td>
     </tr>`).join('');
 }
-async function loadCodes(){ CODES = await rpc('admin_list_codes', { p_pass: PASS }); renderCodes(); }
+async function loadClasses(){
+  try{ const r = await fetch(SUPABASE_URL + '/rest/v1/class_list?select=name&order=sort,name', { headers:{ apikey:SUPABASE_KEY } });
+    CLASSES = r.ok ? (await r.json()).map(x=>x.name) : []; }catch(e){ CLASSES = []; }
+  $('classText').value = CLASSES.join('\n');
+}
+async function loadCodes(){ await loadClasses(); CODES = await rpc('admin_list_codes', { p_pass: PASS }); renderCodes(); }
 
 async function saveCode(code, patch){
   const c = CODES.find(x=>x.code===code); Object.assign(c, patch);
@@ -201,7 +254,7 @@ $('login').addEventListener('submit', async e => {
   e.preventDefault(); PASS = $('pass').value; $('loginBtn').disabled = true; say('loginMsg','確認中…');
   try{
     await loadCodes();
-    $('login').hidden = true; $('codes').hidden = false; $('reset').hidden = false; $('records').hidden = false;
+    $('login').hidden = true; $('codes').hidden = false; $('classes').hidden = false; $('reset').hidden = false; $('records').hidden = false;
     try{ sessionStorage.setItem('bz_tpass', PASS); }catch(e){}
   }catch(err){ say('loginMsg', err.wrong ? '密碼不對，請再試一次。' : '讀取失敗：' + err.message, 'err'); }
   $('loginBtn').disabled = false;
@@ -223,12 +276,64 @@ $('tbody').addEventListener('click', async e => {
   catch(err){ say('codeMsg','儲存失敗：' + err.message,'err'); b.disabled = false; }
 });
 $('tbody').addEventListener('change', async e => {
+  const code0 = e.target.closest('tr').dataset.code;
+  if(e.target.dataset.ck){ e.target.checked ? PICKED.add(code0) : PICKED.delete(code0); renderBatch(); return; }
+  if(e.target.tagName === 'SELECT'){
+    try{ await rpc('admin_set_class', { p_pass: PASS, p_codes: [code0], p_class: e.target.value });
+      CODES.find(x=>x.code===code0).klass = e.target.value; say('codeMsg', `${code0} 班級已儲存`, 'ok'); }
+    catch(err){ say('codeMsg','儲存失敗：' + err.message,'err'); }
+    return;
+  }
   if(e.target.tagName !== 'INPUT') return;
   const code = e.target.closest('tr').dataset.code;
   try{ await saveCode(code, { label: e.target.value.trim() }); say('codeMsg', `${code} 備註已儲存`, 'ok'); }
   catch(err){ say('codeMsg','儲存失敗：' + err.message,'err'); }
 });
 $('tbody').addEventListener('keydown', e => { if(e.key==='Enter' && e.target.tagName==='INPUT') e.target.blur(); });
+
+$('kfilter').addEventListener('change', renderCodes);
+$('ckAll').addEventListener('change', e => {
+  document.querySelectorAll('#tbody tr').forEach(tr => { e.target.checked ? PICKED.add(tr.dataset.code) : PICKED.delete(tr.dataset.code); });
+  renderCodes(); renderBatch();
+});
+$('batchClear').addEventListener('click', () => { PICKED.clear(); $('ckAll').checked = false; renderCodes(); renderBatch(); });
+$('batchGo').addEventListener('click', async () => {
+  const k = $('batchClass').value, codes = [...PICKED];
+  $('batchGo').disabled = true;
+  try{ await rpc('admin_set_class', { p_pass: PASS, p_codes: codes, p_class: k });
+    CODES.forEach(c => { if(PICKED.has(c.code)) c.klass = k; });
+    PICKED.clear(); $('ckAll').checked = false; renderCodes(); renderBatch();
+    say('codeMsg', `已把 ${codes.length} 個代碼${k ? '設成「' + k + '」' : '的班級清除'}。`, 'ok'); }
+  catch(err){ say('codeMsg','儲存失敗：' + err.message,'err'); }
+  $('batchGo').disabled = false;
+});
+$('promote').addEventListener('click', async () => {
+  const b = $('promote');
+  const plan = {};
+  CODES.forEach(c => { const m = /^G(\d)(.*)$/.exec(c.klass || ''); if(!m) return;
+    const n = +m[1] + 1, to = n > 6 ? '畢業' : 'G' + n + m[2]; (plan[c.klass] = plan[c.klass] || { to, codes: [] }).codes.push(c.code); });
+  const from = Object.keys(plan);
+  if(!from.length){ say('classMsg', '沒有 G 開頭的班級可以升。', 'err'); return; }
+  if(b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = '再按一次確定升級'; say('classMsg', '會改：' + from.sort().map(k => k + '→' + plan[k].to).join('、'), ''); return; }
+  b.dataset.armed = ''; b.textContent = '全部升一個年級'; b.disabled = true;
+  try{
+    for(const k of from.sort().reverse()) await rpc('admin_set_class', { p_pass: PASS, p_codes: plan[k].codes, p_class: plan[k].to });
+    const names = CLASSES.slice(); from.forEach(k => { const t = plan[k].to; if(t !== '畢業' && !names.includes(t)) names.push(t); });
+    names.sort();
+    await rpc('admin_save_classes', { p_pass: PASS, p_names: names });
+    await loadCodes();
+    say('classMsg', '升級完成：' + from.length + ' 個班。', 'ok');
+  }catch(err){ say('classMsg', '升級失敗：' + err.message, 'err'); }
+  b.disabled = false;
+});
+$('classSave').addEventListener('click', async () => {
+  const names = $('classText').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  $('classSave').disabled = true;
+  try{ const n = await rpc('admin_save_classes', { p_pass: PASS, p_names: names }); await loadClasses(); renderCodes();
+    say('classMsg', `已儲存 ${n} 個班級。`, 'ok'); }
+  catch(err){ say('classMsg','儲存失敗：' + err.message,'err'); }
+  $('classSave').disabled = false;
+});
 
 $('addBtn').addEventListener('click', async () => {
   const n = Math.max(1, Math.min(200, parseInt($('addN').value,10) || 0));
@@ -239,7 +344,7 @@ $('addBtn').addEventListener('click', async () => {
 });
 
 $('copyBtn').addEventListener('click', async () => {
-  const text = CODES.filter(c=>c.active).map(c => c.label ? `${c.code}\t${c.label}` : c.code).join('\n');
+  const text = CODES.filter(c=>c.active).map(c => [c.code, c.label||'', c.klass||''].join('\t').replace(/\t+$/,'')).join('\n');
   try{ await navigator.clipboard.writeText(text); say('codeMsg','已複製，可以貼到 Excel 或 LINE。','ok'); }
   catch(err){ say('codeMsg','複製失敗，請手動選取表格。','err'); }
 });

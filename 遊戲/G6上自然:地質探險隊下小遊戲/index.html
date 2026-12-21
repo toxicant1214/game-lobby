@@ -717,7 +717,7 @@ function scratchLab(ctx){return new Promise(res=>{
   const coin=spr('coin','token big');const holder=el('div',{class:'piles'},el('div',{class:'pile'},coin,el('div',{class:'small'},'壹圓硬幣')));
   S.append(g,box,holder);let left=3;
   const go=d=>{const i=P.indexOf(d);if(d.classList.contains('done'))return;d.classList.add('done');const m=M[i];
-    d.querySelector('.scr').classList.add(m.k==='q'?'nomark':'scratched');d.querySelector('.res').innerHTML=m.r;sfx(m.k!=='q');
+    d.querySelector('.scr').classList.add(m.k==='q'?'nomark':'scratched');d.querySelector('.res').innerHTML=m.r;sfx(m.k!=='q',1);
     if(--left===0){ck.stop();g.say('實驗完成！<b>石英 ＞ 壹圓硬幣 ＞ 方解石 ＞ 滑石</b>。記住這個結果，下一步要用到！','ok');window.__solve=null;nextBtn(S,'下一步 →',res)}
     else g.say('記下結果，再刮下一種！')};
   dropOn(coin,P,go);
@@ -924,6 +924,8 @@ const NS='http://www.w3.org/2000/svg';
 function sv(tag,attrs={},...kids){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}kids.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
 let actx=null;
 function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+if(window.bzWrapSfx)sfx=bzWrapSfx(sfx,'geo2');
+
 function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 const T=ms=>sleep(AUTOTEST||REDUCE?Math.min(ms,30):ms);
 const strip=h=>String(h).replace(/<[^>]+>/g,'');
@@ -1338,7 +1340,7 @@ function finish(i,ctx,secs){
     allPassed?el('div',{class:'title-badge'},'🏅 '+titleFor(total).name+'（總分 '+total.toLocaleString()+'）'):null,
     ctx.misses.length?el('details',{class:'miss'},el('summary',{},'📒 查看錯題本（'+ctx.misses.length+' 題）'),el('ul',{},ctx.misses.map(m=>el('li',{html:m})))):null,
     el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<NW-1&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一關'):null,el('button',{class:'ghost',onclick:home},'回地圖'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
-  sfx(st>0);
+  sfx(st>0,1);
 }
 
 if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});

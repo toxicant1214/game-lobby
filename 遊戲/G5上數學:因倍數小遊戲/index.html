@@ -532,6 +532,7 @@ function nextRound(){
 function tap(btn,num){
   if(S.locked || btn.disabled) return;
   var fb = $("#fb");
+  if(window.bzAnswer)bzAnswer('yb',null,$("#qTxt").textContent,S.q.correct.indexOf(num)>=0,num);
   if(S.q.correct.indexOf(num)>=0){
     btn.classList.add("ok"); btn.disabled = true; S.found.add(num); S.score += 10; sfx.ok();
     fb.className = "fb good"; fb.textContent = "答對了！";
