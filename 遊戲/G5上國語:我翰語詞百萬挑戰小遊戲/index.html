@@ -109,7 +109,7 @@ details.miss li{margin:4px 0;line-height:1.5}
 .line{position:absolute;top:0;left:50%;width:2px;height:40px;background:#fff;z-index:4;pointer-events:none}
 .line::before{content:'';position:absolute;top:0;left:-30px;width:60px;height:8px;background:#8a5523;border-radius:4px}
 .hook{position:absolute;bottom:-14px;left:-7px;width:14px;height:16px;border:3px solid #ddd;border-top:0;border-radius:0 0 10px 10px}
-.rings{height:380px;background:linear-gradient(#3a2a70,#5b3f9c 60%,#7a4b2a 60%,#5c3820)}
+.rings{height:clamp(270px,78vh,380px);background:linear-gradient(#3a2a70,#5b3f9c 60%,#7a4b2a 60%,#5c3820)}
 .shelf{position:absolute;left:4%;right:4%;height:10px;background:#c88a4a;border-radius:4px;box-shadow:0 4px 0 #8a5523}
 .bottle{position:absolute;width:76px;margin-left:-38px;transform:translateY(-100%) scale(var(--s));transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center}
 .bottle .neck{width:20px;height:26px;border-radius:6px 6px 0 0;background:var(--bc);opacity:.9}
@@ -117,7 +117,7 @@ details.miss li{margin:4px 0;line-height:1.5}
 .bottle .body i{font-style:normal;color:#ffe27a;font-size:20px}
 .bottle.c0{--bc:#22a35a}.bottle.c1{--bc:#2f7fd6}.bottle.c2{--bc:#d64a8a}
 .bottle.ringed::after{content:'';position:absolute;top:18px;width:58px;height:16px;border-radius:50%;border:6px solid #ffd000}
-.ring{position:absolute;left:12%;bottom:10px;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:10px solid #ffd000;box-shadow:0 0 0 2px #b88a00;touch-action:none;cursor:grab;z-index:6;transform:rotateX(60deg)}
+.ring{position:absolute;left:50%;bottom:10px;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:10px solid #ffd000;box-shadow:0 0 0 2px #b88a00;touch-action:none;cursor:grab;z-index:6;transform:rotateX(60deg)}
 .aim{position:absolute;display:none;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px dashed #fff;pointer-events:none;z-index:5}
 .caller{text-align:center;min-height:78px}
 .bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#e8463c;padding:7px;border-radius:14px;max-width:480px;width:100%;margin:0 auto}
@@ -265,7 +265,7 @@ async function w1(ctx){
 
 /* ---------- 第 2 攤：語詞套圈圈（多音字，越後排越難、分數越高） ---------- */
 function ringRound(ctx,ch,row,pts,k){return new Promise(res=>{
-  const S=ctx.stage;const ck=head(ctx,'第 2 攤　語詞套圈圈　'+(k+1)+'/7','按住圈圈往後拉，放手丟出去');
+  const S=ctx.stage;const ck=head(ctx,'第 2 攤　語詞套圈圈　'+(k+1)+'/7','按住圈圈往瓶子的方向拖，放手丟出去');
   const list=RINGS[ch];const tgt=list[rnd(list.length)];
   const wrong=shuffle(list.filter(x=>x[1]!==tgt[1]));
   const ws=[wrong[0],wrong[1]||wrong[0]].filter((x,i,a)=>a.indexOf(x)===i);
@@ -297,13 +297,13 @@ function ringRound(ctx,ch,row,pts,k){return new Promise(res=>{
       fb.hidden=false;fb.className='fb bad';fb.innerHTML='套到了，可是「'+hitB.w[0]+'」的「'+ch+'」念 '+hitB.w[1]+'，不是這瓶！再丟一次。'}}
   ring.addEventListener('pointerdown',e=>{if(busy)return;e.preventDefault();const R=ar.getBoundingClientRect();const rr=ring.getBoundingClientRect();const sx=e.clientX,sy=e.clientY;const ox=rr.left+rr.width/2-R.left,oy=rr.top+rr.height/2-R.top;
     let tx=ox,ty=oy;aim.style.display='block';
-    const mv=ev=>{const dx=sx-ev.clientX,dy=sy-ev.clientY;tx=ox+dx*2.2;ty=oy+dy*2.6;aim.style.left=tx+'px';aim.style.top=ty+'px';ring.style.transform=`translate(${-dx*.3}px,${-dy*.3}px) rotateX(60deg)`};
+    const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;tx=Math.max(14,Math.min(R.width-14,ox+dx*2.5));ty=Math.max(14,Math.min(R.height-14,oy+dy*2.5));aim.style.left=tx+'px';aim.style.top=ty+'px';ring.style.transform=`translate(${dx*.25}px,${dy*.25}px) rotateX(60deg)`};
     const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);ring.style.transform='';aim.style.display='none';if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>20)toss(tx,ty)};
     addEventListener('pointermove',mv);addEventListener('pointerup',up)});
   window.__solve=()=>toss(0,0,items[0]);
 })}
 async function w2(ctx){
-  await story(ctx,'第 2 攤　語詞套圈圈','第二攤是<b>套圈圈</b>，考的是<b>多音字</b>！架上有前、中、後三排瓶子，每瓶寫著一個語詞。找出題目要的讀音，<b>按住下面的圈圈往後拉（像彈弓一樣），放手丟出去</b>。拉越長丟越遠；越後排的題目越難，分數也越高！');
+  await story(ctx,'第 2 攤　語詞套圈圈','第二攤是<b>套圈圈</b>，考的是<b>多音字</b>！架上有前、中、後三排瓶子，每瓶寫著一個語詞。找出題目要的讀音，<b>按住下面的圈圈，往你想套的瓶子方向拖，白色虛線圈對準瓶子後放手</b>。拖越長丟越遠；越後排的題目越難，分數也越高！');
   const easy=shuffle(['圈','重','炸','頭','盛']);
   const plan=[[easy[0],0,170],[easy[1],0,170],[easy[2],1,210],[easy[3],1,210],['秤',1,210],['得',2,265],['差',2,265]];
   for(let k=0;k<plan.length;k++){if(!ctx.alive())return;await ringRound(ctx,plan[k][0],plan[k][1],plan[k][2],k)}
