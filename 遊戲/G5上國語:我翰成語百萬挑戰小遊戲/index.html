@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我翰成語百萬挑戰</title>
+<link rel="icon" href="img/boss.webp">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Huninn&display=swap');
+:root{--bg:#1d1640;--bg2:#2b2160;--panel:#fff8ec;--ink:#2a1f3d;--sub:#6b5c7a;--red:#e8463c;--red-d:#b82b23;--gold:#ffc53d;--gold-d:#e09b00;--leaf:#2fae6b;--leaf-d:#1d7f4c;--sky:#4aa8ff;--pink:#ff7eb3;--display:'Huninn','PingFang TC','Noto Sans TC',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;color:var(--ink);background:var(--bg) radial-gradient(ellipse at 50% -10%,#4b2f8a 0,#1d1640 60%) fixed;min-height:100vh;-webkit-tap-highlight-color:transparent}
+#app{max-width:860px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left,0px)) 60px;display:flex;flex-direction:column;gap:12px}
+button{font:inherit;font-family:var(--display);font-size:17px;border:0;border-radius:14px;padding:10px 18px;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-d)}
+button.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 #c9b8a8}
+button.warn{background:#ff9f1a;box-shadow:0 4px 0 #c46d00}
+button.big{font-size:20px;padding:14px 26px;align-self:center;background:var(--leaf);box-shadow:0 5px 0 var(--leaf-d)}
+button:disabled{opacity:.45}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{width:46px;height:46px;border-radius:12px;background:#fff;object-fit:cover}
+.logo h1{margin:0;font-family:var(--display);font-weight:400;font-size:24px;color:#ffe27a;text-shadow:0 2px 0 #7a2b10}
+.chip{display:inline-block;background:#ffe27a;color:#5b3a00;border-radius:999px;padding:4px 12px;font-size:14px;font-family:var(--display)}
+.panel{background:var(--panel);border-radius:20px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:center;overflow:hidden}
+.hero .art{border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:#2b2160}
+.hero .art img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:640px){.hero{grid-template-columns:1fr}.hero .art{order:-1}}
+h2,h3{font-family:var(--display);font-weight:400;margin:0 0 6px}
+p{margin:6px 0;line-height:1.6}
+.small{font-size:14px;color:var(--sub);line-height:1.5}
+.namerow{display:flex;gap:8px;margin:8px 0}
+.namerow input{flex:1;min-width:0;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid #d9c6b0}
+.players{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.players button{font-size:14px;padding:6px 10px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #c9b8a8}
+.players button.on{background:#ffe27a}
+.bar{height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.panel .bar{background:#eadccb}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .4s}
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.world{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.3);padding:12px;border-radius:18px}
+.world .ico{width:76px;height:76px;flex:none;border-radius:16px;overflow:hidden;background:#fff}
+.world .ico img{width:100%;height:100%;object-fit:contain}
+.world h3{font-size:18px;margin:0}
+.world .sub{font-size:13px;color:var(--sub);margin:2px 0 4px;font-family:'PingFang TC','Noto Sans TC',sans-serif}
+.world .meta{font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:'PingFang TC','Noto Sans TC',sans-serif}
+.world.locked{filter:grayscale(.85);opacity:.7}
+.world.boss{background:linear-gradient(135deg,#fff3c4,#ffd6e3)}
+.stars{color:var(--gold-d);letter-spacing:1px}.stars .off{color:#d8cfc4}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lb{width:100%;border-collapse:collapse;font-size:15px}
+.lb th,.lb td{padding:6px 8px;border-bottom:1px solid #eadccb;text-align:left}
+.lb tr.me{background:#fff1b8}
+.lb .n{text-align:right;font-family:var(--display)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:14px;padding:6px 12px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #c9b8a8}
+.tabs button.on{background:var(--gold)}
+.gamehead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#fff}
+.gamehead h2{flex:1;margin:0;font-size:18px;color:#ffe27a;min-width:8em}
+.gamehead button{padding:6px 12px;font-size:15px}
+.score{font-family:var(--display);font-size:18px;background:#fff;color:var(--red);border-radius:12px;padding:4px 10px}
+.stage{background:var(--panel);border-radius:20px;padding:14px;min-height:420px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 0 rgba(0,0,0,.25);position:relative}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sub-h{font-family:var(--display);font-size:18px;background:var(--red);color:#fff;border-radius:10px;padding:4px 12px;display:inline-block}
+.clock{font-family:var(--display);font-size:18px;background:#2b2160;color:#fff;border-radius:10px;padding:3px 10px}
+.clock.low{background:#ff9f1a}.clock.zero{background:#999}
+.guide{display:flex;gap:10px;align-items:flex-end}
+.guide .mas{width:84px;flex:none}
+.guide .mas img{width:100%;display:block}
+.guide .mas.hop img{animation:hop .5s}
+@keyframes hop{30%{transform:translateY(-10px)}}
+.tip{background:#fff;border:3px solid #ffd36b;border-radius:16px 16px 16px 4px;padding:10px 14px;line-height:1.6;font-size:16px;flex:1}
+.tip.ok{border-color:var(--leaf)}.tip.bad{border-color:var(--red)}
+.q{font-size:19px;line-height:1.6;background:#fff;border-radius:14px;padding:10px 14px;border:3px dashed #ffc53d;font-family:var(--display)}
+.q small{display:block;font-size:13px;color:var(--sub);font-family:'PingFang TC','Noto Sans TC',sans-serif}
+.fb{border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.5}
+.fb.ok{background:#e1f7e9;color:#145c35}.fb.bad{background:#ffe3e0;color:#8c1d16}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.result{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.bigstars{font-size:46px;color:var(--gold)}.bigstars .off{color:#ddd}
+.calc{display:grid;grid-template-columns:1fr auto;gap:4px 16px;text-align:left;font-size:15px;min-width:min(100%,360px)}
+.calc .v{text-align:right;font-family:var(--display)}.calc .t{font-size:19px;border-top:2px solid #eadccb;padding-top:4px}
+.title-badge{font-family:var(--display);font-size:20px;background:#fff1b8;border-radius:14px;padding:8px 14px}
+details.miss{text-align:left;width:100%;background:#fff;border-radius:12px;padding:8px 12px}
+details.miss li{margin:4px 0;line-height:1.5}
+.card{display:flex;flex-direction:column;gap:6px;line-height:1.6}
+.opts{display:grid;grid-template-columns:1fr;gap:8px}
+.opts button{background:#fff;color:var(--ink);box-shadow:0 4px 0 #c9b8a8;text-align:left;font-family:'PingFang TC','Noto Sans TC',sans-serif;font-size:16px;line-height:1.5}
+.opts button.right{background:#c8f3d8}.opts button.wrong{background:#ffd0cb}
+.pop{position:absolute;inset:0;background:rgba(29,22,64,.55);display:flex;align-items:center;justify-content:center;border-radius:20px;z-index:30;padding:12px}
+.pop>div{background:var(--panel);border-radius:18px;padding:16px;max-width:460px;width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 0 rgba(0,0,0,.3);animation:popin .25s}
+@keyframes popin{from{transform:scale(.7);opacity:0}}
+.float{position:absolute;pointer-events:none;font-family:var(--display);font-size:22px;z-index:40;animation:floatup 1s forwards}
+@keyframes floatup{to{transform:translateY(-50px);opacity:0}}
+.float.ok{color:var(--leaf-d)}.float.bad{color:var(--red)}
+.arena{position:relative;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.hl{color:var(--red);font-weight:700}
+.blank{color:var(--red);letter-spacing:2px}
+.mazewrap{background:#7cc26b url() ;border-radius:18px;padding:10px;background:linear-gradient(#8fd47c,#5ea84f);box-shadow:inset 0 0 0 6px #3f7f35}
+.maze{display:grid;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;max-width:420px;margin:0 auto}
+.maze .cell{aspect-ratio:1;border-radius:12px;background:#e9dcc0;box-shadow:inset 0 -5px 0 #c9b48e;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:clamp(22px,7vw,34px);color:#3b2a14;transition:transform .12s,background .12s}
+.maze .cell.on{background:#ffe27a;box-shadow:inset 0 -5px 0 #e0a800,0 0 0 3px #fff;transform:scale(1.06)}
+.maze .cell.win{background:#ff7a59;color:#fff;box-shadow:inset 0 -5px 0 #c4472c;animation:pulse .5s}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.trail{text-align:center;font-family:var(--display);font-size:26px;min-height:36px;letter-spacing:6px;color:var(--red)}
+.hoop{height:330px;background:linear-gradient(#2b2160,#463a8a);}
+.hoop .board{position:absolute;left:50%;top:14px;width:150px;height:96px;margin-left:-75px;background:#fff;border:5px solid #e8463c;border-radius:8px}
+.hoop .board::after{content:'';position:absolute;left:45px;top:40px;width:50px;height:36px;border:4px solid #e8463c}
+.hoop .rim{position:absolute;left:50%;top:104px;width:78px;height:12px;margin-left:-39px;border-radius:50%;border:5px solid #ff6a00;z-index:3}
+.hoop .net{position:absolute;left:50%;top:112px;width:64px;height:48px;margin-left:-32px;background:repeating-linear-gradient(60deg,transparent 0 8px,#fff 8px 10px),repeating-linear-gradient(-60deg,transparent 0 8px,#fff 8px 10px);clip-path:polygon(0 0,100% 0,80% 100%,20% 100%);opacity:.9;z-index:2}
+.hoop .net.swish{animation:swish .5s}
+@keyframes swish{40%{transform:scaleY(1.3) translateY(6px)}}
+.bball{position:absolute;bottom:16px;width:26%;max-width:120px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb067,#e86a12 60%,#b44a05);box-shadow:inset 0 0 0 3px #7a3000;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:4}
+.bball::before{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,transparent 48%,#7a3000 48% 52%,transparent 52%),linear-gradient(transparent 48%,#7a3000 48% 52%,transparent 52%);opacity:.6}
+.bball span{position:relative;background:#fff;border-radius:8px;padding:2px 6px;font-family:var(--display);font-size:clamp(13px,3.6vw,17px);line-height:1.2;text-align:center}
+.bball.hold{filter:brightness(1.15)}.bball.gone{opacity:.25;pointer-events:none}
+.pool{height:330px;background:radial-gradient(ellipse at 50% 40%,#7fd4ff,#2a8fd6 70%,#1a6aa8);box-shadow:inset 0 0 0 10px #2f6fd0;cursor:crosshair}
+.fish{position:absolute;width:30%;max-width:170px;display:flex;flex-direction:column;align-items:center;pointer-events:none;transition:filter .2s}
+.fish img{width:62%;transition:transform .3s}
+.fish.flip img{transform:scaleX(-1)}
+.fish span{background:#fff8ec;border-radius:10px;padding:2px 8px;font-family:var(--display);font-size:clamp(14px,3.6vw,18px);margin-top:-6px;box-shadow:0 2px 0 rgba(0,0,0,.2);white-space:nowrap}
+.fish.caught{animation:caught .6s forwards}
+@keyframes caught{to{transform:translateY(-40px) scale(1.2);opacity:0}}
+.poi{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:6px solid #ff4fa0;pointer-events:none;z-index:5;transition:transform .15s}
+.poi::after{content:'';position:absolute;left:50%;top:100%;width:10px;height:60px;margin-left:-5px;background:#ff4fa0;border-radius:5px}
+.poi .paper{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.55)}
+.poi.down{transform:scale(.9)}
+.poi.torn .paper{animation:torn .7s}
+@keyframes torn{0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}50%{clip-path:polygon(0 0,40% 0,55% 50%,35% 100%,0 100%)}100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+.pin{height:360px;background:linear-gradient(160deg,#f6c27a,#e39b4a);border:10px solid #9b5a23;border-radius:26px 26px 16px 16px}
+.pin .pegs{position:absolute;inset:80px 70px 60px 20px;background-image:radial-gradient(circle,#c0c0c8 4px,transparent 5px);background-size:38px 34px;opacity:.9}
+.pin.flash{animation:flash .6s 2}
+@keyframes flash{50%{box-shadow:0 0 0 6px #ffe27a,0 0 30px #ffe27a}}
+.slots{position:absolute;left:14px;right:70px;top:14px;display:flex;justify-content:center;gap:6px}
+.slot{width:52px;height:52px;border-radius:50%;background:#fff;border:4px solid #9b5a23;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:26px}
+.slot.empty{background:#2b2160;color:#ffe27a;border-color:#ffe27a;animation:pulse 1.2s infinite}
+.slot.lit{background:#ffe27a}
+.lane{position:absolute;right:16px;top:10px;bottom:70px;width:44px;background:rgba(0,0,0,.15);border-radius:22px}
+.loaded{position:absolute;left:2px;bottom:4px;width:40px;height:40px;border-radius:50%;display:none;align-items:center;justify-content:center;font-family:var(--display);font-size:22px;color:#fff;z-index:6}
+.loaded.on{display:flex}
+.plunger{position:absolute;right:12px;bottom:6px;width:52px;height:60px;touch-action:none;cursor:ns-resize;--p:0}
+.plunger::before{content:'';position:absolute;left:50%;top:0;width:12px;height:calc(30px + var(--p)*30px);margin-left:-6px;background:repeating-linear-gradient(#777 0 4px,#ccc 4px 8px)}
+.plunger .knob{position:absolute;left:4px;top:calc(26px + var(--p)*30px);width:44px;height:26px;border-radius:12px;background:#e8463c;box-shadow:0 3px 0 #9b1f17}
+.meter{position:absolute;right:72px;bottom:10px;width:12px;height:60px;border-radius:6px;background:rgba(0,0,0,.2);overflow:hidden;display:flex;align-items:flex-end}
+.meter i{display:block;width:100%;height:0;background:#ff9f1a}
+.meter.good i{background:#2fae6b}
+.tray{display:flex;justify-content:center;gap:16px}
+.marble,.loaded{background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--mc) 40%,var(--md))}
+.marble{width:64px;height:64px;border-radius:50%;padding:0;font-size:28px;box-shadow:0 4px 0 rgba(0,0,0,.25);color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.4)}
+.marble.sel{outline:4px solid #ffe27a;transform:translateY(-4px)}
+.marble:disabled{opacity:.3}
+.m0{--mc:#3b82f6;--md:#1d4ed8}.m1{--mc:#22c55e;--md:#15803d}.m2{--mc:#ef4444;--md:#b91c1c}
+.nine{height:390px;background:linear-gradient(#1f6b3a,#2c8a4c);display:flex;flex-direction:column;align-items:center;padding-top:12px}
+.ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(300px,78%);background:#b5793a;padding:8px;border-radius:10px;box-shadow:0 0 0 6px #8a5523}
+.panel9{aspect-ratio:1;border-radius:6px;background:radial-gradient(circle,#e8463c 0 18%,#fff 19% 34%,#e8463c 35% 50%,#2f5fb3 51%);display:flex;align-items:center;justify-content:center;font-family:var(--display);color:#fff;font-size:20px;transition:transform .3s}
+.panel9 b{background:rgba(0,0,0,.35);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:400}
+.panel9.down{background:#fff8ec;color:var(--ink);transform:perspective(300px) rotateX(18deg)}
+.panel9.down span{font-size:clamp(13px,3.6vw,17px);text-align:center;line-height:1.2;padding:2px}
+.panel9.gold{background:#ffe27a}.panel9.done{background:#e8e0d4}
+.baseball{position:absolute;bottom:14px;left:50%;width:74px;height:74px;margin-left:-37px;touch-action:none;cursor:grab;z-index:5}
+.baseball img{width:100%;pointer-events:none}
+.baseball.hold{filter:drop-shadow(0 0 8px #fff)}
+.pop .q b{color:var(--red);font-size:24px}
+
+</style>
+</head>
+<body>
+<a class="bz-back"  href="../index.html" style="display:block;padding:10px max(16px,env(safe-area-inset-left,0px));font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:#EEF0E8;border-bottom:1px solid #C9D0C4;text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>
+<script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
+<script class="bz-session">(function(){var U="https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/ping_code",K="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function kick(m){try{["bz_code","bz_name","yb_name"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("bz_msg",m)}catch(e){}location.replace("../index.html")}function ping(){var c=g("bz_code"),s=g("bz_sid");if(!c||!s||document.hidden)return;fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_code:c,p_sid:s})}).then(function(r){return r.ok?r.json():null}).then(function(r){if(!r)return;if(r.ok===false)kick("這組代碼已停用，請向老師確認。");else if(r.mine===false)kick("這組代碼已經在其他裝置登入，這台裝置先登出了。")}).catch(function(){})}setTimeout(ping,2000);setInterval(ping,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()})})();</script>
+<script src="../bz-stats.js"></script>
+<div id="app"></div>
+<script>
+(function(){
+const app=document.getElementById('app');
+const AUTOTEST=location.hash.includes('autotest');
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e[k]=v;else if(k==='hidden')e.hidden=true;else e.setAttribute(k,v)}
+  const add=c=>{if(c==null||c===false)return;if(Array.isArray(c))c.forEach(add);else e.append(c.nodeType?c:document.createTextNode(String(c)))};kids.forEach(add);return e}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const T=ms=>sleep(AUTOTEST||REDUCE?Math.min(ms,30):ms);
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const pick=(a,n)=>shuffle(a).slice(0,n);
+function shake(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+let actx=null;
+function tone(f,d,type='triangle',v=.12){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type='triangle';if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+if(window.bzWrapSfx)sfx=bzWrapSfx(sfx,'idiomnm5');
+function floatTxt(parent,x,y,txt,ok){const f=el('div',{class:'float '+(ok?'ok':'bad'),style:`left:${x}px;top:${y}px`},txt);parent.append(f);setTimeout(()=>f.remove(),1000)}
+/* 題目 → 選項彈窗：回傳 Promise<是否第一次就答對>；答錯會扣分並讓孩子再選 */
+function askPop(ctx,qHtml,opts,correct,pts,why){return new Promise(res=>{
+  const S=ctx.stage;let wrong=0;
+  const box=el('div',{},el('div',{class:'q',html:qHtml}));
+  const list=el('div',{class:'opts'});
+  shuffle(opts).forEach(o=>{const b=el('button',{html:o});b.onclick=()=>{
+    if(b.disabled)return;
+    if(o===correct){b.classList.add('right');sfx(true);ctx.tick(pts,pts);setTimeout(()=>{pop.remove();res(wrong===0)},AUTOTEST?10:650)}
+    else{b.classList.add('wrong');b.disabled=true;wrong++;sfx(false);ctx.pen(Math.round(pts/2),why)}};list.append(b)});
+  box.append(list);const pop=el('div',{class:'pop'},box);S.append(pop);
+  window.__solve=()=>[...list.children].find(b=>b.innerHTML===correct||b.textContent===strip(correct)).click();
+})}
+const strip=h=>String(h).replace(/<[^>]+>/g,'');
+
+
+/* ====== 題庫：翰林五上 成語（老師提供的語詞表＋語文萬花筒） ====== */
+const ID=[["心曠神怡", "心情開朗，精神愉悅。", "我走進山林，聽鳥兒高歌，看見滿山的櫻花綻放，頓時心曠神怡。", 3, "治抬"], ["孤掌難鳴", "比喻孤立無助，難以成事。", "雖然她為里民據理力爭，但是孤掌難鳴，還是沒有爭取到建設經費。", 3, "名明"], ["如虎添翼", "猛虎生出雙翅。比喻強有力者又增添生力軍，使之更強。", "因為你們的加入，我們球隊如虎添翼，未來一定能奪得全市冠軍。", 3, "異冀"], ["變幻莫測", "變化多端，難以預測。", "我們不能怪氣象預報不準，實在是天氣變幻莫測呀！", 3, "側廁"], ["旁敲側擊", "寫文章或說話不從正面直接說明，而從旁比喻或暗示來表達。", "我們先旁敲側擊了解他的想法後，再想解決的辦法。", 1, "搞高"], ["依樣畫葫蘆", "比喻一味模仿，毫無創見。", "我照著食譜，依樣畫葫蘆的做出這道菜。"], ["扶老攜幼", "指男女老幼全體出動的情況。", "國家隊選手抵達國門前，已有許多民眾扶老攜幼到機場迎接。", 3, "幻由"], ["步步為營", "比喻行動謹慎，防備周全。", "戰場上得步步為營，絕不可輕敵。", 3, "螢瑩"], ["開誠布公", "敞開胸懷，提出公正客觀的見解。比喻誠意待人，坦白無私。", "他們開誠布公的談話，化解誤會。", 2, "步怖"], ["養精蓄銳", "培養精神，積蓄力量。", "他忙了一個上午，現在正在養精蓄銳，準備迎接下午的挑戰。", 3, "稅說"], ["豐功偉績", "偉大的功績、事業。", "他的豐功偉績，將永留校史中。", 3, "蹟積"], ["東拼西湊", "把零星的事物雜湊在一起。比喻到處張羅。", "這條桌巾是由許多碎布東拼西湊縫製而成的。", 3, "奏揍"], ["蒲柳之姿", "比喻身體衰弱。", "蒲柳之姿的她，需要好好調養。"], ["蓬頭垢面", "形容人頭髮散亂、面容骯髒的樣子。", "那個帥氣的演員，在這部戲裡飾演蓬頭垢面的流浪漢。", 2, "后詬"], ["飛砂走石", "形容風力迅猛。", "屋子外面一時狂風大作，到處飛砂走石，場面十分驚人。"], ["喪心病狂", "喪失理性，舉止荒謬、反常。形容人殘忍可惡到了極點。", "他任意襲擊無辜的民眾，使多人受傷，真是喪心病狂。", 3, "枉旺"], ["陰溝裡翻船", "事情的演變出乎意料之外。", "哥哥原本計劃出國讀書，怎知陰溝裡翻船，遇到了各種意外攪局。"], ["擇善固執", "選擇好的、正確的事去做，且堅持不變。", "他是個擇善固執的人，你要他隨波逐流是不可能的事。", 3, "熱勢"], ["置之度外", "不放在心上，不加以理會。", "他凡事都身先士卒，早把自己的權益置之度外。", 3, "卦夕"], ["赴湯蹈火", "甘願奔投至烈火沸水當中。比喻奮不顧身，不避艱險。", "電影中的主角為了拯救家人，即使赴湯蹈火也毫不猶豫。", 3, "伙灰"], ["各自為政", "各依自己的主張行事，不顧全整體。", "如果大家都各自為政，不肯團結一心的話，如何能把這件事做好？", 3, "正整"], ["草木皆兵", "形容疑神疑鬼、驚恐不安。", "雖然社會上詐騙事件頻傳，但只要不貪心、多求證，何必草木皆兵？", 3, "乒丘"], ["如膠似漆", "如同膠和漆黏結在一起而不可分離。比喻人與人間關係親密，感情深厚。", "他們夫妻感情如膠似漆，非常恩愛。", 3, "柒膝"], ["尋幽訪勝", "尋找探求景色清雅的地方。", "我們已玩遍島內風景區，這次想到外島去尋幽訪勝。", 1, "優悠"], ["微乎其微", "形容非常少或極細微。", "這種病到現在還缺乏有效的治療方法，痊癒的可能性恐怕是微乎其微了。", 1, "呼忽"], ["自鳴得意", "向人自誇，洋洋得意。", "他的作品不過是得了個佳作，就自鳴得意，逢人便說。", 1, "名明"], ["文情並茂", "形容文章辭藻、情致俱佳。", "老師在作文課上朗誦了一篇文情並茂的文章，讓同學作為參考。", 3, "貿戊"], ["循循善誘", "善於循序漸進的誘導。", "在導師循循善誘下，她終於能自動自發的學習了。", 3, "秀透"], ["花拳繡腿", "形容好看而不實用的拳腳功夫。", "如果沒有真才實學，而只有花拳繡腿，在危急時根本無法發揮作用。", 2, "銹肅"], ["寄人籬下", "寄居他人家中生活。比喻依賴他人，不能自立。", "自從父母雙亡後，他就過著寄人籬下的生活。", 2, "離璃"], ["居心叵測", "比喻心存險詐，難以預測。", "他巧言令色，居心叵測，絕不是一個好人。", 2, "頗巨"], ["寒來暑往", "炎夏過去，寒冬來臨。寒暑輪番更替，比喻時光流逝。", "寒來暑往，畢業至今已過了十年了。", 2, "署曙"], ["名譽掃地", "名望和聲譽完全喪失。", "這件事情讓他名譽掃地，難以在社會上立足。", 2, "帚婦"], ["逃之夭夭", "形容逃跑得無影無蹤。", "為了躲避警方追捕，他急忙趁著黑夜往山區逃之夭夭。", 0, "桃挑"], ["物競天擇", "物種互相競爭，適應自然者生存，不適應者即遭淘汰。", "物競天擇是自然界物種生滅的不二法則。", 3, "澤釋"], ["拂袖而去", "因不滿或不悅而憤然離去。", "他因不滿大會的決議，憤然離席，拂袖而去。", 0, "佛費"], ["冰雪聰明", "形容人非常聰明。", "這小孩冰雪聰明，讀書時總能觸類旁通，舉一反三。", 2, "匆總"], ["以鄰為壑", "比喻將困難和災禍推到別人身上。", "他這種盡占別人便宜，以鄰為壑的態度，真叫人不齒。", 1, "憐磷"], ["心悅誠服", "誠心誠意地歸服。", "經過一番辯論後，他終於心悅誠服地接受了對方的意見。", 2, "成城"], ["左顧右盼", "左看右看，四處觀察。", "他在人群中左顧右盼，就是看不到母親的身影。", 3, "份紛"], ["文過飾非", "掩飾過失、錯誤。", "犯了錯就要坦承不諱，千萬不可文過飾非，推托責任。", 2, "飭試"], ["德高望重", "稱頌人品德高尚，有很好的聲望。", "王老先生在政治界裡德高望重，很受大家的愛戴。", 0, "得待"], ["義正詞嚴", "義理正當，措詞嚴厲。", "對上司不合理的要求，你大可義正詞嚴的拒絕。", 2, "祠詢"], ["望塵莫及", "比喻遠遠落在他人之後。", "他能力太強了，讓我們望塵莫及。", 1, "陳沉"], ["開天闢地", "天地初開。比喻有史以來從未有過。", "詹天佑對鐵路工程的貢獻是中國鐵路工程史上開天闢地的人物。", 2, "避壁"], ["打道回府", "原指古代官員出巡後回府衙。後泛指回去。", "時候不早了，咱們該打道回府了。", 3, "腐俯"], ["不置可否", "不表示同意，也不表示反對。", "每當我們徵詢他的意見，他總是不置可否。", 1, "致直"]];
+
+const BLANK='<span class="blank">＿＿＿＿</span>';
+const sentBlank=it=>it[2].replace(it[0],'<span class="blank">'+'＿'.repeat(it[0].length)+'</span>');
+const meanOf=w=>ID.find(x=>x[0]===w)[1];
+const others=(it,n,f)=>{let a=pick(ID.filter(x=>x[0]!==it[0]&&(!f||f(x))),n);if(a.length<n)a=a.concat(pick(ID.filter(x=>x[0]!==it[0]&&!a.includes(x)),n-a.length));return a};
+const ALLCH=[...new Set(ID.map(x=>x[0]).join(''))];
+
+const G={
+  code:'idiomnm5',table:'idiom_nm5_scores',rpc:'submit_idiomnm5',key:'bz_idiomnm5_v1',nw:5,
+  title:'我翰成語百萬挑戰',
+  MAS:'img/boss.webp',ICON:'img/boss.webp',HERO:'img/market.webp',
+  homeH2:'115 學年上學期 翰林五上 成語複習',
+  homeP:'林口五維路上新開了一座千坪的「我愛國語夜市」！老闆阿福伯辦了<b>成語百萬挑戰賽</b>：走迷宮、投籃、撈金魚、打彈珠、投棒球九宮格，五個攤位全部闖過，就能抱走百萬獎金！先輸入名字，再從第一攤開始。',
+  meterName:'百萬獎金',
+  titles:[{min:9000,name:'成語百萬富翁'},{min:7500,name:'夜市成語王'},{min:5000,name:'成語達人'},{min:2000,name:'成語挑戰者'},{min:0,name:'夜市新手'}],
+  msg3:'三顆星！阿福伯直接把獎金袋塞給你！',
+  msgEnd:'五攤全破！你就是我愛國語夜市的百萬挑戰王！'
+};
+
+/* ---------- 第 1 攤：成語迷宮（手指沿著成語的字走出路線） ---------- */
+function mazeRound(ctx,it){return new Promise(async res=>{
+  const S=ctx.stage;const ck=head(ctx,'第 1 攤　成語迷宮','手指從第一個字開始，一格一格滑過去');
+  const w=it[0],n=w.length,N=n<=4?4:5;
+  // 隨機找一條不重複、上下左右相連的路
+  let path=null;
+  for(let tries=0;tries<200&&!path;tries++){const st=[rnd(N),rnd(N)];const p=[st];const seen=new Set([st.join()]);
+    let ok=true;while(p.length<n){const [r,c]=p[p.length-1];const nb=shuffle([[r+1,c],[r-1,c],[r,c+1],[r,c-1]]).filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&!seen.has(a+','+b));if(!nb.length){ok=false;break}p.push(nb[0]);seen.add(nb[0].join())}
+    if(ok)path=p}
+  const grid=Array.from({length:N},()=>Array(N).fill(''));
+  path.forEach(([r,c],k)=>grid[r][c]=w[k]);
+  const decoy=shuffle([...(it[4]||''),...pick(ALLCH.filter(ch=>!w.includes(ch)),N*N)]);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!grid[r][c])grid[r][c]=decoy.pop();
+  S.append(el('div',{class:'q',html:'<small>阿福伯的提示：走出這個意思的成語</small>'+it[1]}));
+  const board=el('div',{class:'maze',style:`grid-template-columns:repeat(${N},1fr)`});
+  const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=el('div',{class:'cell'},el('span',{},grid[r][c]));d.r=r;d.c=c;cells.push(d);board.append(d)}
+  const trail=el('div',{class:'trail'},'');
+  const fb=el('div',{class:'fb',hidden:''});
+  S.append(el('div',{class:'mazewrap'},board),trail,fb);
+  let sel=[];let done=false;
+  const cellAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest('.cell')};
+  const adj=(a,b)=>Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1;
+  function paint(){cells.forEach(c=>c.classList.toggle('on',sel.includes(c)));trail.textContent=sel.map(c=>c.textContent).join('');}
+  function add(c){if(!c||done)return;const k=sel.indexOf(c);
+    if(k>=0){sel=sel.slice(0,k+1);paint();return}
+    if(!sel.length||!adj(sel[sel.length-1],c)){sel=[c]}else sel.push(c);
+    tone(400+sel.length*90,.12);paint();if(sel.length===n)check()}
+  function check(){const s=sel.map(c=>c.textContent).join('');
+    if(s===w){done=true;sfx(true);ctx.tick(300,300);sel.forEach((c,k)=>setTimeout(()=>c.classList.add('win'),k*120));
+      fb.hidden=false;fb.className='fb ok';fb.innerHTML='走出來了！<b>'+w+'</b>：'+it[1];setTimeout(()=>{roundEnd(ctx,ck,'造句：'+it[2].replace(w,'<b>'+w+'</b>')).then(res)},AUTOTEST?10:500)}
+    else{sfx(false);ctx.pen(100,'迷宮走錯路：「'+s+'」不是答案，正確是 <b>'+w+'</b>（'+it[1]+'）');shake(board);
+      fb.hidden=false;fb.className='fb bad';fb.innerHTML='「'+s+'」走不通！再找找看，第一個字在哪裡？';setTimeout(()=>{sel=[];paint()},350)}}
+  board.addEventListener('pointerdown',e=>{e.preventDefault();add(cellAt(e.clientX,e.clientY));
+    const mv=ev=>{const c=cellAt(ev.clientX,ev.clientY);if(c&&c!==sel[sel.length-1])add(c)};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  window.__solve=()=>{sel=[];path.forEach(([r,c])=>{sel.push(cells[r*N+c])});paint();check()};
+})}
+async function w1(ctx){
+  await story(ctx,'第 1 攤　成語迷宮','歡迎來到我愛國語夜市！第一攤是<b>樹籬迷宮</b>。每一題我會說一個成語的意思，你要從成語的<b>第一個字</b>開始，用手指<b>一格一格滑過去</b>（只能上下左右），把四個字依照順序連起來，就走出迷宮了！小心旁邊有長得很像的字喔。');
+  const qs=pick(ID,5);for(const it of qs){if(!ctx.alive())return;await mazeRound(ctx,it)}
+}
+
+/* ---------- 第 2 攤：成語投籃機（把對的籃球往上甩進籃框） ---------- */
+function hoopRound(ctx,it,k){return new Promise(res=>{
+  const S=ctx.stage;const ck=head(ctx,'第 2 攤　成語投籃機　'+(k+1)+'/6','按住籃球往上甩');
+  S.append(el('div',{class:'q',html:'<small>籃板上的句子，空格該填哪個成語？</small>'+sentBlank(it)}));
+  const ar=el('div',{class:'arena hoop'});
+  const rim=el('div',{class:'rim'});const net=el('div',{class:'net'});
+  ar.append(el('div',{class:'board'}),rim,net);
+  const opts=shuffle([it,...others(it,2,x=>x[0].length===it[0].length)]);
+  const balls=opts.map((o,j)=>{const b=el('div',{class:'bball',style:`left:${12+j*30}%`},el('span',{},o[0]));b.it=o;ar.append(b);return b});
+  const fb=el('div',{class:'fb',hidden:''});S.append(ar,fb);
+  let busy=false;
+  function shoot(b){if(busy||b.classList.contains('gone'))return;busy=true;
+    const R=ar.getBoundingClientRect(),br=b.getBoundingClientRect(),rr=rim.getBoundingClientRect();
+    const dx=rr.left+rr.width/2-(br.left+br.width/2),dy=rr.top-(br.top+br.height/2)-10;
+    const ok=b.it===it;
+    const kf=ok?[{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.6}px,${dy-90}px) scale(.8)`,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.6)`,offset:.85},{transform:`translate(${dx}px,${dy+70}px) scale(.6)`}]
+               :[{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.6}px,${dy-90}px) scale(.8)`,offset:.55},{transform:`translate(${dx+8}px,${dy-6}px) scale(.65)`,offset:.8},{transform:`translate(${dx+60}px,${dy+40}px) scale(.7)`,offset:.9},{transform:'translate(0,0) scale(1)'}];
+    const an=b.animate(kf,{duration:AUTOTEST?20:ok?900:1300,easing:'ease-in-out'});tone(300,.15,'sine');
+    an.onfinish=()=>{if(ok){b.classList.add('gone');net.classList.remove('swish');void net.offsetWidth;net.classList.add('swish');sfx(true);ctx.tick(250,250);
+        fb.hidden=false;fb.className='fb ok';fb.innerHTML='唰！空心進籃！<b>'+it[0]+'</b>：'+it[1];
+        roundEnd(ctx,ck,'完整句子：'+it[2].replace(it[0],'<b>'+it[0]+'</b>')).then(res)}
+      else{busy=false;sfx(false);ctx.pen(100,'投籃句子「'+strip(sentBlank(it))+'」選了「'+b.it[0]+'」，正確是 <b>'+it[0]+'</b>');
+        b.classList.add('gone');fb.hidden=false;fb.className='fb bad';fb.innerHTML='噹！打到籃框彈出去了。「'+b.it[0]+'」的意思是：'+b.it[1]+'。再投一顆！'}};
+  }
+  balls.forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const sx=e.clientX,sy=e.clientY,t0=Date.now();b.classList.add('hold');
+    const mv=ev=>{const ddx=ev.clientX-sx,ddy=Math.min(0,ev.clientY-sy);b.style.transform=`translate(${ddx*.3}px,${ddy*.3}px)`};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);b.classList.remove('hold');b.style.transform='';
+      const dy=ev.clientY-sy;if(dy<-30||Date.now()-t0<250&&Math.abs(dy)<8)shoot(b)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)})});
+  window.__solve=()=>shoot(balls.find(b=>b.it===it));
+})}
+async function w2(ctx){
+  await story(ctx,'第 2 攤　成語投籃機','第二攤是<b>成語投籃機</b>！籃板上有一個句子，中間缺了一個成語。下面有三顆籃球，每顆寫著一個成語。<b>按住對的那顆球，往上甩</b>，把它投進籃框！投錯會被籃框彈出來喔。');
+  const qs=pick(ID,6);for(let k=0;k<6;k++){if(!ctx.alive())return;await hoopRound(ctx,qs[k],k)}
+}
+
+/* ---------- 第 3 攤：成語撈金魚（拿紙網撈起對的金魚） ---------- */
+function fishRound(ctx,it,k,netState){return new Promise(res=>{
+  const S=ctx.stage;const ck=head(ctx,'第 3 攤　成語撈金魚　'+(k+1)+'/6','拖著紙網放到金魚身上');
+  S.append(el('div',{class:'q',html:'<small>撈起意思是這樣的成語金魚：</small>'+it[1]}));
+  const pool=el('div',{class:'arena pool'});
+  const opts=shuffle([it,...others(it,3)]);
+  const fish=opts.map((o,j)=>{const f=el('div',{class:'fish'},el('img',{src:'img/fish.webp',alt:''}),el('span',{},o[0]));f.it=o;f.x=10+rnd(60);f.y=12+j*21;f.vx=(Math.random()<.5?-1:1)*(0.08+Math.random()*.08);pool.append(f);return f});
+  const net=el('div',{class:'poi'},el('div',{class:'paper'}));pool.append(net);
+  const hearts=el('div',{class:'small'});const showNets=()=>hearts.innerHTML='紙網：'+'🥅'.repeat(netState.n)+'<span style="opacity:.3">'+'🥅'.repeat(3-netState.n)+'</span>（撈錯會破一張，三張都破了會換新的，但要扣分）';showNets();
+  const fb=el('div',{class:'fb',hidden:''});S.append(pool,hearts,fb);
+  let alive=true,lt=performance.now();
+  function loop(t){if(!alive||!ctx.alive())return;const dt=Math.min(50,t-lt);lt=t;
+    fish.forEach(f=>{if(f.caught)return;f.x+=f.vx*dt*(AUTOTEST?0:1)/16;if(f.x<2||f.x>70){f.vx*=-1;f.x=Math.max(2,Math.min(70,f.x))}f.style.left=f.x+'%';f.style.top=f.y+'%';f.classList.toggle('flip',f.vx>0)});requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+  function scoop(f){if(!f||f.caught)return;
+    if(f.it===it){f.caught=true;alive=false;f.classList.add('caught');sfx(true);ctx.tick(250,250);
+      fb.hidden=false;fb.className='fb ok';fb.innerHTML='撈到了！<b>'+it[0]+'</b>　造句：'+it[2].replace(it[0],'<b>'+it[0]+'</b>');
+      setTimeout(()=>roundEnd(ctx,ck,'金魚放進袋子囉！').then(res),AUTOTEST?10:600)}
+    else{sfx(false);ctx.pen(100,'撈金魚「'+it[1]+'」撈成「'+f.it[0]+'」，正確是 <b>'+it[0]+'</b>');netState.n--;if(netState.n<=0)netState.n=3;showNets();
+      net.classList.remove('torn');void net.offsetWidth;net.classList.add('torn');f.vx*=-2.2;setTimeout(()=>f.vx/=2.2,700);
+      fb.hidden=false;fb.className='fb bad';fb.innerHTML='啪！紙網破了一個洞，金魚溜走了。「'+f.it[0]+'」的意思是：'+f.it[1]}}
+  pool.addEventListener('pointerdown',e=>{e.preventDefault();const R=pool.getBoundingClientRect();
+    const place=ev=>{net.style.left=(ev.clientX-R.left)+'px';net.style.top=(ev.clientY-R.top)+'px'};place(e);net.classList.add('down');
+    const mv=ev=>place(ev);
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);net.classList.remove('down');
+      const nr=net.getBoundingClientRect();const cx=nr.left+nr.width/2,cy=nr.top+nr.height/2;
+      let best=null,bd=1e9;fish.forEach(f=>{if(f.caught)return;const r=f.getBoundingClientRect();const d=Math.hypot(r.left+r.width/2-cx,r.top+r.height/2-cy);if(d<bd){bd=d;best=f}});
+      if(best&&bd<Math.max(70,best.getBoundingClientRect().width*.6))scoop(best)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  window.__solve=()=>scoop(fish.find(f=>f.it===it));
+})}
+async function w3(ctx){
+  await story(ctx,'第 3 攤　成語撈金魚','第三攤是<b>撈金魚</b>！每隻金魚背著一個成語，在水池裡游來游去。我說一個意思，你就<b>按住水面，把紙網拖到對的金魚身上，放開手</b>就撈起來！撈錯的話紙網會破掉喔。');
+  const qs=pick(ID,6);const netState={n:3};for(let k=0;k<6;k++){if(!ctx.alive())return;await fishRound(ctx,qs[k],k,netState)}
+}
+
+/* ---------- 第 4 攤：成語彈珠台（把字彈珠彈進空格） ---------- */
+function pinRound(ctx,it,k){return new Promise(res=>{
+  const S=ctx.stage;const ck=head(ctx,'第 4 攤　成語彈珠台　'+(k+1)+'/6','選彈珠→往下拉彈簧→放手');
+  const w=it[0],bi=it[3],ans=w[bi];
+  const slots=el('div',{class:'slots'},[...w].map((ch,j)=>el('div',{class:'slot'+(j===bi?' empty':'')},j===bi?'？':ch)));
+  S.append(el('div',{class:'q',html:'<small>意思：</small>'+it[1]}));
+  const tbl=el('div',{class:'arena pin'});
+  tbl.append(el('div',{class:'pegs'}),slots);
+  const lane=el('div',{class:'lane'});const loaded=el('div',{class:'loaded'});lane.append(loaded);
+  const plunger=el('div',{class:'plunger'},el('div',{class:'knob'}));const meter=el('div',{class:'meter'},el('i'));
+  tbl.append(lane,plunger,meter);
+  const tray=el('div',{class:'tray'});
+  const chs=shuffle([ans,...it[4]]);
+  const marbles=chs.map((ch,j)=>{const m=el('button',{class:'marble m'+j},ch);m.ch=ch;m.onclick=()=>load(m);tray.append(m);return m});
+  const fb=el('div',{class:'fb',hidden:''});
+  S.append(tbl,el('div',{class:'small',style:'text-align:center'},'① 點一顆字彈珠放進發射口　② 按住右邊的彈簧往下拉，放手發射（拉越多越有力）'),tray,fb);
+  let cur=null,busy=false;
+  function load(m){if(busy||m.disabled)return;cur=m;marbles.forEach(x=>x.classList.toggle('sel',x===m));loaded.textContent=m.ch;loaded.className='loaded on m'+marbles.indexOf(m);tone(520,.08)}
+  function fire(power){if(!cur||busy){if(!cur){fb.hidden=false;fb.className='fb bad';fb.innerHTML='先點一顆字彈珠放進發射口！';shake(tray)}return}
+    if(power<.55){fb.hidden=false;fb.className='fb bad';fb.innerHTML='力氣太小，彈珠滾回來了！彈簧要拉到黃色以上。';loaded.animate([{transform:'translateY(0)'},{transform:'translateY(-80px)'},{transform:'translateY(0)'}],{duration:AUTOTEST?10:600});return}
+    busy=true;const m=cur;const ok=m.ch===ans;
+    const R=tbl.getBoundingClientRect(),lr=loaded.getBoundingClientRect(),sr=slots.children[bi].getBoundingClientRect();
+    const tx=sr.left+sr.width/2-(lr.left+lr.width/2),ty=sr.top+sr.height/2-(lr.top+lr.height/2);
+    const up=-(lr.top-R.top)+10;
+    const kf=ok?[{transform:'translate(0,0)'},{transform:`translate(0,${up}px)`,offset:.35},{transform:`translate(${tx*.5}px,${up-6}px)`,offset:.55},{transform:`translate(${tx}px,${ty}px)`}]
+              :[{transform:'translate(0,0)'},{transform:`translate(0,${up}px)`,offset:.3},{transform:`translate(${tx*.5}px,${up-6}px)`,offset:.45},{transform:`translate(${tx}px,${ty-4}px)`,offset:.6},{transform:`translate(${tx*.7}px,${ty+90}px)`,offset:.8},{transform:'translate(0,0)'}];
+    tone(200,.3,'sawtooth',.06);
+    const an=loaded.animate(kf,{duration:AUTOTEST?20:ok?1000:1500,easing:'ease-out'});
+    an.onfinish=()=>{busy=false;
+      if(ok){const s=slots.children[bi];s.textContent=ans;s.classList.remove('empty');s.classList.add('lit');loaded.className='loaded';loaded.textContent='';m.disabled=true;
+        sfx(true);ctx.tick(250,250);tbl.classList.add('flash');
+        fb.hidden=false;fb.className='fb ok';fb.innerHTML='叮叮叮！彈進去了：<b>'+w+'</b>';
+        roundEnd(ctx,ck,'造句：'+it[2].replace(w,'<b>'+w+'</b>')).then(res)}
+      else{sfx(false);ctx.pen(100,'彈珠台「'+w.slice(0,bi)+'□'+w.slice(bi+1)+'」放了「'+m.ch+'」，正確是「'+ans+'」→ <b>'+w+'</b>');
+        m.disabled=true;cur=null;loaded.className='loaded';loaded.textContent='';marbles.forEach(x=>x.classList.remove('sel'));
+        fb.hidden=false;fb.className='fb bad';fb.innerHTML='彈珠卡不進去，掉出來了！「'+m.ch+'」不對，換一顆試試。'}};
+  }
+  plunger.addEventListener('pointerdown',e=>{e.preventDefault();const sy=e.clientY;let p=0;plunger.classList.add('hold');
+    const mv=ev=>{p=Math.max(0,Math.min(1,(ev.clientY-sy)/90));plunger.style.setProperty('--p',p);meter.firstChild.style.height=(p*100)+'%';meter.classList.toggle('good',p>=.55)};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);plunger.classList.remove('hold');plunger.style.setProperty('--p',0);meter.firstChild.style.height='0';fire(p)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  window.__solve=()=>{load(marbles.find(m=>m.ch===ans));fire(1)};
+})}
+async function w4(ctx){
+  await story(ctx,'第 4 攤　成語彈珠台','第四攤是<b>彈珠台</b>！上面的成語缺了一個字，下面有三顆寫著字的彈珠，長得都很像喔。<b>先點一顆彈珠放進發射口，再按住右邊的彈簧往下拉，放手</b>！選對的字才彈得進空格。');
+  const qs=pick(ID.filter(x=>x.length>3),6);for(let k=0;k<6;k++){if(!ctx.alive())return;await pinRound(ctx,qs[k],k)}
+}
+
+/* ---------- 第 5 攤（魔王）：成語棒球九宮格 ---------- */
+async function w5(ctx){
+  await story(ctx,'第 5 攤　棒球九宮格','最後一攤，百萬大魔王：<b>棒球九宮格</b>！九塊靶板後面都藏著一個成語。<b>按住棒球，拖到想打的靶板上放手</b>就投出去！打中的靶板會翻出成語，你要選出它正確的解釋才算得分。九塊全部打下來，百萬獎金就是你的！');
+  const qs=pick(ID,9);const S=ctx.stage;let ck=null;const hit=Array(9).fill(false);let cnt=0;
+  ck=head(ctx,'第 5 攤　棒球九宮格','按住棒球拖到靶板上放手');
+  const ar=el('div',{class:'arena nine'});
+  const grid=el('div',{class:'ngrid'});
+  const panels=qs.map((it,j)=>{const p=el('div',{class:'panel9'},el('b',{},String(j+1)));p.j=j;grid.append(p);return p});
+  const ball=el('div',{class:'baseball'},el('img',{src:'img/baseball.webp',alt:''}));
+  const fb=el('div',{class:'fb',hidden:''});
+  ar.append(grid,ball);S.append(ar,el('div',{class:'small',style:'text-align:center'},'每打下 3 塊會重新計時。'),fb);
+  let busy=false;
+  async function throwAt(p){if(busy||hit[p.j])return;busy=true;
+    const br=ball.getBoundingClientRect(),pr=p.getBoundingClientRect();
+    const an=ball.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(pr.left+pr.width/2-br.left-br.width/2)}px,${(pr.top+pr.height/2-br.top-br.height/2)}px) scale(.55)`}],{duration:AUTOTEST?10:450,easing:'ease-in'});
+    await new Promise(r=>an.onfinish=r);tone(120,.2,'square',.08);p.classList.add('down');
+    const it=qs[p.j];p.innerHTML='<span>'+it[0]+'</span>';
+    const okFirst=await askPop(ctx,'<small>打下來的成語是</small><b>'+it[0]+'</b>　它的意思是？',[it[1],...others(it,2).map(x=>x[1])],it[1],150,'九宮格「'+it[0]+'」的意思是：'+it[1]);
+    hit[p.j]=true;cnt++;p.classList.add(okFirst?'gold':'done');
+    if(cnt%3===0&&cnt<9){ck.stop();ck=null;fb.hidden=false;fb.className='fb ok';fb.innerHTML='已經打下 '+cnt+' 塊！計時重新開始。';
+      S.querySelector('.ctrl')?.remove();
+      ck=headKeep(ctx,'第 5 攤　棒球九宮格','還剩 '+(9-cnt)+' 塊')}
+    busy=false;
+    if(cnt===9){ck.stop();ctx.tick(150,150);window.__solve=null;S.append(guide('九塊全部打下來了！你就是<b>我愛國語夜市的百萬挑戰王</b>！','ok'));nextBtn(S,'領取百萬獎金 →',()=>{done()});window.__solve=()=>S.querySelector('button.big').click()}
+    else window.__solve=autoSolve}
+  ball.addEventListener('pointerdown',e=>{if(busy)return;e.preventDefault();const sx=e.clientX,sy=e.clientY;ball.classList.add('hold');
+    const mv=ev=>{ball.style.transform=`translate(${ev.clientX-sx}px,${ev.clientY-sy}px)`};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);ball.classList.remove('hold');ball.style.transform='';
+      ball.style.visibility='hidden';const t=document.elementFromPoint(ev.clientX,ev.clientY);ball.style.visibility='';
+      const p=t&&t.closest('.panel9');if(p)throwAt(p)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  let done;const fin=new Promise(r=>done=r);
+  function autoSolve(){const p=panels.find(p=>!hit[p.j]);if(!p)return;throwAt(p);setTimeout(()=>{if(S.querySelector('.pop')&&window.__solve)window.__solve()},AUTOTEST?60:600)}
+  window.__solve=autoSolve;
+  return fin;
+}
+/* 九宮格中途換新的倒數：只換掉計時器，不清空場地 */
+function headKeep(ctx,tag,hint){const S=ctx.stage;const ck=el('span',{class:'clock'},'⏳ 60');
+  const bar=el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('div',{class:'ctrl',style:'gap:8px'},el('span',{class:'small'},hint),ck));S.prepend(bar);
+  const t0=Date.now();let stopped=null;
+  const tid=setInterval(()=>{if(!ctx.alive()||stopped!=null){clearInterval(tid);return}const r=Math.max(0,LIMIT-Math.floor((Date.now()-t0)/1000));ck.textContent='⏳ '+r;ck.className='clock'+(r===0?' zero':r<=10?' low':'')},250);
+  return {stop(){if(stopped==null){stopped=Math.max(0,LIMIT-(Date.now()-t0)/1000);clearInterval(tid);ctx.timeLeft(stopped)}return stopped}}}
+
+const WORLDS=[
+  {name:'成語迷宮',sub:'手指沿著成語的字，走出樹籬迷宮',img:'img/i1.webp',run:w1},
+  {name:'成語投籃機',sub:'把填得進句子的成語籃球甩進籃框',img:'img/i2.webp',run:w2},
+  {name:'成語撈金魚',sub:'看解釋，用紙網撈起對的成語金魚',img:'img/i3.webp',run:w3},
+  {name:'成語彈珠台',sub:'拉彈簧，把正確的字彈進成語空格',img:'img/i4.webp',run:w4},
+  {name:'棒球九宮格',sub:'投中靶板翻出成語，選出正確解釋',img:'img/i5.webp',run:w5,boss:true}
+];
+
+/* ---------- 紀錄 ---------- */
+const NW=G.nw;
+function load(){try{return JSON.parse(localStorage.getItem(G.key))||{players:{},current:''}}catch(e){return{players:{},current:''}}}
+function save(){try{localStorage.setItem(G.key,JSON.stringify(DB))}catch(e){}}
+let DB=load();
+function player(){const n=DB.current;if(!n)return null;if(!DB.players[n])DB.players[n]={best:Array(NW).fill(0),stars:Array(NW).fill(0),time:Array(NW).fill(0),plays:0};const p=DB.players[n];['best','stars','time'].forEach(k=>{while(p[k].length<NW)p[k].push(0)});return p}
+function better(s,t,os,ot){return s>os||(s===os&&s>0&&t>0&&(!ot||t<ot))}
+function fmt(sec){if(!sec)return '—';sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function cmpRow(a,b){return b.v-a.v||((a.t||1e9)-(b.t||1e9))}
+
+/* ====== Supabase（和其他遊戲同一個專案） ====== */
+const SUPABASE_URL="https://wbxpqyrkgdaqvtsmijoe.supabase.co";
+const SUPABASE_KEY="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
+const WKEY=Array.from({length:NW},(_,i)=>'w'+(i+1));
+const REMOTE=/*CLOUD_ON*/true;
+const GAME=G.code;
+function sb(path,body){return fetch(SUPABASE_URL+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text().then(t=>t?JSON.parse(t):null)})}
+function pid(name){const s=name+'|';let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)}
+async function pullMine(){if(!REMOTE||!DB.current)return;try{
+  const rows=await sb('/rest/v1/'+G.table+'?player_id=eq.'+pid(DB.current)+'&world=in.('+WKEY.join(',')+')&select=world,score,secs,stars')||[];
+  const p=player();rows.forEach(r=>{const i=WKEY.indexOf(r.world);if(i<0)return;
+    if(better(r.score,r.secs,p.best[i],p.time[i])){p.best[i]=r.score;p.time[i]=r.secs}p.stars[i]=Math.max(p.stars[i],r.stars)});save()}catch(e){}}
+async function pushScore(i,secs){const p=player();const id=pid(DB.current);
+  const rank=await sb('/rest/v1/rpc/'+G.rpc,{p_world:WKEY[i],p_id:id,p_name:DB.current,p_score:p.best[i],p_secs:p.time[i]||secs,p_stars:p.stars[i]});
+  const tot=p.best.reduce((a,b)=>a+b,0),ts=p.time.reduce((a,b,k)=>a+(p.best[k]>0?(b||0):0),0)||secs;
+  await sb('/rest/v1/rpc/'+G.rpc,{p_world:'total',p_id:id,p_name:DB.current,p_score:tot,p_secs:ts,p_stars:p.stars.reduce((a,b)=>a+b,0)});
+  return rank}
+async function cloudBoard(world){const rows=await sb('/rest/v1/'+G.table+'?world=eq.'+world+'&select=name,score,secs&order=score.desc,secs.asc&limit=30')||[];return rows.map(r=>({n:r.name,v:r.score,t:r.secs}))}
+
+/* ---------- 計分：每關滿分 2,000（任務 1,500＋時間 300＋零失誤 200），五關 10,000 ---------- */
+const BASE=1500,TBONUS=300,PERFECT=200,WMAX=BASE+TBONUS+PERFECT,LIMIT=60;
+function starsFor(s){return s>=1800?3:s>=1400?2:s>=800?1:0}
+function starStr(n){return '<span class="stars">'+'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span></span>'}
+function titleFor(total){return G.titles.find(t=>total>=t.min)||G.titles[G.titles.length-1]}
+
+/* ---------- 嚮導、版面 ---------- */
+function guide(html,cls=''){const t=el('div',{class:'tip '+cls,html});const m=el('div',{class:'mas'},el('img',{src:G.MAS,alt:''}));
+  const box=el('div',{class:'guide'},m,t);box.say=(h,c='')=>{t.className='tip '+c;t.innerHTML=h;m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')};return box}
+/* 每個任務都有 60 秒倒數：剩下的秒數 × 5 就是時間加分 */
+function head(ctx,tag,hint){const S=ctx.stage;S.innerHTML='';const ck=el('span',{class:'clock'},'⏳ 60');
+  S.append(el('div',{class:'ctrl',style:'justify-content:space-between'},el('div',{class:'sub-h'},tag),el('div',{class:'ctrl',style:'gap:8px'},hint?el('span',{class:'small'},hint):null,ck)));
+  const t0=Date.now();let stopped=null;
+  const tid=setInterval(()=>{if(!ctx.alive()||stopped!=null){clearInterval(tid);return}const r=Math.max(0,LIMIT-Math.floor((Date.now()-t0)/1000));ck.textContent='⏳ '+r;ck.className='clock'+(r===0?' zero':r<=10?' low':'')},250);
+  return {stop(){if(stopped==null){stopped=Math.max(0,LIMIT-(Date.now()-t0)/1000);clearInterval(tid);ctx.timeLeft(stopped)}return stopped},el:ck}}
+function nextBtn(S,label,res){const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();window.__solve=null;res()};S.append(b);b.scrollIntoView&&b.scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'nearest'});return b}
+function waitBtn(parent,label){return new Promise(r=>{const b=el('button',{class:'big'},label);b.onclick=()=>{b.remove();r()};parent.append(b);window.__solve=()=>b.click();b.focus({preventScroll:true})})}
+function story(ctx,tag,html){const S=ctx.stage;S.innerHTML='';S.append(el('div',{class:'sub-h'},tag),guide(html));window.__solve=null;return waitBtn(S,'開始挑戰 →')}
+function roundEnd(ctx,ck,html){return new Promise(r=>{ck.stop();window.__solve=null;const S=ctx.stage;const g=guide(html,'ok');S.append(g);nextBtn(S,'下一步 →',r);window.__solve=()=>{const b=[...S.querySelectorAll('button.big')].pop();b&&b.click()}})}
+
+/* ---------- 首頁 ---------- */
+function header(){const p=DB.current;
+  return el('div',{class:'top'},el('div',{class:'logo'},el('img',{src:G.ICON,alt:''}),el('h1',{},G.title)),p?el('span',{class:'chip'},'玩家：'+p):null)}
+function shakeInput(i){i.focus();shake(i)}
+function home(){
+  const bzN=(function(){try{return localStorage.getItem('bz_name')||''}catch(e){return ''}})();
+  if(bzN&&DB.current!==bzN){DB.current=bzN;player();save();if(REMOTE)pullMine().then(()=>{if(!CUR)home()});}
+  CUR=null;app.innerHTML='';app.append(header());
+  const pl=player();
+  const input=el('input',{id:'nm',placeholder:'輸入你的名字',maxlength:'12',value:DB.current||''});if(bzN)input.readOnly=true;
+  const names=Object.keys(DB.players);
+  const total=pl?pl.best.reduce((a,b)=>a+b,0):0;const passed=pl?pl.stars.filter(s=>s>=1).length:0;
+  app.append(el('div',{class:'panel hero'},
+    el('div',{},el('h2',{style:'font-size:22px'},G.homeH2),
+      el('p',{html:G.homeP}),
+      el('div',{class:'namerow'},input,el('button',{onclick:()=>{const v=input.value.trim();if(!v)return shakeInput(input);DB.current=v;player();save();home();if(REMOTE)pullMine().then(()=>{if(!CUR)home()})}},'就是我')),
+      names.length&&!bzN?el('div',{class:'players'},el('span',{class:'small'},'這台裝置玩過的人：'),names.map(n=>el('button',{class:n===DB.current?'on':'',onclick:()=>{DB.current=n;save();home()}},n))):null),
+    el('div',{class:'art'},el('img',{src:G.HERO,alt:''}))));
+  if(pl)app.append(el('div',{class:'panel',style:'display:flex;flex-direction:column;gap:8px'},
+    el('div',{class:'ctrl',style:'justify-content:space-between'},el('b',{style:'font-family:var(--display);font-weight:400;font-size:19px'},G.meterName+'　'+total.toLocaleString()+' / 10,000'),el('span',{class:'chip'},passed?titleFor(total).name:'還沒有稱號')),
+    el('div',{class:'bar'},el('i',{style:'width:'+(total/100)+'%'})),
+    el('div',{class:'small'},'每關滿分 2,000＝任務分 1,500＋時間加分 300（每個任務 60 秒倒數，剩幾秒 ×5）＋零失誤加成 200。答錯一次扣分，但可以再試。')));
+  const grid=el('div',{class:'worlds'});
+  WORLDS.forEach((w,i)=>{
+    const unlocked=i===0||(pl&&pl.stars[i-1]>=1);
+    const b=el('button',{class:'world'+(w.boss?' boss':'')+(unlocked?'':' locked'),onclick:()=>{if(!pl)return shakeInput(input);if(unlocked)play(i)}},
+      el('div',{class:'ico'},el('img',{src:w.img,alt:''})),
+      el('div',{},el('h3',{},'第 '+(i+1)+' 關　'+w.name),el('div',{class:'sub'},w.sub),
+        el('div',{class:'meta',html:starStr(pl?pl.stars[i]:0)+(unlocked?'<span>最高 '+(pl?pl.best[i]:0)+' 分'+(pl&&pl.time[i]?'・'+fmt(pl.time[i]):'')+'</span>':'<span class="lock">🔒 上一關拿到 1 顆星（800 分）就打開</span>')})));
+    if(!unlocked)b.setAttribute('aria-disabled','true');
+    grid.append(b)});
+  app.append(grid);
+  app.append(el('div',{class:'row'},el('button',{class:'ghost',onclick:()=>board(0)},'排行榜'),pl?el('button',{class:'ghost',onclick:card},'我的成績單'):null));
+}
+
+/* ---------- 排行榜 ---------- */
+async function board(tab=0){
+  if(typeof tab!=='number')tab=0;
+  app.innerHTML='';app.append(header());
+  const tabs=['總分',...WORLDS.map((w,i)=>'第 '+(i+1)+' 關')];
+  let rows=[],failed=false;
+  if(REMOTE){app.append(el('div',{class:'panel'},'正在讀取排行榜…'));try{rows=await cloudBoard(tab===0?'total':WKEY[tab-1])}catch(e){failed=true}if(window.bzStats)await bzStats(GAME);app.innerHTML='';app.append(header())}
+  else rows=Object.entries(DB.players).map(([n,p])=>{const tm=p.time||[];const b=p.best;return tab===0?{n,v:b.reduce((a,c)=>a+c,0),t:tm.reduce((a,c,i)=>a+(b[i]>0?(c||0):0),0)}:{n,v:b[tab-1]||0,t:tm[tab-1]}}).filter(r=>r.v>0).sort(cmpRow);
+  const tbl=el('table',{class:'lb'},el('tr',{},el('th',{},'名次'),el('th',{},'名字'),REMOTE?el('th',{style:'text-align:right'},'次數'):null,el('th',{style:'text-align:right'},'時間'),el('th',{style:'text-align:right'},'分數')));
+  rows.forEach((r,i)=>tbl.append(el('tr',{class:r.n===DB.current?'me':''},el('td',{},i<3?['🥇','🥈','🥉'][i]:String(i+1)),el('td',{},r.n+(REMOTE&&window.bzTag?bzTag(GAME,r.n):'')),REMOTE?el('td',{style:'text-align:right'},String(window.bzPlays?bzPlays(GAME,r.n):0)):null,el('td',{style:'text-align:right'},fmt(r.t)),el('td',{class:'n'},String(r.v)))));
+  let armed=false;
+  const clr=el('button',{class:'ghost',onclick:()=>{if(!armed){armed=true;clr.textContent='再按一次確定清除';clr.className='warn';return}DB={players:{},current:''};save();home()}},'清除這台裝置的紀錄');
+  app.append(el('div',{class:'panel',style:'display:flex;flex-direction:column;gap:12px'},
+    el('h2',{style:'font-size:24px'},REMOTE?'全校排行榜（前 30 名）':'排行榜（這台裝置）'),
+    el('div',{class:'tabs'},tabs.map((t,i)=>el('button',{class:i===tab?'on':'',onclick:()=>board(i)},t))),
+    failed?el('p',{class:'small'},'排行榜暫時連不上，請確認網路後按「重新整理」。'):rows.length?el('div',{style:'overflow-x:auto'},tbl):el('p',{class:'small'},'還沒有人上榜。輸入名字開始玩，第一名就是你！'),
+    el('p',{class:'small'},'總分滿分 10,000（每關 2,000）。分數高的排前面；分數一樣，時間短的排前面。'+(REMOTE?'🏆 = 每一關都過關；次數 = 總共玩了幾關。':'這個版本的排行榜只記在這台裝置上。'))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回夜市'),REMOTE?el('button',{class:'ghost',onclick:()=>board(tab)},'重新整理'):clr));
+}
+
+/* ---------- 成績單 ---------- */
+function card(){
+  const p=player();if(!p)return home();
+  const total=p.best.reduce((a,b)=>a+b,0);const tt=titleFor(total);
+  const d=new Date();const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  app.innerHTML='';app.append(header());
+  app.append(el('div',{class:'panel'},el('div',{class:'card'},
+    el('h2',{style:'font-size:24px'},G.title+' 成績單'),
+    el('div',{},'名字：'+DB.current+'　　日期：'+ds),
+    WORLDS.map((w,i)=>el('div',{html:'第 '+(i+1)+' 關 '+w.name+'：<b>'+p.best[i]+'</b> 分（'+fmt(p.time[i])+'） '+starStr(p.stars[i])})),
+    el('div',{style:'font-family:var(--display);font-size:20px'},'稱號：'+(p.stars.some(s=>s>0)?tt.name:'還沒有稱號')),
+    el('div',{style:'font-family:var(--display);font-size:22px'},'總分 '+total.toLocaleString()+' / 10,000　星星 '+p.stars.reduce((a,b)=>a+b,0)+' / '+(NW*3)))));
+  app.append(el('div',{class:'row'},el('button',{onclick:home},'回夜市')));
+}
+
+/* ---------- 遊戲框架 ---------- */
+let CUR=null;
+function play(i){
+  const w=WORLDS[i];app.innerHTML='';
+  const sc=el('span',{class:'score'},'0 分');const tm=el('span',{class:'score',style:'color:var(--ink)'},'⏱ 0:00');
+  const bar=el('i');const stage=el('div',{class:'stage'});const t0=Date.now();
+  const token={};CUR=token;
+  const timer=setInterval(()=>{if(CUR!==token){clearInterval(timer);return}tm.textContent='⏱ '+fmt((Date.now()-t0)/1000||0.4)},500);
+  app.append(el('div',{class:'gamehead'},el('button',{class:'ghost',onclick:()=>{CUR=null;home()}},'← 夜市'),el('h2',{},'第 '+(i+1)+' 關　'+w.name),tm,sc),el('div',{class:'bar'},bar),stage);
+  const ctx={stage,got:0,max:0,pens:0,mist:0,misses:[],left:[],alive:()=>CUR===token,
+    show(){sc.textContent=Math.max(0,Math.round(this.got-this.pens))+' 分';bar.style.width=Math.min(100,this.max/BASE*100)+'%'},
+    tick(got,pts){this.max+=pts;this.got+=got;this.show()},
+    pen(n,why){this.pens+=n;this.mist++;if(why)this.misses.push(why);this.show()},
+    miss(why){this.mist++;if(why)this.misses.push(why)},
+    timeLeft(s){this.left.push(s)}};
+  window.scrollTo(0,0);
+  w.run(ctx).then(()=>{if(CUR!==token)return;clearInterval(timer);finish(i,ctx,Math.max(1,Math.round((Date.now()-t0)/1000)))});
+}
+function finish(i,ctx,secs){
+  const p=player();
+  const base=Math.min(BASE,Math.max(0,Math.round(ctx.got-ctx.pens)));
+  const avgLeft=ctx.left.length?ctx.left.reduce((a,b)=>a+b,0)/ctx.left.length:0;
+  const tb=Math.min(TBONUS,Math.round(avgLeft*5));
+  const pf=ctx.mist===0?PERFECT:0;
+  const score=Math.min(WMAX,base+tb+pf);const st=starsFor(score);
+  const isBest=better(score,secs,p.best[i],p.time[i]);
+  if(isBest){p.best[i]=score;p.time[i]=secs}
+  p.stars[i]=Math.max(p.stars[i],st);p.plays++;save();
+  CUR=null;app.innerHTML='';app.append(header());
+  const total=p.best.reduce((a,b)=>a+b,0);
+  const last=i===NW-1;
+  const msg=st===3?G.msg3:st===2?'很棒！再挑戰一次拿三顆星？':st===1?(last?G.msgEnd:'過關了！下一個攤位已經打開。'):'再練習一次，拿到 800 分（1 顆星）就能過關。';
+  const up=REMOTE?el('div',{class:'small'},'成績上傳中…'):null;
+  if(REMOTE&&window.bzLog)bzLog(GAME,WKEY[i],score,st>=1);
+  if(REMOTE)pushScore(i,secs).then(r=>{up.textContent='已登記到全校排行榜！這一關你目前第 '+r+' 名。'}).catch(()=>{up.textContent='連線失敗，成績先存在這台裝置，下次玩完會一起上傳。'});
+  const allPassed=p.stars.every(s=>s>=1);
+  app.append(el('div',{class:'panel result'},
+    el('h2',{style:'font-size:26px'},WORLDS[i].name+' 完成'),
+    el('div',{class:'bigstars',html:'★'.repeat(st)+'<span class="off">'+'★'.repeat(3-st)+'</span>'}),
+    el('div',{class:'calc'},
+      el('span',{},'任務分'),el('span',{class:'v'},base+' / '+BASE),
+      el('span',{},'時間加分（平均剩 '+Math.round(avgLeft)+' 秒 ×5）'),el('span',{class:'v'},'+'+tb),
+      el('span',{},'零失誤加成'),el('span',{class:'v'},'+'+pf),
+      el('b',{class:'t',style:'font-weight:400'},'本關總分'),el('b',{class:'v t',style:'font-weight:400;color:var(--leaf-d)'},score+' / '+WMAX)),
+    el('div',{style:'font-family:var(--display);font-size:18px'},'用時 '+fmt(secs)+(p.time[i]&&!isBest?'　（最佳 '+p.best[i]+' 分・'+fmt(p.time[i])+'）':'')),
+    isBest&&score>0?el('div',{class:'chip'},'新紀錄！'):null,up,el('p',{},msg),
+    allPassed?el('div',{class:'title-badge'},'🏅 '+titleFor(total).name+'（總分 '+total.toLocaleString()+'）'):null,
+    ctx.misses.length?el('details',{class:'miss'},el('summary',{},'📒 查看錯題本（'+ctx.misses.length+' 題）'),el('ul',{},ctx.misses.map(m=>el('li',{html:m})))):null,
+    el('div',{class:'row',style:'justify-content:center'},el('button',{onclick:()=>play(i)},'再玩一次'),i<NW-1&&p.stars[i]>=1?el('button',{onclick:()=>play(i+1)},'下一關'):null,el('button',{class:'ghost',onclick:home},'回夜市'),el('button',{class:'ghost',onclick:()=>board()},'排行榜'))));
+  sfx(st>0,1);
+}
+
+if(REMOTE&&DB.current)pullMine().then(()=>{if(!CUR)home()});
+home();
+})();
+</script>
+</body>
+</html>
