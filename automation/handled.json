@@ -18,4 +18,6 @@
   ,{"key": "六|翰林第三單元_發現大地的奧秘|上", "row": 26, "started": "2026-12-16", "branch": "game/g6-nature", "status": "PR 54 已上線（2026-12-16）；第 27 列（下）同 D 欄，key 用 |下 區分"}
   ,{"key": "六|翰林第三單元_發現大地的奧秘|下", "row": 27, "started": "2026-12-16", "branch": "game/geo-explorer-b", "status": "PR 55 已上線（2026-12-16）"},{"key": "五|水溶液", "row": 28, "started": "2026-12-16", "branch": "game/slime-lab", "status": "PR 56 已上線（2026-12-17）"}
 ,{"key": "五|力與運動", "row": 29, "started": "2026-12-16", "branch": "game/force-city", "status": "PR 57 已上線（2026-12-16）"}
+,{"key": "五|我翰成語百萬挑戰", "row": 31, "started": "2026-12-24", "branch": "game/idiom-night-market"}
+,{"key": "五|我翰語詞百萬挑戰", "row": 32, "started": "2026-12-24", "branch": "game/word-night-market"}
 ] }
