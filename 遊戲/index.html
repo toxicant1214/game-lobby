@@ -241,6 +241,7 @@ h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999p
 .who button{font:inherit;font-size:13px;background:none;border:0;color:var(--rust);cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="bz-play.css">
 </head>
 <body>
 <div class="wrap" style="position:relative">
@@ -535,7 +536,7 @@ function card(g, i){
   return `
     <a class="card" href="${hrefOf(g)}"${g.lock?' data-lock="1"':''} style="--c:${SUBJECTS[g.subject]||'var(--moss)'};--i:${i}${v?';--v:'+v:''}">
       <div class="no"><span>No. ${String(GAMES.indexOf(g)+1).padStart(3,'0')}</span><span>${g.grade?(CN[g.grade]||g.grade)+g.term+'・':''}${g.subject}</span></div>
-      <div class="art" aria-hidden="true">${ART[g.art]||''}</div>
+      ${window.BZ_COVER&&BZ_COVER(g)?`<div class="art has-cv" aria-hidden="true"><img class="cv" src="${BZ_COVER(g)}" alt="" loading="lazy"></div>`:`<div class="art" aria-hidden="true">${ART[g.art]||''}</div>`}
       <div class="body">
         <p class="meta-m">${g.grade?(CN[g.grade]||g.grade)+g.term+'・':''}${g.subject}</p>
         <h2>${g.title}${v?`<span class="ver-t">${g.ver}版</span>`:''}</h2>
@@ -614,6 +615,7 @@ function rememberName(n){
   LS.set('yb_name', m);
 }
 function showWho(code, name){
+  if(window.bzPlay) bzPlay.refresh();
   $id('who').innerHTML = code ? `${name ? name + '・' : ''}代碼 ${code}<button type="button" id="logout">換人</button>` : '';
   const lo = $id('logout');
   if(lo) lo.addEventListener('click', ()=>{ ['bz_code','bz_name','yb_name'].forEach(k=>LS.set(k,null)); showWho(''); openGate(); });
@@ -742,5 +744,7 @@ grid.addEventListener('keydown', e=>{
 }, true);
 </script>
 <script src="./bz-app.js"></script>
+<script src="bz-play.js"></script>
+<script>render();</script>
 </body>
 </html>
