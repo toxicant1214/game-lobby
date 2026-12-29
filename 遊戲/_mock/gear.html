@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="common.css">
+<style>
+body{background:radial-gradient(600px 400px at 50% 10%,#2B3C8F 0,transparent 70%),linear-gradient(180deg,#0B1030,#141A46 60%,#0B1030);color:#E8F0FF;min-height:100vh;
+ position:relative}
+body:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(rgba(80,200,255,.07) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(80,200,255,.07) 1px,transparent 1px) 0 0/26px 100%;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0;position:relative}
+.logo{font-weight:900;font-size:19px;letter-spacing:.08em;color:#7FE7FF;text-shadow:0 0 12px #2EC5FF}.logo small{display:block;font-size:10px;letter-spacing:.3em;color:#8C9BDB}
+.wallet{display:flex;gap:6px}.wallet span{display:flex;align-items:center;gap:4px;border:1px solid #3A5BD9;background:rgba(30,50,140,.6);border-radius:10px;padding:4px 9px;font-weight:800;font-size:14px}
+.wallet img{width:20px;height:20px}
+.hero{position:relative;margin:12px 14px 0;height:340px;border-radius:22px;border:1.5px solid #3FA9FF;background:radial-gradient(circle at 50% 62%,rgba(63,169,255,.45) 0 70px,transparent 140px),rgba(10,20,70,.6);
+ box-shadow:0 0 24px rgba(63,169,255,.45),inset 0 0 30px rgba(63,169,255,.2);overflow:hidden}
+.hero .ring{position:absolute;left:50%;bottom:34px;width:190px;height:46px;transform:translateX(-50%);border-radius:50%;border:2px solid #63D5FF;box-shadow:0 0 18px #2EC5FF,inset 0 0 18px #2EC5FF}
+.av{position:absolute;left:50%;bottom:48px;height:215px;transform:translateX(-50%);filter:drop-shadow(0 0 14px rgba(99,213,255,.6))}
+.slot{position:absolute;width:74px;height:74px;border-radius:16px;border:1.5px solid #63D5FF;background:rgba(20,40,120,.85);box-shadow:0 0 12px rgba(99,213,255,.5);padding:6px}
+.slot img{width:100%;height:100%;object-fit:contain}.slot b{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:#9FB4FF}
+.slot.lock{border-style:dashed;border-color:#5A68A8;box-shadow:none;display:grid;place-items:center;font-size:22px;color:#5A68A8}
+.s1{left:12px;top:22px}.s2{left:12px;top:150px}.s3{right:12px;top:22px}.s4{right:12px;top:150px}
+.lv{position:absolute;left:50%;top:10px;z-index:2;transform:translateX(-50%);text-align:center}
+.lv b{font-size:13px;color:#FFD84D;letter-spacing:.2em}.lv div{font-size:24px;line-height:1;font-weight:900;text-shadow:0 0 12px #2EC5FF}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 14px 0}
+.stats div{border:1px solid #2F4CB8;border-radius:14px;background:rgba(20,35,110,.7);padding:8px;text-align:center}
+.stats em{display:block;font-style:normal;font-size:11px;color:#8C9BDB}.stats strong{font-size:20px;color:#7FE7FF}
+.next{margin:12px 14px 0;border-radius:16px;padding:12px;background:linear-gradient(90deg,#4A2BD6,#B03FD6);display:flex;gap:12px;align-items:center;box-shadow:0 0 20px rgba(176,63,214,.5)}
+.next img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 0 8px #fff)}
+.next p{margin:0;font-size:13px}.next b{font-size:16px;display:block}
+h2{margin:20px 16px 10px;font-size:17px;letter-spacing:.1em;color:#7FE7FF}
+.m{display:flex;gap:12px;align-items:center;margin:0 14px 12px;border:1px solid #2F4CB8;border-radius:16px;background:rgba(15,28,90,.8);padding:9px}
+.m img{width:88px;height:62px;object-fit:cover;border-radius:10px;border:1px solid #3FA9FF}
+.m b{display:block;font-size:15px}.m span{font-size:12px;color:#8C9BDB}
+.m .r{margin-left:auto;display:flex;align-items:center;gap:3px;font-weight:900;color:#FFD84D;white-space:nowrap;font-size:14px}.m .r img{width:22px;height:22px;border:0}
+</style>
+<div class="top"><div class="logo">遊戲書房<small>HERO LAB</small></div><div class="wallet"><span><img src="../G6上自然:地質探險隊下小遊戲/img/coin.webp">1,280</span><span><img src="../G6上自然:地質探險隊下小遊戲/img/diamond.webp">36</span></div></div>
+<div class="hero">
+ <div class="lv"><b>王小明</b><div>Lv. 12</div></div>
+ <div class="ring"></div><img class="av" src="../G5上自然:實驗室失控中力與運動小遊戲/img/kid.webp">
+ <div class="slot s1"><img src="../G5上自然:實驗室失控中小遊戲/img/goggles.webp"><b>防護裝備</b></div>
+ <div class="slot s2"><img src="../G5上自然:實驗室失控中力與運動小遊戲/img/magnet.webp"><b>武器</b></div>
+ <div class="slot s3"><img src="../G5上自然:實驗室失控中力與運動小遊戲/img/bot.webp"><b>夥伴</b></div>
+ <div class="slot s4 lock">🔒<b>帽子</b></div>
+</div>
+<div class="stats"><div><em>戰力</em><strong>2,460</strong></div><div><em>全破</em><strong>7</strong></div><div><em>收集</em><strong>18/60</strong></div></div>
+<div class="next"><img src="../G5上自然:實驗室失控中力與運動小遊戲/img/parachute.webp"><div><b>下一件：傳說降落傘</b><p>再拿 240 金幣就能換！答對越多題，金幣越多。</p></div></div>
+<h2>▶ 今日任務</h2>
+<div class="m"><img src="../G5上自然:實驗室失控中力與運動小遊戲/img/cover.webp"><div><b>實驗室失控中！力與運動篇</b><span>五上自然・第 3 關</span></div><div class="r"><img src="../G6上自然:地質探險隊下小遊戲/img/coin.webp">+120</div></div>
+<div class="m"><img src="../G5上國語:我翰成語百萬挑戰小遊戲/img/market.webp"><div><b>我翰成語百萬挑戰</b><span>五上國語・翰林</span></div><div class="r"><img src="../G6上自然:地質探險隊下小遊戲/img/coin.webp">+80</div></div>
+<div class="m"><img src="../G5上自然:實驗室失控中小遊戲/img/cover.webp"><div><b>實驗室失控中！水溶液篇</b><span>五上自然・全破獎勵</span></div><div class="r"><img src="../G6上自然:地質探險隊下小遊戲/img/diamond.webp">+5</div></div>
