@@ -135,7 +135,8 @@
     if(!k || isBase(n) || o[n] === k) return false;
     var cost = o[n] ? war.steal_cost : war.empty_cost;
     if(troops() < cost) return false;
-    var b = baseOf(k);
+    if(o[n]) return true;                 // 搶別班的地：不用相鄰（2026-12-30 pi）
+    var b = baseOf(k);                    // 空地：要跟自己班的地或基地相鄰
     return NB[n].some(function(m){ return m === b || o[m] === k; });
   }
   var fakeBoost = null;                 // 老師試玩「看加倍的樣子」
@@ -155,7 +156,7 @@
       '<div class="war-top"><h3>全校佔領戰<small>幫班上搶地，拿下冠軍！</small></h3>' +
       (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '<div class="war-timer' + (new Date(war.week_end) - Date.now() < 864e5 ? ' lastday' : '') + '">' + (new Date(war.week_end) - Date.now() < 864e5 ? '⏰ 最後一天！' : '本期還剩') + '<b id="warLeft">' + left(war.week_end) + '</b></div>') + '</div>' +
       (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>🚩 佔領旗 <strong id="warT">' + t + '</strong></span></div>' +
-        '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！搶別班的地要 ' + war.steal_cost + ' 面旗。' :
+        '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！空地要接著自己班的地；別班的地在哪裡都能搶，要 ' + war.steal_cost + ' 面旗。' :
           (fin ? '現在玩完一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 面旗</b>！' : '玩完一個自己年級的遊戲，就能拿到 1 面佔領旗。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
         : '<div class="war-me"><p>用自己的代碼登入、而且分好班級，就能幫班上插旗。</p></div>') +
       '<div class="war-rule"><h4>怎麼玩？</h4>' +
@@ -166,7 +167,7 @@
       '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
       CELLS.map(function(c, n){
         var ow = o[n], base = isBase(n), hit = canHit(n, o, k);
-        return '<i class="hex' + (ow ? ' on' : '') + (base ? ' base' : '') + (hit ? ' hit' : '') + '" data-n="' + n + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + HEX_W + '%;height:' + HEX_H + '%' + (ow ? ';--k:' + kcolor(ow) : '') + '"></i>';
+        return '<i class="hex' + (ow ? ' on' : '') + (base ? ' base' : '') + (hit ? ' hit' : '') + '" data-n="' + n + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + HEX_W + '%;height:' + HEX_H + '%' + (ow ? ';--k:' + kcolor(ow) : '') + '">' + (ow && !base ? '<b>' + kname(ow).replace("班", "") + '</b>' : '') + '</i>';
       }).join("") +
       (war.classes || []).map(function(c){ var p = CELLS[c.base]; return p ? '<span class="home" style="left:' + p[0] + '%;top:' + p[1] + '%;--k:' + kcolor(c.name) + '">' + kname(c.name).replace("班", "") + '</span>' : ''; }).join("") +
       '<div class="war-toast" id="warToast" hidden></div></div>' +

@@ -225,9 +225,10 @@ begin
   perform pg_advisory_xact_lock(hashtext('war' || ws::text));     -- 同時出兵一個一個來
   select klass into owner from war_cells where week_start = ws and cell = p_cell;
   if owner = k then return jsonb_build_object('ok', false, 'msg', '這已經是你們班的地了。'); end if;
-  select exists (select 1 from war_grid g where g.cell = p_cell and (base = any(g.nb)
+  -- 空地要跟自己班的地或基地相鄰；搶別班的地不用相鄰（2026-12-30 pi），搶到後就能從那裡繼續往外插
+  select owner is not null or exists (select 1 from war_grid g where g.cell = p_cell and (base = any(g.nb)
            or exists (select 1 from war_cells w where w.week_start = ws and w.klass = k and w.cell = any(g.nb)))) into ok;
-  if not ok then return jsonb_build_object('ok', false, 'msg', '只能打自己班的地或基地旁邊的格子。'); end if;
+  if not ok then return jsonb_build_object('ok', false, 'msg', '空地要從自己班的地或基地旁邊開始插。'); end if;
   cost := case when owner is null then cfg.empty_cost else cfg.steal_cost end;
   earned := war_power(c, ws);
   select coalesce(sum(w.cost), 0) into used from war_moves w where w.week_start = ws and w.code = c;
