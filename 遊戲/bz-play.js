@@ -71,7 +71,7 @@
   window.BZ_SHORT = function(g){ var k = KEYS[g.folder]; return k ? k[1] : g.title; };
   var COVER_ONLY = { "G5上下社會:島嶼時光局小遊戲":"island", "邏輯:邏輯偵探小遊戲":"logic" };   // 沒有計分代號的遊戲也要有封面
   window.BZ_COVER = function(g){ var k = KEYS[g.folder], n = k && k[2] ? k[0] : COVER_ONLY[g.folder]; return n ? "lobby-img/cover/" + n + ".webp?v=" + COVER_V : ""; };
-  function kname(n){ var m = /^G(\d)(.+)$/.exec(n || ""); return m ? (CN[+m[1]] || m[1]) + m[2] + "班" : n; }
+  function kname(n){ var m = /^G(\d)(.+)$/.exec(n || ""); return m ? m[1] + m[2] + "班" : n; }
   var PAL = ["#E23D3D","#F28A1D","#E8B400","#2FAF5A","#14A3A3","#2F7DE1","#6A4BE0","#B84FD6","#E0479E","#7A5230"];
   var CLS_ORDER = [];
   function kcolor(n){ var k = CLS_ORDER.indexOf(n); return k < 0 ? "#8C7A66" : PAL[k % PAL.length]; }
