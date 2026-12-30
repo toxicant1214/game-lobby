@@ -730,3 +730,4 @@ body.bz-theme .war-lead.tie b{font-size:5.6cqw;gap:1.6cqw}
 body.bz-theme .war-lead.none b{font-size:6.6cqw;white-space:normal;text-align:center}
 body.bz-theme .war-lead .ld-n{font-size:max(9px,4cqw);line-height:1;padding:.3em .7em}
 body.bz-theme .war-lead em{font-size:max(9px,3.6cqw);line-height:1.25;margin-top:1.2cqw;white-space:nowrap}
+body.bz-theme .war-lead .ld-n{display:none!important}
