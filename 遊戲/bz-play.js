@@ -64,7 +64,7 @@
   }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
   function $(id){ return document.getElementById(id); }
-  var COVER_V = "999489bf";   // 封面圖版本，automation/bump-assets.py 會自動更新
+  var COVER_V = "eae3a5d3";   // 封面圖版本，automation/bump-assets.py 會自動更新
   var info = {};                       // 遊戲代號 → { g, key, short, cover }
   GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp?v=" + COVER_V : "" }; });
   window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
@@ -110,7 +110,7 @@
 
   var me = null, war = null, timerT = null, toastT = null, goHref = "#grid";
   var warPop = "";
-  var CASTLE = '<svg class="cs" viewBox="0 0 48 40" aria-hidden="true"><path d="M8 18h32v20H8z" fill="#F3E6CC" stroke="#5B3A1A" stroke-width="2"/><path d="M4 14h10v24H4zM34 14h10v24H34zM18 10h12v28H18z" fill="#FFF4DC" stroke="#5B3A1A" stroke-width="2"/><path d="M3 15L9 3l6 12zM33 15l6-12 6 12zM17 11l7-11 7 11z" fill="var(--k)" stroke="#5B3A1A" stroke-width="2" stroke-linejoin="round"/><path d="M21 38v-8a3 3 0 0 1 6 0v8z" fill="#7A4A1E"/><path d="M7 22h4M37 22h4M22 18h4" stroke="#5B3A1A" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  var CASTLE = '<i class="cs"><i class="cs-roof"></i></i>';
 
 
 
@@ -183,8 +183,8 @@
       (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '') + '</div>' +
       '<div class="war-hot">' + cdHtml() + leadHtml(rank, k) + '</div>' +
       '<a class="war-go" id="warGo" href="' + goHref + '"><span>開始冒險</span></a>' +
-      '<nav class="war-tabs" id="warTabs"></nav>' +
-      '<div class="war-btns"><button type="button" data-pop="rule"' + (warPop === "rule" ? ' class="on"' : '') + '>📖 怎麼玩</button><button type="button" data-pop="feed"' + (warPop === "feed" ? ' class="on"' : '') + '>📣 最新戰況</button></div>' +
+      '<div class="war-tabrow"><nav class="war-tabs" id="warTabs"></nav>' +
+      '<div class="war-btns"><button type="button" data-pop="rule"' + (warPop === "rule" ? ' class="on"' : '') + '>📖 怎麼玩</button><button type="button" data-pop="feed"' + (warPop === "feed" ? ' class="on"' : '') + '>📣 最新戰況</button></div></div>' +
       '<div class="war-strip" id="warStrip"></div>' +
       (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>🚩 佔領旗 <strong id="warT">' + t + '</strong></span></div>' +
         '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！空地要接著自己班的地；別班的地在哪裡都能搶，要 ' + war.steal_cost + ' 面旗。' :
@@ -196,12 +196,12 @@
         '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>空地 ' + war.empty_cost + ' 面旗<br>搶別班 ' + war.steal_cost + ' 面旗</b></p></div>' +
         '<div class="wr-step"><i>🏆</i><p>地最多的班<br><b>就是本期冠軍！</b></p></div></div>' +
       (fin ? '<div class="boost-bar">🔥 加倍時間！現在玩完一個遊戲拿 ' + war.final_mult + ' 面旗 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
-      '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
+      '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/skin/map2.webp" alt="">' +
       CELLS.map(function(c, n){
         var ow = o[n], base = isBase(n), hit = canHit(n, o, k);
         return '<i class="hex' + (ow ? ' on' : '') + (base ? ' base' : '') + (hit ? ' hit' : '') + '" data-n="' + n + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + HEX_W + '%;height:' + HEX_H + '%' + (ow ? ';--k:' + kcolor(ow) : '') + '">' + (ow && !base ? '<b>' + kname(ow).replace("班", "") + '</b>' : '') + '</i>';
       }).join("") +
-      (war.classes || []).map(function(c){ var p = CELLS[c.base]; return p ? '<span class="home" style="left:' + p[0] + '%;top:' + p[1] + '%;--k:' + kcolor(c.name) + '">' + CASTLE + '<em>' + kname(c.name).replace("班", "") + '</em></span>' : ''; }).join("") +
+      (war.classes || []).map(function(c){ var p = CELLS[c.base]; return p ? '<span class="home' + (c.name === k ? ' mine' : '') + '" style="left:' + p[0] + '%;top:' + p[1] + '%;--k:' + kcolor(c.name) + '">' + CASTLE + '<em>' + kname(c.name).replace("班", "") + '</em></span>' : ''; }).join("") +
       '<div class="war-toast" id="warToast" hidden></div></div>' +
       (function(){                       // 排名只留前三名一行（pi：九格排名太礙眼）
         var top = rank.filter(function(r){ return r.n > 0; }).slice(0, 3);
