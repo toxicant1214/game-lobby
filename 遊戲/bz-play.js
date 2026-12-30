@@ -7,12 +7,11 @@
 
   /* ===== 規則設定（要調整改這裡） ===== */
   var PET = {
-    perGame: 10,         // 每個遊戲最多拿幾顆糖果
-    stages: [            // 糖果累積到幾顆會進化
-      { at: 0,  img: "pet0", name: "史萊姆寶寶" },
-      { at: 10, img: "pet1", name: "彩虹史萊姆" },
-      { at: 25, img: "pet2", name: "雷電史萊姆" },
-      { at: 45, img: "pet3", name: "史萊姆國王" }
+    stages: [            // 糖果累積到幾顆會進化（玩自己年級的遊戲，每過一關 1 顆，重複玩也算）
+      { at: 0,   img: "pet0", name: "史萊姆寶寶" },
+      { at: 20,  img: "pet1", name: "彩虹史萊姆" },
+      { at: 60,  img: "pet2", name: "雷電史萊姆" },
+      { at: 120, img: "pet3", name: "史萊姆國王" }
     ]
   };
   /* 每個遊戲的代號（和 bzLog 一樣）、地圖上的短名字、插圖 */
@@ -67,6 +66,8 @@
   function $(id){ return document.getElementById(id); }
   var info = {};                       // 遊戲代號 → { g, key, short, cover }
   GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp" : "" }; });
+  window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
+  window.BZ_SHORT = function(g){ var k = KEYS[g.folder]; return k ? k[1] : g.title; };
   window.BZ_COVER = function(g){ var k = KEYS[g.folder]; return k && k[2] ? "lobby-img/cover/" + k[0] + ".webp" : ""; };
   function kname(n){ var m = /^G(\d)(.+)$/.exec(n || ""); return m ? (CN[+m[1]] || m[1]) + m[2] + "班" : n; }
   var PAL = ["#E23D3D","#F28A1D","#E8B400","#2FAF5A","#14A3A3","#2F7DE1","#6A4BE0","#B84FD6","#E0479E","#7A5230"];
@@ -82,6 +83,14 @@
     '<div class="play-panel pet-p" id="petP" hidden><p class="play-msg">寵物醒來中…</p></div>';
   var fb = document.querySelector(".filterbar");
   fb.parentNode.insertBefore(box, fb);
+  var hud = document.createElement("div");
+  hud.className = "hud"; hud.id = "hud";
+  var wrap = document.querySelector(".wrap");
+  wrap.insertBefore(hud, wrap.firstChild);
+  var qt = document.createElement("h2");
+  qt.className = "quest-title"; qt.innerHTML = "<span>📜 任務板</span><small>選一個遊戲出發，全破就能拿兵力！</small>";
+  fb.parentNode.insertBefore(qt, fb);
+  document.body.classList.add("bz-theme");
 
   var tab = LS.get("bz_play_tab") || "war";
   function showTab(t){
@@ -191,7 +200,7 @@
     var done = function(res){
       busyHit = false;
       if(!res || !res.ok){ say(res && res.msg ? res.msg : "連不上網路，等一下再試。"); loadWar(); return; }
-      setTimeout(function(){ drawWar(); toast(from ? '⚔️ <b>' + kname(k) + '</b> 從' + kname(from) + '手上搶下 1 塊地！' : '🚩 <b>' + kname(k) + '</b> 佔領了 1 塊新地！'); }, 650);
+      setTimeout(function(){ drawWar(); drawHud(); toast(from ? '⚔️ <b>' + kname(k) + '</b> 從' + kname(from) + '手上搶下 1 塊地！' : '🚩 <b>' + kname(k) + '</b> 佔領了 1 塊新地！'); }, 650);
     };
     if(demo){
       var cost = from ? war.steal_cost : war.empty_cost;
@@ -271,15 +280,51 @@
     box2.addEventListener("click", function(e){ if(e.target === box2 || e.target.closest("[data-close]")){ box2.remove(); showTab("war"); } });
   }
 
+  /* ===== 上方玩家狀態列 ===== */
+  function drawHud(){
+    var code = LS.get("bz_code");
+    var k = me && me.klass && /^G\d/.test(me.klass) ? me.klass : "";
+    var C = candy(), st = PET.stages[stageOf(C.total)];
+    hud.innerHTML = '<div class="hud-logo"><b>遊戲書房</b><small>倍思學院</small></div>' +
+      (code ? '<div class="hud-stats">' +
+        (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + kname(k) + '</span>' : '') +
+        (war && war.me ? '<button class="hud-s" data-go="war" title="兵力">⚔️ <b>' + war.me.left + '</b></button>' : '') +
+        '<button class="hud-s" data-go="pet" title="糖果">🍬 <b>' + C.total + '</b></button>' +
+        '<button class="hud-pet" data-go="pet" title="我的寵物"><img src="lobby-img/' + st.img + '.webp" alt=""></button>' +
+      '</div>' : '');
+    hud.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ showTab(b.dataset.go); var el = $(b.dataset.go === "pet" ? "petP" : "warP"); if(el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }; });
+  }
+  /* 遊戲卡片上的「再過 ○ 關出兵」 */
+  function decorate(){
+    var k = me && me.klass && /^G(\d)/.exec(me.klass), gr = k ? +k[1] : 0;
+    var pr = (war && war.me && war.me.progress) || {};
+    document.querySelectorAll(".qc[data-k]").forEach(function(a){
+      var key = a.dataset.k, el = a.querySelector("[data-pw]"); if(!el) return;
+      var i = info[key];
+      if(!key || !i){ el.hidden = true; return; }
+      el.hidden = false; el.className = "qc-pw";
+      if(gr && i.g.grade !== gr){ el.textContent = "其他年級・練習"; el.classList.add("off"); return; }
+      var p = pr[key];
+      if(p){ el.innerHTML = "⚔️ 再過 <b>" + (p[1] - p[0]) + "</b> 關出兵"; el.classList.add("hot"); }
+      else el.textContent = "⚔️ 全破 +1 兵力";
+    });
+  }
+  var grid0 = document.getElementById("grid");
+  if(grid0 && window.MutationObserver) new MutationObserver(function(){ decorate(); }).observe(grid0, { childList:true });
+
   /* ===== 寵物 ===== */
   function candy(){
     if(!me) return { total:0, list:[] };
-    var list = Object.keys(me.games).map(function(k){ return { k:k, n: Math.min(me.games[k].n, PET.perGame) }; })
+    var list = Object.keys(me.games).map(function(k){ return { k:k, n: me.games[k].plays || 0 }; })
       .filter(function(x){ return x.n > 0; }).sort(function(a, b){ return b.n - a.n; });
-    var t = 0; list.forEach(function(x){ t += x.n; });
-    return { total:t, list:list };
+    return { total: me.candy || 0, list:list };
   }
-  function stageOf(c){ var s = 0; PET.stages.forEach(function(x, n){ if(c >= x.at) s = n; }); return s; }
+  function stageOf(c){
+    var s = 0; PET.stages.forEach(function(x, n){ if(c >= x.at) s = n; });
+    var key = "bz_pet_stage_" + LS.get("bz_code"), best = +LS.get(key) || 0;   // 進化過就不會退回去
+    if(s > best) LS.set(key, s);
+    return Math.max(s, best);
+  }
   function drawPet(){
     var P = $("petP");
     if(!me){ P.innerHTML = '<p class="play-msg">連不上網路，等一下再試試。</p>'; return; }
@@ -297,8 +342,8 @@
       '<div class="pet-name">' + st.name + '<small>' + (name ? esc(name) + "的寵物・" : "") + '吃了 ' + shown + ' 顆糖果</small></div>' +
       '<button class="pet-feed" id="petFeed"' + (fresh ? "" : " disabled") + '>' + (fresh ? "餵牠 🍬×" + fresh : "沒有糖果了") + '</button></div>' +
       '<div class="pet-evo"><h4 id="petEvoH">' + (nx ? "再 " + (nx.at - shown) + " 顆糖果，就會進化！" : "已經是最終型態了！") + '</h4>' +
-      '<div class="bar"><i id="petBar" style="width:' + (nx ? (shown - st.at) / (nx.at - st.at) * 100 : 100) + '%"></i></div>' +
-      '<p>每個遊戲第一次過的關卡，一關 1 顆糖果（一個遊戲最多 ' + PET.perGame + ' 顆）。所有遊戲都算！</p>' +
+      '<div class="bar"><i id="petBar" style="width:' + (nx ? Math.max(0, Math.min(100, (shown - st.at) / (nx.at - st.at) * 100)) : 100) + '%"></i></div>' +
+      '<p>玩自己年級的遊戲，每過一關就有 1 顆糖果，重複玩也算！</p>' +
       '<div class="stages">' + PET.stages.map(function(x, n){
         return '<div class="' + (n <= s ? (n === s ? "now" : "") : "lock") + '"><img src="lobby-img/' + x.img + '.webp" alt="">' + (n <= s ? x.name : "？？？") + '<small>' + x.at + ' 顆</small></div>';
       }).join("") + '</div></div>' +
@@ -338,6 +383,7 @@
     rpc("war_state", { p_code: LS.get("bz_code") || "" }).then(function(r){
       war = r; if(war && !war.cells) war.cells = {};
       if(!busyHit) drawWar();
+      drawHud(); decorate();
       if(firstWar){ firstWar = false; report(); }
     }).catch(function(){ if(!war) drawWar(); });
     clearTimeout(pollT);
@@ -346,17 +392,17 @@
   var busy = false;
   function refresh(){
     var code = LS.get("bz_code");
-    if(!code){ box.hidden = true; return; }
+    if(!code){ box.hidden = true; drawHud(); return; }
     box.hidden = false;
     if(busy) return; busy = true;
     rpc("lobby_me", { p_code: code }).then(function(r){
-      me = r ? { klass: r.klass || "", games: r.games || {} } : { klass:"", games:{} };
+      me = r ? { klass: r.klass || "", games: r.games || {}, candy: r.candy || 0 } : { klass:"", games:{}, candy:0 };
     }).catch(function(){ me = null; }).then(function(){
       busy = false;
-      loadWar(); drawPet();
+      loadWar(); drawPet(); drawHud(); decorate();
     });
   }
-  window.bzPlay = { refresh: refresh };
+  window.bzPlay = { refresh: refresh, decorate: decorate };
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && LS.get("bz_code")) refresh(); });
   refresh();
 })();
