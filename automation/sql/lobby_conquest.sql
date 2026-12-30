@@ -141,28 +141,7 @@ alter table public.war_moves enable row level security;
 alter table public.game_levels add column if not exists grade int;
 update public.game_levels g set grade = v.grade from (values ('rhetoric',3),('idiomn3b',3),('family',3),('shield',3),('plants',3),('dissolve',3),('force',3),('air',3),('animal',3),('idiomn4',4),('idiom4',4),('wordplanet',4),('idiomh4',4),('divking',4),('traffic',4),('laojia',4),('festival',4),('moon',4),('aquatic',4),('soundlight',4),('twtime',5),('idiomnm5',5),('wordnm5',5),('yb',5),('burnrust',5),('forcecity',5),('slime',5),('sky',5),('idiomn6b',6),('idiomk6b',6),('idiomh6b',6),('civic',6),('econ',6),('bionic',6),('geo1',6),('geo2',6)) as v(game, grade) where g.game = v.game;
 
-create or replace function public.war_week_start(p_at timestamptz default now())
-returns timestamptz language sql stable as $$
-  select date_trunc('week', p_at at time zone 'Asia/Taipei') at time zone 'Asia/Taipei'
-$$;
-
-
--- 這週的加倍時間（全校一樣）：照週次算出來，每週不同；同一週怎麼算都一樣
-create or replace function public.war_boosts(p_ws timestamptz)
-returns table(s timestamptz, e timestamptz) language sql stable security definer set search_path = public as $$
-  with cfg as (select * from war_config where id = 1),
-  days as (
-    select d, ('x' || substr(md5(p_ws::text || ':day:' || d), 1, 8))::bit(32)::int as r
-    from generate_series(0, 6) d
-  ),
-  pick as (select d from days order by r limit (select boost_count from cfg))
-  select p_ws + make_interval(days => d) + make_interval(mins => m), p_ws + make_interval(days => d) + make_interval(mins => m + c.boost_minutes)
-  from pick, cfg c,
-  lateral (select case when d >= 5 then c.weekend_from else c.weekday_from end * 60 as lo,
-                  case when d >= 5 then c.weekend_to   else c.weekday_to   end * 60 - c.boost_minutes as hi) b,
-  lateral (select b.lo + (abs(('x' || substr(md5(p_ws::text || ':min:' || d), 1, 8))::bit(32)::int) % (greatest(b.hi - b.lo, 0) / 5 + 1)) * 5 as m) mm
-  order by 1
-$$;
+-- war_week_start（＝這一期的開始）、war_period_end、war_boosts、冠軍、主任室設定週期：在 lobby_period.sql（這支之後要再跑一次 lobby_period.sql）
 
 -- 這週賺到的兵力，和每個遊戲離下一次出兵還差幾關
 create or replace function public.war_power_detail(p_code text, p_ws timestamptz)
@@ -177,7 +156,7 @@ begin
     select l.game, l.world, l.played_at, least(gl.levels, cfg.max_level) as need
     from play_log l join game_levels gl on gl.game = l.game
     where l.code = p_code and l.passed and gl.grade = gr
-      and l.played_at >= p_ws and l.played_at < p_ws + interval '7 days'
+      and l.played_at >= p_ws and l.played_at < war_period_end(p_ws)
     order by l.game, l.played_at, l.id
   loop
     if r.game <> cur then
@@ -202,9 +181,10 @@ $$;
 
 -- 地圖現況。p_code 可以給空字串（只看不玩）。只回傳班級，不含孩子名字。
 create or replace function public.war_state(p_code text default '')
-returns jsonb language plpgsql stable security definer set search_path = public as $$
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
 declare ws timestamptz := war_week_start(now()); cfg war_config; c text := upper(trim(coalesce(p_code, ''))); k text; earned int; used int; det jsonb;
 begin
+  perform war_settle();                      -- 上一期結束了就先算出冠軍
   select * into cfg from war_config where id = 1;
   select klass into k from student_codes where code = c and active and klass ~ '^G[1-6]';
   if k is not null then
@@ -213,7 +193,11 @@ begin
     select coalesce(sum(cost), 0) into used from war_moves where week_start = ws and code = c;
   end if;
   return jsonb_build_object(
-    'now', now(), 'week_start', ws, 'week_end', ws + interval '7 days',
+    'now', now(), 'week_start', ws, 'week_end', war_period_end(ws),
+    'period_days', round(extract(epoch from (war_period_end(ws) - ws)) / 86400),
+    -- 冠軍榮譽榜：公布後留 7 天（只有班級）
+    'champ', (select jsonb_build_object('klasses', klasses, 'cells', cells, 'start', period_start, 'end', period_end) from war_champions
+              where cardinality(klasses) > 0 and period_end > now() - interval '7 days' and period_end <= now() order by period_end desc limit 1),
     'boost', (select jsonb_build_object('start', s, 'end', e) from war_boosts(ws) where now() >= s and now() < e limit 1),
     'empty_cost', cfg.empty_cost, 'steal_cost', cfg.steal_cost, 'final_mult', cfg.final_mult,
     'classes', coalesce((select jsonb_agg(jsonb_build_object('name', name, 'base', cfg.bases[rn]) order by rn)

@@ -243,3 +243,23 @@ body.bz-theme .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));ga
 .qc .go::after{content:none}
 .qc-st{top:58px}
 @media (max-width:600px){ .qc-st{top:42px} }
+
+/* 冠軍榮譽榜（上一期冠軍留 7 天） */
+.champ{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px;padding:10px 16px;border-radius:20px;text-align:center;overflow:hidden;
+  background:linear-gradient(135deg,#FFE27A,#F2A71B 55%,#FFD25E);border:3px solid #fff;box-shadow:0 5px 0 #B8770C,0 14px 22px -12px rgba(120,70,0,.6);color:#5A371D}
+.champ::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);animation:chShine 3.5s ease-in-out infinite}
+@keyframes chShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+.ch-cup{font-size:40px;line-height:1;animation:hpHop 1.8s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(120,70,0,.35))}
+.ch-cup.r{animation-delay:.9s}
+.ch-b{position:relative;display:flex;flex-direction:column;gap:1px}
+.ch-b small{font-size:13px;font-weight:700;letter-spacing:.1em;color:#8A4B0E}
+.ch-b b{font-size:26px;letter-spacing:.06em;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ch-b b i{font-style:normal;color:#fff;background:var(--k);border:3px solid #fff;border-radius:999px;padding:0 14px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.ch-b b em{font-style:normal;font-size:14px}
+.war-timer.lastday{background:linear-gradient(135deg,#E2231A,#B5141A);animation:feedPulse 1.2s ease-in-out infinite}
+.champ-pop .cp-cup{position:relative;font-size:90px;line-height:1.1;animation:hpHop 1.4s ease-in-out infinite}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:confFall 2.8s linear infinite}
+@keyframes confFall{to{transform:translateY(110vh) rotate(720deg)}}
+.champ-pop .adopt-card{z-index:2}
+@media (max-width:600px){ .champ{gap:8px;padding:8px 10px} .ch-cup{font-size:30px} .ch-b b{font-size:20px} .ch-b small{font-size:11.5px} }

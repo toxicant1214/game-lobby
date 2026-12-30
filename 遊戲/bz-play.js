@@ -92,8 +92,10 @@
   var wrap = document.querySelector(".wrap");
   wrap.insertBefore(hud, wrap.firstChild);
   var qt = document.createElement("h2");
-  qt.className = "quest-title"; qt.innerHTML = "<span>📜 任務板</span><small>玩完一個遊戲，就能拿 1 面佔領旗！</small>";
+  qt.className = "quest-title"; qt.innerHTML = "<span>🎮 選遊戲</span><small>玩完一個遊戲，就能拿 1 面佔領旗！</small>";
   fb.parentNode.insertBefore(qt, fb);
+  var champ = document.createElement("div"); champ.className = "champ"; champ.hidden = true;
+  box.parentNode.insertBefore(champ, box);
   var hero = document.createElement("a"); hero.className = "hero"; hero.hidden = true;
   fb.parentNode.insertBefore(hero, fb);
   document.body.classList.add("bz-theme");
@@ -151,7 +153,7 @@
     var fin = boostNow();
     var html =
       '<div class="war-top"><h3>全校佔領戰<small>幫班上搶地，拿下冠軍！</small></h3>' +
-      (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '<div class="war-timer">這週還剩<b id="warLeft">' + left(war.week_end) + '</b></div>') + '</div>' +
+      (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '<div class="war-timer' + (new Date(war.week_end) - Date.now() < 864e5 ? ' lastday' : '') + '">' + (new Date(war.week_end) - Date.now() < 864e5 ? '⏰ 最後一天！' : '本期還剩') + '<b id="warLeft">' + left(war.week_end) + '</b></div>') + '</div>' +
       (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>🚩 佔領旗 <strong id="warT">' + t + '</strong></span></div>' +
         '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！搶別班的地要 ' + war.steal_cost + ' 面旗。' :
           (fin ? '現在玩完一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 面旗</b>！' : '玩完一個自己年級的遊戲，就能拿到 1 面佔領旗。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
@@ -159,7 +161,7 @@
       '<div class="war-rule"><h4>怎麼玩？</h4>' +
         '<div class="wr-step"><i>🎮</i><p>玩完一個遊戲<br><b>得到 1 面佔領旗</b></p></div>' +
         '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>幫班上佔地</b></p></div>' +
-        '<div class="wr-step"><i>🏆</i><p>地最多的班<br><b>就是本週冠軍！</b></p></div></div>' +
+        '<div class="wr-step"><i>🏆</i><p>地最多的班<br><b>就是本期冠軍！</b></p></div></div>' +
       (fin ? '<div class="boost-bar">🔥 加倍時間！現在玩完一個遊戲拿 ' + war.final_mult + ' 面旗 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
       '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
       CELLS.map(function(c, n){
@@ -171,7 +173,7 @@
       '<ol class="war-rank">' + rank.map(function(r){
         var medal = r.n ? ["🥇","🥈","🥉"][r.place - 1] : "";
         return '<li class="' + (r.name === k ? "mine" : "") + '" style="--k:' + kcolor(r.name) + '"><span class="wr-n">' + (medal || r.place) + '</span>' +
-          '<span class="wr-nm"><i></i>' + kname(r.name) + '</span><span class="wr-ld"><b>' + r.n + '</b> 塊地</span><span class="wr-nx"></span></li>';
+          '<span class="wr-nm"><i></i>' + kname(r.name) + (isChamp(r.name) ? ' 👑' : '') + '</span><span class="wr-ld"><b>' + r.n + '</b> 塊地</span><span class="wr-nx"></span></li>';
       }).join("") + '</ol>' +
       '';
     P.innerHTML = html;
@@ -266,12 +268,38 @@
   function startToast(){
     clearInterval(toastT);
     var mv = war.moves || [], t = $("warToast"); if(!t) return;
-    if(!mv.length){ t.hidden = false; t.innerHTML = '📣 這週地圖還是空的，快去插第一面旗！'; return; }
+    if(!mv.length){ t.hidden = false; t.innerHTML = '📣 這一期地圖還是空的，快去插第一面旗！'; return; }
     var n = 0;
     function show(){ t.hidden = false; t.innerHTML = '📣 ' + moveText(mv[n++ % Math.min(mv.length, 8)]); }
     show(); toastT = setInterval(show, 4500);
   }
   /* 登入時的戰報：上次看過之後，別班搶走我們幾塊地 */
+  /* 冠軍榮譽榜：上一期冠軍班留在首頁 7 天（2026-12-30 pi：要讓冠軍班很得意） */
+  function isChamp(k){ return !!(k && war && war.champ && war.champ.klasses.indexOf(k) >= 0); }
+  function drawChamp(){
+    var c = war && war.champ;
+    if(!c){ champ.hidden = true; return; }
+    champ.hidden = false;
+    champ.innerHTML = '<span class="ch-cup">🏆</span><span class="ch-b"><small>上一期冠軍</small><b>' +
+      c.klasses.map(function(x){ return '<i style="--k:' + kcolor(x) + '">👑 ' + kname(x) + '</i>'; }).join(c.klasses.length > 1 ? '<em>並列</em>' : '') +
+      '</b><small>佔了 ' + c.cells + ' 塊地！</small></span><span class="ch-cup r">🏆</span>';
+  }
+  function celebrate(){
+    var k = war && war.me && war.me.klass, c = war && war.champ;
+    if(!k || !isChamp(k)) return;
+    var key = "bz_champ_" + LS.get("bz_code") + "_" + c.start;
+    if(LS.get(key)) return;
+    if(document.querySelector(".sheet, .adopt")){ setTimeout(celebrate, 1200); return; }
+    LS.set(key, "1");
+    var a = document.createElement("div"); a.className = "adopt champ-pop";
+    var conf = ""; for(var i = 0; i < 40; i++) conf += '<i style="left:' + Math.random() * 100 + '%;animation-delay:' + (Math.random() * 1.5).toFixed(2) + 's;background:' + PAL[i % PAL.length] + '"></i>';
+    a.innerHTML = '<div class="confetti">' + conf + '</div><div class="adopt-card"><div class="adopt-rays"></div><div class="cp-cup">🏆</div>' +
+      '<h3>我們班是冠軍！</h3><p><b>' + kname(k) + '</b> 上一期佔了 <b>' + c.cells + '</b> 塊地，<br>拿下全校第一名！</p>' +
+      '<button type="button" class="adopt-go">太棒了！</button><small>這一期繼續加油，守住冠軍！</small></div>';
+    document.body.appendChild(a);
+    a.querySelector(".adopt-go").onclick = function(){ a.remove(); };
+  }
+
   function report(){
     var k = war && war.me && war.me.klass; if(!k) return;
     var key = "bz_war_seen_" + LS.get("bz_code"), seen = +LS.get(key) || 0, mv = war.moves || [];
@@ -296,7 +324,7 @@
     var C = candy(), st = PET.stages[stageOf(C.total)];
     hud.innerHTML = '<div class="hud-logo"><b>遊戲書房</b><small>倍思學院</small></div>' +
       (code ? '<div class="hud-stats">' +
-        (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + kname(k) + '</span>' : '') +
+        (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + (isChamp(k) ? '👑 ' : '') + kname(k) + '</span>' : '') +
         (war && war.me ? '<button class="hud-s" data-go="war" title="佔領旗">🚩 <b>' + war.me.left + '</b></button>' : '') +
         '<button class="hud-pet' + (fresh() ? ' hungry' : '') + (petGlow ? ' glow' : '') + '" data-go="pet" title="我的寵物"><span class="hp-ic"><img src="lobby-img/' + st.img + '.webp" alt=""></span><span class="hp-t">我的寵物</span>' + (fresh() ? '<i class="dot">' + fresh() + '</i>' : '') + '</button>' +
       '</div>' : '');
@@ -490,7 +518,8 @@
       war = r; if(war && !war.cells) war.cells = {};
       if(!busyHit) drawWar();
       drawHud(); decorate();
-      if(firstWar){ firstWar = false; report(); }
+      drawChamp(); drawHud();
+      if(firstWar){ firstWar = false; report(); setTimeout(celebrate, 600); }
     }).catch(function(){ if(!war) drawWar(); });
     clearTimeout(pollT);
     pollT = setTimeout(function(){ if(!document.hidden && tab === "war" && !box.hidden) loadWar(); else pollT = setTimeout(loadWar, 15000); }, 15000);

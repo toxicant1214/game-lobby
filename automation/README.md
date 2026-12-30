@@ -77,3 +77,5 @@ Cloudflare 讓瀏覽器把 js、css、圖片快取 4 小時，沒換網址的話
 
 它會把 index.html 引用的檔案加上內容雜湊 `?v=xxxxxxxx`，封面圖用 bz-play.js 的 `COVER_V`。
 新遊戲的封面放 遊戲/lobby-img/cover/<key>.webp、KEYS 那行第三格寫 1；沒有封面時卡片會用原本的 SVG 插圖（ART），不要用表情圖示。
+
+佔領戰 SQL 的順序：lobby_conquest.sql → lobby_period.sql（週期、加倍時間、冠軍榮譽榜、主任室 admin_war_period）→ lobby_war.sql（寵物 lobby_me）。
