@@ -328,12 +328,19 @@
     var old = M.querySelector(".cell-tip"); if(old) old.remove();
     M.querySelectorAll(".hex.flip").forEach(function(x){ x.classList.remove("flip"); });
     var t = document.createElement("div"); t.className = "cell-tip"; t.style.cssText = "left:" + h.style.left + ";top:" + h.style.top + ";--k:" + kcolor(ow);
-    t.innerHTML = '<b>' + esc(kname(ow)) + '的地</b>' +
-      (ci.at ? '<span>' + (ci.from ? '從 ' + esc(kname(ci.from)) + ' 搶來的' : '佔領空地') + '・' + ago(ci.at) + '</span>' : '') +
+    t.innerHTML = '<b>' + (ci.who ? esc(ci.who) : esc(kname(ow)) + '的地') + '</b>' +
+      '<span>' + esc(kname(ow)) + (ci.at ? '・' + (ci.from ? '從 ' + esc(kname(ci.from)) + ' 搶來的' : '佔領空地') + '・' + ago(ci.at) : '') + '</span>' +
       (ci.t ? '<em>👩‍🏫 老師插的旗</em>' : '');
-    M.appendChild(t); h.classList.add("flip");
+    M.appendChild(t);
+    var lab = h.querySelector("b"), front = lab ? lab.textContent : "";
+    h.classList.add("flip");                                    // 正面班級，翻過去是名字（中間遮起來）
+    setTimeout(function(){ if(lab && ci.who){ lab.textContent = ci.who; h.classList.add("back"); } }, 300);
     clearTimeout(tipT);
-    tipT = setTimeout(function(){ t.classList.add("bye"); h.classList.remove("flip"); setTimeout(function(){ t.remove(); }, 400); }, 5000);
+    tipT = setTimeout(function(){
+      t.classList.add("bye"); h.classList.remove("flip"); void h.offsetWidth; h.classList.add("flip");
+      setTimeout(function(){ if(lab) lab.textContent = front; h.classList.remove("back"); }, 300);
+      setTimeout(function(){ t.remove(); h.classList.remove("flip"); }, 650);
+    }, 5000);
   }
   function kb(n){ return '<span class="kb" style="--k:' + kcolor(n) + '">' + kname(n).replace("班", "") + '</span>'; }
   function moveText(m){

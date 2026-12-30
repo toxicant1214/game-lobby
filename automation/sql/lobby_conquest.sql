@@ -203,9 +203,9 @@ begin
     'classes', coalesce((select jsonb_agg(jsonb_build_object('name', name, 'base', cfg.bases[rn]) order by rn)
         from (select name, row_number() over (order by sort, name) as rn from class_list where name ~ '^G[1-6]') x), '[]'),
     'cells', coalesce((select jsonb_object_agg(cell, klass) from war_cells where week_start = ws), '{}'),
-    -- 點一塊地看細節：什麼時候、空地或搶來的、是不是老師插的（不給孩子名字）
-    'cellinfo', coalesce((select jsonb_object_agg(cell, jsonb_build_object('at', at, 'from', from_klass, 't', t))
-        from (select distinct on (m.cell) m.cell, m.at, m.from_klass, coalesce(sc.is_teacher, false) as t
+    -- 點一塊地翻過來：插旗的人（名字中間遮起來，pi 12-30）、什麼時候、空地或搶來的、是不是老師
+    'cellinfo', coalesce((select jsonb_object_agg(cell, jsonb_build_object('at', at, 'from', from_klass, 't', t, 'who', who))
+        from (select distinct on (m.cell) m.cell, m.at, m.from_klass, coalesce(sc.is_teacher, false) as t, mask_name(sc.label) as who
               from war_moves m left join student_codes sc on sc.code = m.code
               where m.week_start = ws order by m.cell, m.id desc) ci), '{}'),
     'moves', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'klass', klass, 'from', from_klass, 'cell', cell, 'at', at) order by id desc)

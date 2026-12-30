@@ -744,3 +744,4 @@ body.bz-theme .hex.flip{animation:hexFlip .6s ease-in-out;z-index:6}
 .cell-tip em{display:inline-block;margin-top:3px;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#E2231A;border-radius:999px;padding:1px 8px}
 .cell-tip.bye{opacity:0;transform:translate(-50%,calc(-100% - 8px)) scale(.8);transition:all .35s}
 @keyframes tipIn{from{opacity:0;transform:translate(-50%,calc(-100% - 4px)) scale(.6) rotateX(90deg)}}
+body.bz-theme .hex.back b{font-size:9px!important;letter-spacing:-.05em;font-style:normal}
