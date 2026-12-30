@@ -54,14 +54,16 @@ grant execute on function public.lobby_war(jsonb, int) to anon, authenticated;
 -- 2026-12-30 pi：寵物系統全新開始，不回溯 → 只算 war_config.pet_since 之後的過關（上線時設成上線當下）。
 alter table public.war_config add column if not exists pet_since timestamptz not null default now();
 -- 沒有班級的代碼（老師）：所有遊戲都算。games 留給佔領戰以外的用途。
-create or replace function public.lobby_me(p_code text)
+-- p_fresh=true（新版寵物）才套用起算時間；舊版網頁呼叫 lobby_me(p_code) 不受影響。
+drop function if exists public.lobby_me(text);
+create or replace function public.lobby_me(p_code text, p_fresh boolean default false)
 returns jsonb language sql stable security definer set search_path = public as $$
   with me as (select code, klass, case when klass ~ '^G[1-6]' then substr(klass, 2, 1)::int end as gr
               from student_codes where code = upper(trim(coalesce(p_code, ''))) and active),
   g as (
     select l.game, count(distinct l.world)::int as n, count(*)::int as plays, max(gl.grade) as grade
     from play_log l join me on me.code = l.code left join game_levels gl on gl.game = l.game
-    where l.passed and l.played_at >= (select pet_since from war_config where id = 1) group by l.game
+    where l.passed and (not p_fresh or l.played_at >= (select pet_since from war_config where id = 1)) group by l.game
   )
   select case when not exists (select 1 from me) then null else jsonb_build_object(
     'klass', (select klass from me),
@@ -69,4 +71,4 @@ returns jsonb language sql stable security definer set search_path = public as $
     'games', coalesce((select jsonb_object_agg(game, jsonb_build_object('n', n, 'plays', plays)) from g, me where me.gr is null or g.grade = me.gr), '{}')
   ) end
 $$;
-grant execute on function public.lobby_me(text) to anon, authenticated;
+grant execute on function public.lobby_me(text, boolean) to anon, authenticated;

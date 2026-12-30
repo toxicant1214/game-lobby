@@ -153,3 +153,49 @@ body.bz-theme .war-rank .wr-nx{display:none}
 .pz-bar button{border:3px solid #3E2512;background:#FFF2D2;color:#5A371D;border-radius:14px;padding:6px 14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #3E2512}
 .pz-bar b{color:#fff;font-size:20px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .pet-zone .play-panel.pet-p{background:#FFF0F8;border:4px solid #8A4FE0;border-radius:24px;padding:12px;box-shadow:0 6px 0 #5E2FA8}
+
+/* ── 右上角「我的寵物」按鈕（12-30 pi：要看得出來可以養寵物） ── */
+.hud-pet{position:relative;width:auto;height:auto;border:0;background:none;box-shadow:none;padding:0 2px;display:flex;flex-direction:column;align-items:center;cursor:pointer;flex:none}
+.hud-pet .hp-ic{display:block;width:50px;height:50px;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(#fff,#F6E0FF);padding:3px;box-shadow:0 3px 0 #3E2512}
+.hud-pet img{width:100%;height:100%;object-fit:contain;animation:hpHop 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes hpHop{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-6px) scale(.95,1.06)}55%{transform:translateY(0) scale(1.08,.92)}70%{transform:translateY(0) scale(1,1)}}
+.hud-pet .hp-t{margin-top:-8px;position:relative;background:#FF8A3D;color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;border:2px solid #fff;border-radius:999px;padding:0 6px;line-height:16px;white-space:nowrap;box-shadow:0 2px 0 #3E2512}
+.hud-pet .dot{top:-6px;right:-6px}
+.hud-pet.hungry .hp-ic{animation:hpRing 1.4s ease-out infinite}
+@keyframes hpRing{0%{box-shadow:0 3px 0 #3E2512,0 0 0 0 rgba(255,214,80,.9)}100%{box-shadow:0 3px 0 #3E2512,0 0 0 14px rgba(255,214,80,0)}}
+.hud-pet.glow .hp-ic{animation:hpRing .9s ease-out infinite}
+.hud-pet.bump .hp-ic{animation:hpBump .4s ease}
+@keyframes hpBump{40%{transform:scale(1.25)}}
+.hud-say{position:fixed;z-index:60;max-width:250px;background:#fff;color:#5A371D;font-weight:700;font-size:14px;line-height:1.35;border:3px solid #7A4B2A;border-radius:14px;padding:6px 11px;box-shadow:0 4px 0 rgba(62,37,18,.35);pointer-events:none;opacity:0;transform:translateY(-6px) scale(.9);transform-origin:90% 0;transition:opacity .25s,transform .25s}
+.hud-say::before{content:"";position:absolute;top:-10px;right:18px;border:7px solid transparent;border-bottom:8px solid #7A4B2A;border-top:0}
+.hud-say.on{opacity:1;transform:none}
+.fly-candy{position:fixed;z-index:70;font-size:30px;margin:-15px 0 0 -15px;pointer-events:none;transition:transform .85s cubic-bezier(.5,-0.3,.7,1),opacity .85s}
+
+/* 第一次領養 */
+.adopt{position:fixed;inset:0;z-index:80;background:rgba(40,20,5,.6);display:flex;align-items:center;justify-content:center;padding:20px;animation:adFade .3s}
+@keyframes adFade{from{opacity:0}}
+.adopt-card{position:relative;overflow:hidden;width:100%;max-width:360px;background:linear-gradient(#FFF8E8,#FCEFD3);border:4px solid #7A4B2A;border-radius:26px;padding:22px 20px 16px;text-align:center;box-shadow:0 8px 0 #3E2512;animation:adPop .45s cubic-bezier(.3,1.5,.6,1)}
+@keyframes adPop{from{transform:scale(.6)}}
+.adopt-rays{position:absolute;left:50%;top:95px;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(rgba(255,210,90,.35) 0 12deg,transparent 12deg 24deg);animation:adSpin 12s linear infinite;pointer-events:none}
+@keyframes adSpin{to{transform:rotate(360deg)}}
+.adopt-card img{position:relative;width:150px;animation:hpHop 1.6s ease-in-out infinite;transform-origin:50% 100%}
+.adopt-card h3{position:relative;margin:6px 0 6px;font-size:22px;color:#B5471B}
+.adopt-card p{position:relative;margin:0 0 14px;font-size:15px;line-height:1.6;color:#5A371D}
+.adopt-go{position:relative;display:block;width:100%;border:0;border-radius:999px;background:linear-gradient(#FFB347,#FF8A3D);color:#fff;font:inherit;font-size:18px;font-weight:700;padding:11px;box-shadow:0 4px 0 #B5471B;cursor:pointer}
+.adopt-later{position:relative;margin-top:8px;border:0;background:none;color:#8A6A4A;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.adopt-card small{position:relative;display:block;margin-top:6px;color:#A88B6A;font-size:12px}
+
+@media (max-width:600px){
+  .hud-pet .hp-ic{width:44px;height:44px}
+  .hud-pet .hp-t{font-size:10px;padding:0 5px}
+  .hud-logo b{font-size:19px}
+}
+
+/* 怎麼玩：三步驟（12-30 pi：要給孩子看得懂） */
+body.bz-theme .war-rule{margin:12px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:#5A371D}
+.war-rule h4{grid-column:1/-1;margin:0;font-size:16px;color:#B5471B}
+.wr-step{background:#fff;border:2px solid #E3C795;border-radius:16px;padding:10px 6px;text-align:center}
+.wr-step i{display:block;font-style:normal;font-size:30px;line-height:1.1}
+.wr-step p{margin:4px 0 0;font-size:13px;line-height:1.45}
+.wr-step b{color:#B5471B}
+@media (max-width:600px){ .wr-step p{font-size:12px} .wr-step i{font-size:26px} }

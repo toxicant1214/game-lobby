@@ -90,7 +90,7 @@
   var wrap = document.querySelector(".wrap");
   wrap.insertBefore(hud, wrap.firstChild);
   var qt = document.createElement("h2");
-  qt.className = "quest-title"; qt.innerHTML = "<span>📜 任務板</span><small>選一個遊戲出發，全破就能拿兵力！</small>";
+  qt.className = "quest-title"; qt.innerHTML = "<span>📜 任務板</span><small>玩完一個遊戲，就能拿 1 面佔領旗！</small>";
   fb.parentNode.insertBefore(qt, fb);
   document.body.classList.add("bz-theme");
 
@@ -146,13 +146,13 @@
     rank.forEach(function(r, i){ r.place = i && rank[i - 1].n === r.n ? rank[i - 1].place : i + 1; });
     var fin = boostNow();
     var html =
-      '<div class="war-top"><h3>全校佔領戰<small>全破遊戲拿兵力，自己點地圖出兵</small></h3>' +
+      '<div class="war-top"><h3>全校佔領戰<small>幫班上搶地，拿下冠軍！</small></h3>' +
       (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '<div class="war-timer">這週還剩<b id="warLeft">' + left(war.week_end) + '</b></div>') + '</div>' +
-      (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>兵力 <strong id="warT">' + t + '</strong></span></div>' +
-        '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>出兵！空地 ' + war.empty_cost + ' 兵力，搶別班的地 ' + war.steal_cost + ' 兵力。' :
-          (fin ? '現在全破一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 兵力</b>！' : '全破一個自己年級的遊戲，就能拿到 1 兵力。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
-        : '<div class="war-me"><p>老師／家長可以按這裡<button class="war-demo" id="warDemo">試玩出兵</button>（只在這支手機演給你看，不會存）</p></div>') +
-      (fin ? '<div class="boost-bar">🔥 加倍時間！現在全破一次拿 ' + war.final_mult + ' 兵力 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
+      (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>🚩 佔領旗 <strong id="warT">' + t + '</strong></span></div>' +
+        '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！搶別班的地要 ' + war.steal_cost + ' 面旗。' :
+          (fin ? '現在玩完一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 面旗</b>！' : '玩完一個自己年級的遊戲，就能拿到 1 面佔領旗。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
+        : '<div class="war-me"><p>老師／家長可以按這裡<button class="war-demo" id="warDemo">試玩插旗</button>（只在這支手機演給你看，不會存）</p></div>') +
+      (fin ? '<div class="boost-bar">🔥 加倍時間！現在玩完一個遊戲拿 ' + war.final_mult + ' 面旗 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
       '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
       CELLS.map(function(c, n){
         var ow = o[n], base = isBase(n), hit = canHit(n, o, k);
@@ -165,7 +165,10 @@
         return '<li class="' + (r.name === k ? "mine" : "") + '" style="--k:' + kcolor(r.name) + '"><span class="wr-n">' + (medal || r.place) + '</span>' +
           '<span class="wr-nm"><i></i>' + kname(r.name) + '</span><span class="wr-ld"><b>' + r.n + '</b> 塊地</span><span class="wr-nx"></span></li>';
       }).join("") + '</ol>' +
-      '<details class="war-rule"><summary>怎麼玩？</summary>① 玩自己年級的遊戲，<b>每全破一次</b>（每一關都過）就拿到 1 兵力，重複玩、再全破一次也算。關卡很多的遊戲每過 10 關算一次。<br>② 回到首頁點地圖出兵：只能打<b>自己班的地或基地旁邊</b>的格子。空地 ' + war.empty_cost + ' 兵力，搶別班的地 ' + war.steal_cost + ' 兵力，基地不會被搶。<br>③ <b>加倍時間</b>會不定期出現（全校同時，事先不公布，一次 30 分鐘左右），這段時間全破一次拿 ' + war.final_mult + ' 兵力！<br>④ 每週一凌晨地圖清空重來，佔最多地的班就是這週冠軍。</details>';
+      '<div class="war-rule"><h4>怎麼玩？</h4>' +
+        '<div class="wr-step"><i>🎮</i><p>玩完一個遊戲<br><b>得到 1 面佔領旗</b></p></div>' +
+        '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>幫班上佔地</b></p></div>' +
+        '<div class="wr-step"><i>🏆</i><p>地最多的班<br><b>就是本週冠軍！</b></p></div></div>';
     P.innerHTML = html;
     var d = $("warDemo"); if(d) d.onclick = startDemo;
     var bb = $("warBoost"); if(bb) bb.onclick = function(){ fakeBoost = { end: new Date(Date.now() + 30 * 60000).toISOString() }; drawWar(); };
@@ -185,7 +188,7 @@
       .sort(function(a, b){ return (a.need - a.have) - (b.need - b.have); }).slice(0, 3);
     if(!list.length) return '';
     return '<ul class="war-prog">' + list.map(function(x){
-      return '<li><a href="' + hrefOf(info[x.g].g) + '"><span>' + esc(info[x.g].short) + '</span><span class="pb"><u style="width:' + (x.have / x.need * 100) + '%"></u></span><b>再過 ' + (x.need - x.have) + ' 關就能出兵</b></a></li>';
+      return '<li><a href="' + hrefOf(info[x.g].g) + '"><span>' + esc(info[x.g].short) + '</span><span class="pb"><u style="width:' + (x.have / x.need * 100) + '%"></u></span><b>再過 ' + (x.need - x.have) + ' 關拿 1 面旗</b></a></li>';
     }).join('') + '</ul>';
   }
   function startDemo(){
@@ -244,7 +247,7 @@
       });
     }catch(e){}
   }
-  function say(msg){ toast("⚠️ " + esc(msg)); }
+  function say(msg){ toast("⚠️ " + esc(String(msg).replace(/兵力/g, "佔領旗").replace(/出兵/g, "插旗"))); }
   function toast(html){
     clearInterval(toastT);
     var t = $("warToast"); if(!t) return;
@@ -258,7 +261,7 @@
   function startToast(){
     clearInterval(toastT);
     var mv = war.moves || [], t = $("warToast"); if(!t) return;
-    if(!mv.length){ t.hidden = false; t.innerHTML = '📣 這週地圖還是空的，第一個出兵的班先搶到好位置！'; return; }
+    if(!mv.length){ t.hidden = false; t.innerHTML = '📣 這週地圖還是空的，快去插第一面旗！'; return; }
     var n = 0;
     function show(){ t.hidden = false; t.innerHTML = '📣 ' + moveText(mv[n++ % Math.min(mv.length, 8)]); }
     show(); toastT = setInterval(show, 4500);
@@ -276,7 +279,7 @@
     var box2 = document.createElement("div"); box2.className = "sheet";
     box2.innerHTML = '<div class="sheet-card war-report"><div class="sheet-b"><h4>📯 戰報！</h4>' +
       ks.map(function(x){ return '<p><b style="color:' + kcolor(x) + '">' + kname(x) + '</b> 搶走了你們 <strong>' + lost[x] + '</strong> 塊地！</p>'; }).join("") +
-      '<p class="who">快去全破遊戲拿兵力，把地搶回來！</p><div class="sheet-go"><a href="#play" data-close>去看地圖 ▶</a></div></div></div>';
+      '<p class="who">快去玩遊戲拿佔領旗，把地搶回來！</p><div class="sheet-go"><a href="#play" data-close>去看地圖 ▶</a></div></div></div>';
     document.body.appendChild(box2);
     box2.addEventListener("click", function(e){ if(e.target === box2 || e.target.closest("[data-close]")){ box2.remove(); showTab("war"); } });
   }
@@ -289,10 +292,71 @@
     hud.innerHTML = '<div class="hud-logo"><b>遊戲書房</b><small>倍思學院</small></div>' +
       (code ? '<div class="hud-stats">' +
         (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + kname(k) + '</span>' : '') +
-        (war && war.me ? '<button class="hud-s" data-go="war" title="兵力">⚔️ <b>' + war.me.left + '</b></button>' : '') +
-        '<button class="hud-pet" data-go="pet" title="我的寵物"><img src="lobby-img/' + st.img + '.webp" alt="">' + (fresh() ? '<i class="dot">' + fresh() + '</i>' : '') + '</button>' +
+        (war && war.me ? '<button class="hud-s" data-go="war" title="佔領旗">🚩 <b>' + war.me.left + '</b></button>' : '') +
+        '<button class="hud-pet' + (fresh() ? ' hungry' : '') + (petGlow ? ' glow' : '') + '" data-go="pet" title="我的寵物"><span class="hp-ic"><img src="lobby-img/' + st.img + '.webp" alt=""></span><span class="hp-t">我的寵物</span>' + (fresh() ? '<i class="dot">' + fresh() + '</i>' : '') + '</button>' +
       '</div>' : '');
     hud.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ showTab(b.dataset.go); if(b.dataset.go === "war"){ var el = $("warP"); if(el) el.scrollIntoView({ behavior:"smooth", block:"start" }); } }; });
+  }
+  /* 右上角寵物：偶爾冒泡泡、第一次領養、過關糖果飛過去 */
+  var petGlow = false, sayT = null;
+  function hudPet(){ return hud.querySelector(".hud-pet"); }
+  function busyScreen(){ return document.querySelector(".sheet, .adopt") || (pz && !pz.hidden); }
+  function hudSay(msg, ms){
+    var b = hudPet(); if(!b || busyScreen()) return;
+    var el = document.getElementById("hudSay");
+    if(!el){ el = document.createElement("div"); el.id = "hudSay"; el.className = "hud-say"; document.body.appendChild(el); }
+    var r = b.getBoundingClientRect();
+    el.textContent = msg;
+    el.style.top = (r.bottom + 8) + "px"; el.style.right = Math.max(6, window.innerWidth - r.right - 4) + "px";
+    el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("on"); }, ms || 3800);
+  }
+  function petChat(){
+    clearTimeout(sayT);
+    sayT = setTimeout(petChat, 22000 + Math.random() * 10000);
+    if(!me || !LS.get("bz_code") || document.hidden) return;
+    var f = fresh(), C = me.candy || 0;
+    var lines = f ? ["有 " + f + " 顆糖果！快來餵我～", "點我餵糖果！🍬"]
+      : C === 0 ? ["我肚子餓了～", "去闖關幫我拿糖果！", "點我看看我～"]
+      : ["過關就有糖果喔！", "我好想長大～", "點我看看我～"];
+    hudSay(lines[Math.floor(Math.random() * lines.length)]);
+  }
+  function adopt(){
+    var code = LS.get("bz_code"), k = "bz_pet2_adopt_" + code;
+    if(!code || LS.get(k)) return;
+    if(document.querySelector(".sheet")){ setTimeout(adopt, 1000); return; }   // 戰報先看完
+    LS.set(k, "1");
+    var a = document.createElement("div"); a.className = "adopt";
+    a.innerHTML = '<div class="adopt-card"><div class="adopt-rays"></div><img src="lobby-img/pet0.webp" alt="">' +
+      '<h3>你領養了一隻史萊姆寶寶！</h3>' +
+      '<p>玩自己年級的遊戲，每過一關就有 1 顆糖果。<br>把糖果餵給牠，牠就會長大、進化！</p>' +
+      '<button type="button" class="adopt-go">去看我的寵物 ▶</button>' +
+      '<button type="button" class="adopt-later">等一下再看</button>' +
+      '<small>以後點右上角的寵物，就能回來看牠喔</small></div>';
+    document.body.appendChild(a);
+    a.querySelector(".adopt-go").onclick = function(){ a.remove(); showTab("pet"); };
+    a.querySelector(".adopt-later").onclick = function(){
+      a.remove(); petGlow = true; drawHud(); hudSay("我在這裡！點我看看～", 5000);
+      setTimeout(function(){ petGlow = false; drawHud(); }, 8000);
+    };
+  }
+  function flyCandy(n){
+    var b = hudPet(); if(!b) return;
+    var r = b.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+    var m = Math.min(n, 8);
+    for(var i = 0; i < m; i++){
+      (function(i){ setTimeout(function(){
+        var c = document.createElement("span"); c.className = "fly-candy"; c.textContent = "🍬";
+        var x = window.innerWidth * (0.3 + Math.random() * 0.4), y = window.innerHeight * (0.45 + Math.random() * 0.2);
+        c.style.left = x + "px"; c.style.top = y + "px";
+        document.body.appendChild(c);
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){
+          c.style.transform = "translate(" + (tx - x) + "px," + (ty - y) + "px) scale(.5) rotate(360deg)"; c.style.opacity = ".3";
+        }); });
+        setTimeout(function(){ c.remove(); var p = hudPet(); if(p){ p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); } }, 900);
+      }, i * 140); })(i);
+    }
+    setTimeout(function(){ hudSay("過關拿到 " + n + " 顆糖果！快來餵我～", 5000); }, m * 140 + 950);
   }
   function fresh(){
     var code = LS.get("bz_code"), seen = parseInt(LS.get("bz_candy2_" + code), 10);
@@ -309,8 +373,8 @@
       el.hidden = false; el.className = "qc-pw";
       if(gr && i.g.grade !== gr){ el.textContent = "其他年級・練習"; el.classList.add("off"); return; }
       var p = pr[key];
-      if(p){ el.innerHTML = "⚔️ 再過 <b>" + (p[1] - p[0]) + "</b> 關出兵"; el.classList.add("hot"); }
-      else el.textContent = "⚔️ 全破 +1 兵力";
+      if(p){ el.innerHTML = "🚩 再過 <b>" + (p[1] - p[0]) + "</b> 關拿 1 面旗"; el.classList.add("hot"); }
+      else el.textContent = "🚩 玩完 +1 面旗";
     });
   }
   var grid0 = document.getElementById("grid");
@@ -397,11 +461,18 @@
     if(!code){ box.hidden = true; drawHud(); return; }
     box.hidden = false;
     if(busy) return; busy = true;
-    rpc("lobby_me", { p_code: code }).then(function(r){
+    rpc("lobby_me", { p_code: code, p_fresh: true }).then(function(r){
       me = r ? { klass: r.klass || "", games: r.games || {}, candy: r.candy || 0 } : { klass:"", games:{}, candy:0 };
     }).catch(function(){ me = null; }).then(function(){
       busy = false;
       loadWar(); drawPet(); drawHud(); decorate();
+      if(me){
+        var lk = "bz_candy2_last_" + code, last = parseInt(LS.get(lk), 10);
+        if(!isNaN(last) && me.candy > last) setTimeout(function(){ flyCandy(me.candy - last); }, 700);
+        LS.set(lk, me.candy);
+        setTimeout(adopt, 900);
+        if(!sayT) sayT = setTimeout(petChat, 4000);
+      }
     });
   }
   window.bzPlay = { refresh: refresh, decorate: decorate };
