@@ -64,7 +64,7 @@
   }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
   function $(id){ return document.getElementById(id); }
-  var COVER_V = "babbc7f5";   // 封面圖版本，automation/bump-assets.py 會自動更新
+  var COVER_V = "37b2791f";   // 封面圖版本，automation/bump-assets.py 會自動更新
   var info = {};                       // 遊戲代號 → { g, key, short, cover }
   GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp?v=" + COVER_V : "" }; });
   window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
@@ -108,7 +108,7 @@
   pz.addEventListener("click", function(e){ if(e.target === pz || e.target.closest("#pzBack")){ showTab("war"); drawHud(); } });
 
 
-  var me = null, war = null, timerT = null, toastT = null;
+  var me = null, war = null, timerT = null, toastT = null, goHref = "#grid";
 
 
 
@@ -180,11 +180,12 @@
       '<div class="war-top"><h3>全校佔領戰<small>幫班上搶地，拿下冠軍！</small></h3>' +
       (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '') + '</div>' +
       '<div class="war-hot">' + cdHtml() + leadHtml(rank, k) + '</div>' +
+      '<a class="war-go" id="warGo" href="' + goHref + '"><span>開始冒險</span></a>' +
       (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>🚩 佔領旗 <strong id="warT">' + t + '</strong></span></div>' +
         '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！空地要接著自己班的地；別班的地在哪裡都能搶，要 ' + war.steal_cost + ' 面旗。' :
           (fin ? '現在玩完一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 面旗</b>！' : '玩完一個自己年級的遊戲，就能拿到 1 面佔領旗。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
         : '') +
-      '<div class="war-feed"><h4>📣 最新戰況</h4>' + ((war.moves || []).length ? '<ul>' + war.moves.slice(0, 6).map(function(m){ return '<li>' + moveText(m) + '</li>'; }).join('') + '</ul>' : '<p>還沒有人插旗，快去搶第一塊地！</p>') + '</div>' +
+      '<div class="war-feed"><h4>📣 最新戰況</h4>' + ((war.moves || []).length ? '<ul>' + war.moves.slice(0, 3).map(function(m){ return '<li>' + moveText(m) + '</li>'; }).join('') + '</ul>' : '<p>還沒有人插旗，快去搶第一塊地！</p>') + '</div>' +
       '<div class="war-rule"><h4>怎麼玩？</h4>' +
         '<div class="wr-step"><i>🎮</i><p>玩完一個遊戲<br><b>得到 1 面佔領旗</b></p></div>' +
         '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>空地 ' + war.empty_cost + ' 面旗<br>搶別班 ' + war.steal_cost + ' 面旗</b></p></div>' +
@@ -357,7 +358,7 @@
     var code = LS.get("bz_code");
     var k = me && me.klass && /^G\d/.test(me.klass) ? me.klass : "";
     var C = candy(), st = PET.stages[stageOf(C.total)];
-    hud.innerHTML = '<div class="hud-logo"><b>遊戲書房</b><small>倍思學院</small></div>' +
+    hud.innerHTML = '<div class="hud-logo"><img class="hl-img" src="lobby-img/skin/logo.webp" alt="倍思學院"><span class="hl-t"><small>倍思學院</small><b>遊戲書房</b></span></div>' +
       (code ? '<div class="hud-stats">' +
         (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + (isChamp(k) ? '👑 ' : '') + kname(k) + '</span>' : '') +
         (war && war.me ? '<button class="hud-s" data-go="war" title="佔領旗">🚩 <b>' + war.me.left + '</b></button>' : '') +
@@ -485,6 +486,7 @@
     if(p) sub = "再過 " + (p[1] - p[0]) + " 關，就能拿 1 面佔領旗！";
     if(kind === "全部破關") sub = "你已經把" + (gr ? gr + "年級" : "所有") + "的遊戲全破了，好厲害！重玩一次也能再拿佔領旗！";
     hero.href = hrefOf(g); hero.hidden = false;
+    goHref = hero.href; var wg = $("warGo"); if(wg) wg.href = goHref;   // 「開始冒險」大按鈕 = 推薦的那個遊戲
     hero.style.setProperty("--c", "#B5471B");
     hero.innerHTML = (i.cover ? '<img class="hero-art" src="' + i.cover + '" alt="">' : '<span class="hero-art qc-svg" style="--c:#B5471B">' + ((window.ART || (typeof ART !== "undefined" ? ART : {}))[g.art] || '') + '</span>') +
       '<span class="hero-b"><span class="hero-k">' + (kind === "繼續闖關" ? "▶ 上次玩到這裡" : kind === "全部破關" ? "🏆 全部破關！" : kind === "差一點就全破" ? "🔥 差一點就全破" : "✨ " + kind) + '</span><h3>' + esc(g.title) + '</h3><p>' + sub + '</p>' +
