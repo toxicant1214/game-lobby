@@ -161,7 +161,7 @@
         : '<div class="war-me"><p>用自己的代碼登入、而且分好班級，就能幫班上插旗。</p></div>') +
       '<div class="war-rule"><h4>怎麼玩？</h4>' +
         '<div class="wr-step"><i>🎮</i><p>玩完一個遊戲<br><b>得到 1 面佔領旗</b></p></div>' +
-        '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>幫班上佔地</b></p></div>' +
+        '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>空地 ' + war.empty_cost + ' 面旗<br>搶別班 ' + war.steal_cost + ' 面旗</b></p></div>' +
         '<div class="wr-step"><i>🏆</i><p>地最多的班<br><b>就是本期冠軍！</b></p></div></div>' +
       (fin ? '<div class="boost-bar">🔥 加倍時間！現在玩完一個遊戲拿 ' + war.final_mult + ' 面旗 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
       '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
@@ -180,7 +180,12 @@
     P.innerHTML = html;
     var d = $("warDemo"); if(d) d.onclick = startDemo;
     var bb = $("warBoost"); if(bb) bb.onclick = function(){ fakeBoost = { end: new Date(Date.now() + 30 * 60000).toISOString() }; drawWar(); };
-    $("warMap").onclick = function(e){ var h = e.target.closest(".hex.hit"); if(h) attack(+h.dataset.n, h); };
+    $("warMap").onclick = function(e){
+      var h = e.target.closest(".hex.hit"); if(h){ attack(+h.dataset.n, h); return; }
+      var x = e.target.closest(".hex.on:not(.base)"), mk = myKlass();   // 點別班的地但旗不夠：告訴他要幾面
+      if(x && mk && owners()[+x.dataset.n] !== mk && troops() < war.steal_cost)
+        say('搶別班的地要 ' + war.steal_cost + ' 面佔領旗，你現在有 ' + troops() + ' 面，再去玩完一個遊戲吧！');
+    };
     clearInterval(timerT);
     timerT = setInterval(function(){
       var e = $("warLeft"); if(e) e.textContent = left(war.week_end);
