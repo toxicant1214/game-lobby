@@ -166,8 +166,8 @@
     if(!top.length) return '<div class="war-lead none"><span class="ld-c">👑</span><div class="ld-b"><small>目前冠軍</small><b>趕快為班級<br>爭取地盤！</b></div></div>';
     var mine = k && top.some(function(r){ return r.name === k; }), me = k && rank.filter(function(r){ return r.name === k; })[0];
     var sub = mine ? '你們班領先中，守住它！' : me ? '你們班再搶 ' + (top[0].n - me.n + 1) + ' 塊地就超車！' : '';
-    return '<div class="war-lead' + (mine ? ' mine' : '') + '" style="--k:' + kcolor(top[0].name) + '"><span class="ld-c">👑</span><div class="ld-b"><small>目前冠軍</small><b>' +
-      top.map(function(r){ return kname(r.name); }).join('、') + (top.length > 1 ? ' 並列' : '') + '<span class="ld-n">' + top[0].n + ' 塊地</span></b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div></div>';
+    return '<div class="war-lead' + (mine ? ' mine' : '') + (top.length === 2 ? ' tie' : '') + '" style="--k:' + kcolor(top[0].name) + '"><span class="ld-c">👑</span><div class="ld-b"><small>目前冠軍</small><b>' +
+      (top.length > 2 ? top.length + ' 個班並列' : top.map(function(r){ return kname(r.name); }).join('、') + (top.length > 1 ? ' 並列' : '')) + '<span class="ld-n">' + top[0].n + ' 塊地</span></b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div></div>';
   }
 
   function drawWar(){
