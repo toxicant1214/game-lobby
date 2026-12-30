@@ -19,7 +19,7 @@
    1. 先在 `handled.json` 加上這筆（`{"key": "年級|D欄", "row": 列號, "started": 日期, "branch": 分支名}`），commit 到 main 並 push，避免下一次重複做。
    2. 到素材庫找對應子資料夾，讀所有檔案。找不到素材或內容不夠做遊戲 → 不要硬做，改成通知 pi 缺什麼。
    3. 用 `course-game-maker` skill 做遊戲，關卡依 E 欄構想和〈關卡建議〉。
-   4. 用 `add-to-game-lobby` skill 的規則做成網站版本（skill 裡叫 Netlify 版），放進 `遊戲/G<年級><學期><科目>:<名稱>小遊戲/index.html`，並在 `遊戲/index.html` 的遊戲清單加一筆、`遊戲/admin.html` 的 #which 選單加一個選項。
+   4. 用 `add-to-game-lobby` skill 的規則做成網站版本（skill 裡叫 Netlify 版），放進 `遊戲/G<年級><學期><科目>:<名稱>小遊戲/index.html`，並在 `遊戲/index.html` 的遊戲清單加一筆、`遊戲/admin.html` 的 #which 選單加一個選項。另外在 `遊戲/bz-play.js` 的 KEYS 加一行（資料夾名 → [遊戲代號, 地圖短名, 有封面就寫 1]），有 ChatGPT 插圖的話挑一張裁成 480×320 存成 `遊戲/lobby-img/cover/<遊戲代號>.webp`。沒加這行的遊戲不會出現在首頁的封面裡。另外要在 Supabase 設定這個遊戲是幾年級：`update game_levels set grade = <年級> where game = '<遊戲代號>';`（首頁佔領戰只算孩子自己年級的遊戲，見 automation/sql/lobby_conquest.sql）。
    4b. **插圖（每個遊戲都要，見下方 pi 的固定規則）**：先用內建瀏覽器（Claude_Browser 工具）連 chatgpt.com；不行再檢查 pi 的 Chrome 有沒有連上（載入 claude-in-chrome 工具，呼叫 tabs_context_mcp）。
       - 連得上：照 `gpt-image-slides` skill 的做法，開新分頁到 chatgpt.com，請 ChatGPT 用同一個畫風畫每張圖（國小生友善、無文字），下載後放進遊戲資料夾的 `images/`，遊戲用相對路徑 `./images/xxx.png` 引用。不要動 pi 原本開著的分頁。
       - 連不上（pi 電腦沒開、Chrome 沒開）：先用內嵌 SVG 插圖做完，PR 說明和給 pi 的訊息寫「目前是 SVG 暫代圖，開著電腦和 Chrome 時在這個對話串回覆『補圖』，就會改用 ChatGPT 畫圖」。

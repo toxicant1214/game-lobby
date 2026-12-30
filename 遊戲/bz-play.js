@@ -1,0 +1,362 @@
+/* 遊戲書房首頁：全校佔領戰 + 我的寵物（2026-12-30 試做）
+   資料：Supabase war_state / war_attack（automation/sql/lobby_conquest.sql）、lobby_me（automation/sql/lobby_war.sql）
+   這支要放在 index.html 主程式之後（會用到 GAMES、LS、hrefOf、CN、SUBJECTS、state） */
+(function(){
+  var U = "https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/";
+  var K = "sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
+
+  /* ===== 規則設定（要調整改這裡） ===== */
+  var PET = {
+    perGame: 10,         // 每個遊戲最多拿幾顆糖果
+    stages: [            // 糖果累積到幾顆會進化
+      { at: 0,  img: "pet0", name: "史萊姆寶寶" },
+      { at: 10, img: "pet1", name: "彩虹史萊姆" },
+      { at: 25, img: "pet2", name: "雷電史萊姆" },
+      { at: 45, img: "pet3", name: "史萊姆國王" }
+    ]
+  };
+  /* 每個遊戲的代號（和 bzLog 一樣）、地圖上的短名字、插圖 */
+  var KEYS = {
+    "G3上國語:修辭魔法師小遊戲":["rhetoric","修辭魔法"],
+    "G3上國語:南一成語大冒險小遊戲":["idiomn3b","南一成語",1],
+    "G3上社會:家庭稱謂小遊戲":["family","家庭稱謂",1],
+    "G3上社會:魔法防護罩大冒險小遊戲":["shield","防護罩"],
+    "G3上自然:植物大冒險小遊戲":["plants","植物"],
+    "G3上自然:溶解實驗室小遊戲":["dissolve","溶解實驗",1],
+    "G3上自然:磁力小遊戲":["force","磁力"],
+    "G3上自然:空氣小遊戲":["air","空氣和水"],
+    "G3上自然:認識動物大冒險小遊戲":["animal","動物"],
+    "G4上國語:南一成語大冒險小遊戲":["idiomn4","南一成語"],
+    "G4上國語:成語大冒險小遊戲":["idiom4","康軒成語"],
+    "G4上國語:文字星球探險記小遊戲":["wordplanet","文字星球",1],
+    "G4上國語:翰林成語大冒險小遊戲":["idiomh4","翰林成語"],
+    "G4上數學:除法估商王小遊戲":["divking","估商王"],
+    "G4上社會:交通大冒險小遊戲":["traffic","環島交通"],
+    "G4上社會:老家大冒險小遊戲":["laojia","三合院"],
+    "G4上社會:超級節慶大冒險小遊戲":["festival","節慶",1],
+    "G4上自然:月相小遊戲":["moon","月相"],
+    "G4上自然:水生植物小遊戲":["aquatic","水生植物"],
+    "G4上自然:聲光探險隊小遊戲":["soundlight","聲光",1],
+    "G5上下社會:台灣時光探險隊小遊戲":["twtime","台灣時光",1],
+    "G5上國語:我翰成語百萬挑戰小遊戲":["idiomnm5","成語夜市",1],
+    "G5上國語:我翰語詞百萬挑戰小遊戲":["wordnm5","語詞挑戰",1],
+    "G5上數學:因倍數小遊戲":["yb","因倍數"],
+    "G5上自然:地下室科學怪人小遊戲":["burnrust","科學怪人"],
+    "G5上自然:實驗室失控中力與運動小遊戲":["forcecity","力學城",1],
+    "G5上自然:實驗室失控中小遊戲":["slime","水溶液",1],
+    "G5上自然:觀星國師小遊戲":["sky","觀星"],
+    "G6上國語:南一成語大冒險小遊戲":["idiomn6b","南一成語",1],
+    "G6上國語:康軒成語大冒險小遊戲":["idiomk6b","康軒成語",1],
+    "G6上國語:翰林成語大冒險小遊戲":["idiomh6b","翰林成語",1],
+    "G6上社會:民主法治守護者小遊戲":["civic","民主法治",1],
+    "G6上社會:臺灣經濟奇蹟大亨小遊戲":["econ","經濟大亨",1],
+    "G6上自然:仿生實驗室小遊戲":["bionic","仿生",1],
+    "G6上自然:地質探險隊上小遊戲":["geo1","地質（上）",1],
+    "G6上自然:地質探險隊下小遊戲":["geo2","地質（下）",1]
+  };
+  /* 地圖上的格子（左 %, 上 %）和相鄰的格子，和 war_grid 同一份 */
+  var CELLS = [[68.0,8.9],[75.6,8.9],[83.1,8.9],[56.7,13.8],[64.2,13.8],[71.8,13.8],[79.3,13.8],[86.9,13.8],[52.9,18.7],[60.4,18.7],[68.0,18.7],[75.6,18.7],[83.1,18.7],[49.1,23.6],[56.7,23.6],[64.2,23.6],[71.8,23.6],[79.3,23.6],[86.9,23.6],[52.9,28.5],[60.4,28.5],[68.0,28.5],[75.6,28.5],[83.1,28.5],[41.6,33.4],[49.1,33.4],[56.7,33.4],[64.2,33.4],[71.8,33.4],[79.3,33.4],[37.8,38.3],[45.3,38.3],[52.9,38.3],[60.4,38.3],[68.0,38.3],[75.6,38.3],[34.0,43.2],[41.6,43.2],[49.1,43.2],[56.7,43.2],[64.2,43.2],[71.8,43.2],[37.8,48.1],[45.3,48.1],[52.9,48.1],[60.4,48.1],[68.0,48.1],[34.0,53.0],[41.6,53.0],[49.1,53.0],[56.7,53.0],[64.2,53.0],[71.8,53.0],[37.8,57.9],[45.3,57.9],[52.9,57.9],[60.4,57.9],[68.0,57.9],[34.0,62.9],[41.6,62.9],[49.1,62.9],[56.7,62.9],[64.2,62.9],[37.8,67.8],[45.3,67.8],[52.9,67.8],[60.4,67.8],[34.0,72.7],[41.6,72.7],[49.1,72.7],[56.7,72.7],[37.8,77.6],[45.3,77.6],[41.6,82.5],[45.3,87.4]];
+  var NB = [[1,4,5],[0,2,5,6],[1,6,7],[4,8,9],[3,5,0,9,10],[4,6,0,1,10,11],[5,7,1,2,11,12],[6,2,12],[9,3,13,14],[8,10,3,4,14,15],[9,11,4,5,15,16],[10,12,5,6,16,17],[11,6,7,17,18],[14,8,19],[13,15,8,9,19,20],[14,16,9,10,20,21],[15,17,10,11,21,22],[16,18,11,12,22,23],[17,12,23],[20,13,14,25,26],[19,21,14,15,26,27],[20,22,15,16,27,28],[21,23,16,17,28,29],[22,17,18,29],[25,30,31],[24,26,19,31,32],[25,27,19,20,32,33],[26,28,20,21,33,34],[27,29,21,22,34,35],[28,22,23,35],[31,24,36,37],[30,32,24,25,37,38],[31,33,25,26,38,39],[32,34,26,27,39,40],[33,35,27,28,40,41],[34,28,29,41],[37,30,42],[36,38,30,31,42,43],[37,39,31,32,43,44],[38,40,32,33,44,45],[39,41,33,34,45,46],[40,34,35,46],[43,36,37,47,48],[42,44,37,38,48,49],[43,45,38,39,49,50],[44,46,39,40,50,51],[45,40,41,51,52],[48,42,53],[47,49,42,43,53,54],[48,50,43,44,54,55],[49,51,44,45,55,56],[50,52,45,46,56,57],[51,46,57],[54,47,48,58,59],[53,55,48,49,59,60],[54,56,49,50,60,61],[55,57,50,51,61,62],[56,51,52,62],[59,53,63],[58,60,53,54,63,64],[59,61,54,55,64,65],[60,62,55,56,65,66],[61,56,57,66],[64,58,59,67,68],[63,65,59,60,68,69],[64,66,60,61,69,70],[65,61,62,70],[68,63,71],[67,69,63,64,71,72],[68,70,64,65,72],[69,65,66],[72,67,68,73],[71,68,69,73],[71,72,74],[73]];
+  var KC = { A:"#7B3FE4", B:"#F26B1D", C:"#14A35A", D:"#1D8FE2" };
+
+  function rpc(fn, args){
+    return fetch(U + fn, { method:"POST", headers:{ apikey:K, "Content-Type":"application/json" }, body: JSON.stringify(args) })
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+  function $(id){ return document.getElementById(id); }
+  var info = {};                       // 遊戲代號 → { g, key, short, cover }
+  GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp" : "" }; });
+  window.BZ_COVER = function(g){ var k = KEYS[g.folder]; return k && k[2] ? "lobby-img/cover/" + k[0] + ".webp" : ""; };
+  function kname(n){ var m = /^G(\d)(.+)$/.exec(n || ""); return m ? (CN[+m[1]] || m[1]) + m[2] + "班" : n; }
+  var PAL = ["#E23D3D","#F28A1D","#E8B400","#2FAF5A","#14A3A3","#2F7DE1","#6A4BE0","#B84FD6","#E0479E","#7A5230"];
+  var CLS_ORDER = [];
+  function kcolor(n){ var k = CLS_ORDER.indexOf(n); return k < 0 ? "#8C7A66" : PAL[k % PAL.length]; }
+
+  /* ===== 版面 ===== */
+  var box = document.createElement("section");
+  box.className = "play"; box.id = "play"; box.hidden = true;
+  box.innerHTML =
+    '<div class="play-tabs" role="tablist"><button role="tab" data-t="war" aria-selected="true">⚔️ 全校佔領戰</button><button role="tab" data-t="pet" aria-selected="false">🐾 我的寵物</button></div>' +
+    '<div class="play-panel war-p" id="warP"><p class="play-msg">地圖載入中…</p></div>' +
+    '<div class="play-panel pet-p" id="petP" hidden><p class="play-msg">寵物醒來中…</p></div>';
+  var fb = document.querySelector(".filterbar");
+  fb.parentNode.insertBefore(box, fb);
+
+  var tab = LS.get("bz_play_tab") || "war";
+  function showTab(t){
+    tab = t; LS.set("bz_play_tab", t);
+    box.querySelectorAll(".play-tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.t === t); });
+    $("warP").hidden = t !== "war"; $("petP").hidden = t !== "pet";
+  }
+  box.querySelector(".play-tabs").addEventListener("click", function(e){ var b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
+  showTab(tab);
+
+  var me = null, war = null, timerT = null, toastT = null;
+
+
+
+  function left(end){
+    var ms = new Date(end) - Date.now(); if(ms < 0) ms = 0;
+    var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    return d > 0 ? d + " 天 " + h + " 小時" : h + " 小時 " + m + " 分";
+  }
+  function ago(t){
+    var s = (Date.now() - new Date(t)) / 1000;
+    if(s < 90) return "剛剛"; if(s < 3600) return Math.round(s / 60) + " 分鐘前";
+    if(s < 86400) return Math.round(s / 3600) + " 小時前"; return Math.round(s / 86400) + " 天前";
+  }
+
+  /* ===== 佔領戰：兵力和出兵都由伺服器算（war_state / war_attack，規則在 automation/sql/lobby_conquest.sql） ===== */
+  var HEX_W = 7.56, HEX_H = 6.54;      // 格子大小（地圖寬、高的 %）
+  var demo = null;                      // 老師試玩：只在這台裝置上演，不會存
+  function owners(){ var o = {}; Object.keys(war.cells || {}).forEach(function(k){ o[k] = war.cells[k]; }); if(demo) Object.keys(demo.cells).forEach(function(k){ o[k] = demo.cells[k]; }); return o; }
+  function myKlass(){ return war && war.me ? war.me.klass : demo ? demo.klass : ""; }
+  function troops(){ return war && war.me ? war.me.left : demo ? demo.left : 0; }
+  function baseOf(k){ var b = -1; (war.classes || []).forEach(function(c){ if(c.name === k) b = c.base; }); return b; }
+  function isBase(n){ return (war.classes || []).some(function(c){ return c.base === n; }); }
+  function canHit(n, o, k){
+    if(!k || isBase(n) || o[n] === k) return false;
+    var cost = o[n] ? war.steal_cost : war.empty_cost;
+    if(troops() < cost) return false;
+    var b = baseOf(k);
+    return NB[n].some(function(m){ return m === b || o[m] === k; });
+  }
+  var fakeBoost = null;                 // 老師試玩「看加倍的樣子」
+  function boostNow(){ var b = fakeBoost || (war && war.boost); return b && new Date() < new Date(b.end) ? b : null; }
+  function mmss(end){ var s = Math.max(0, Math.round((new Date(end) - Date.now()) / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function counts(o){ var c = {}; (war.classes || []).forEach(function(x){ c[x.name] = 0; }); Object.keys(o).forEach(function(n){ if(c[o[n]] != null) c[o[n]]++; }); return c; }
+
+  function drawWar(){
+    var P = $("warP");
+    if(!war){ P.innerHTML = '<p class="play-msg">連不上網路，等一下再試試。</p>'; return; }
+    (war.classes || []).forEach(function(c){ if(CLS_ORDER.indexOf(c.name) < 0) CLS_ORDER.push(c.name); });
+    var o = owners(), k = myKlass(), t = troops(), C = counts(o);
+    var rank = (war.classes || []).map(function(c){ return { name:c.name, n:C[c.name] }; }).sort(function(a, b){ return b.n - a.n; });
+    rank.forEach(function(r, i){ r.place = i && rank[i - 1].n === r.n ? rank[i - 1].place : i + 1; });
+    var fin = boostNow();
+    var html =
+      '<div class="war-top"><h3>全校佔領戰<small>全破遊戲拿兵力，自己點地圖出兵</small></h3>' +
+      (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '<div class="war-timer">這週還剩<b id="warLeft">' + left(war.week_end) + '</b></div>') + '</div>' +
+      (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>兵力 <strong id="warT">' + t + '</strong></span></div>' +
+        '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>出兵！空地 ' + war.empty_cost + ' 兵力，搶別班的地 ' + war.steal_cost + ' 兵力。' :
+          (fin ? '現在全破一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 兵力</b>！' : '全破一個自己年級的遊戲，就能拿到 1 兵力。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
+        : '<div class="war-me"><p>老師／家長可以按這裡<button class="war-demo" id="warDemo">試玩出兵</button>（只在這支手機演給你看，不會存）</p></div>') +
+      (fin ? '<div class="boost-bar">🔥 加倍時間！現在全破一次拿 ' + war.final_mult + ' 兵力 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
+      '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
+      CELLS.map(function(c, n){
+        var ow = o[n], base = isBase(n), hit = canHit(n, o, k);
+        return '<i class="hex' + (ow ? ' on' : '') + (base ? ' base' : '') + (hit ? ' hit' : '') + '" data-n="' + n + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + HEX_W + '%;height:' + HEX_H + '%' + (ow ? ';--k:' + kcolor(ow) : '') + '"></i>';
+      }).join("") +
+      (war.classes || []).map(function(c){ var p = CELLS[c.base]; return p ? '<span class="home" style="left:' + p[0] + '%;top:' + p[1] + '%;--k:' + kcolor(c.name) + '">' + kname(c.name).replace("班", "") + '</span>' : ''; }).join("") +
+      '<div class="war-toast" id="warToast" hidden></div></div>' +
+      '<ol class="war-rank">' + rank.map(function(r){
+        var medal = r.n ? ["🥇","🥈","🥉"][r.place - 1] : "";
+        return '<li class="' + (r.name === k ? "mine" : "") + '" style="--k:' + kcolor(r.name) + '"><span class="wr-n">' + (medal || r.place) + '</span>' +
+          '<span class="wr-nm"><i></i>' + kname(r.name) + '</span><span class="wr-ld"><b>' + r.n + '</b> 塊地</span><span class="wr-nx"></span></li>';
+      }).join("") + '</ol>' +
+      '<details class="war-rule"><summary>怎麼玩？</summary>① 玩自己年級的遊戲，<b>每全破一次</b>（每一關都過）就拿到 1 兵力，重複玩、再全破一次也算。關卡很多的遊戲每過 10 關算一次。<br>② 回到首頁點地圖出兵：只能打<b>自己班的地或基地旁邊</b>的格子。空地 ' + war.empty_cost + ' 兵力，搶別班的地 ' + war.steal_cost + ' 兵力，基地不會被搶。<br>③ <b>加倍時間</b>會不定期出現（全校同時，事先不公布，一次 30 分鐘左右），這段時間全破一次拿 ' + war.final_mult + ' 兵力！<br>④ 每週一凌晨地圖清空重來，佔最多地的班就是這週冠軍。</details>';
+    P.innerHTML = html;
+    var d = $("warDemo"); if(d) d.onclick = startDemo;
+    var bb = $("warBoost"); if(bb) bb.onclick = function(){ fakeBoost = { end: new Date(Date.now() + 30 * 60000).toISOString() }; drawWar(); };
+    $("warMap").onclick = function(e){ var h = e.target.closest(".hex.hit"); if(h) attack(+h.dataset.n, h); };
+    clearInterval(timerT);
+    timerT = setInterval(function(){
+      var e = $("warLeft"); if(e) e.textContent = left(war.week_end);
+      var b = boostNow(); ["boostLeft","boostLeft2"].forEach(function(id){ var x = $(id); if(x && b) x.textContent = mmss(b.end); });
+      if(fin && !b) drawWar();            // 加倍時間結束
+    }, 1000);
+    startToast();
+  }
+  /* 「再過 ○ 關就能出兵」：這週玩到一半的遊戲，差最少的排前面 */
+  function progHtml(){
+    var pr = (war.me && war.me.progress) || (demo ? demo.progress : null) || {};
+    var list = Object.keys(pr).filter(function(g){ return info[g]; }).map(function(g){ return { g:g, have:pr[g][0], need:pr[g][1] }; })
+      .sort(function(a, b){ return (a.need - a.have) - (b.need - b.have); }).slice(0, 3);
+    if(!list.length) return '';
+    return '<ul class="war-prog">' + list.map(function(x){
+      return '<li><a href="' + hrefOf(info[x.g].g) + '"><span>' + esc(info[x.g].short) + '</span><span class="pb"><u style="width:' + (x.have / x.need * 100) + '%"></u></span><b>再過 ' + (x.need - x.have) + ' 關就能出兵</b></a></li>';
+    }).join('') + '</ul>';
+  }
+  function startDemo(){
+    var cls = war.classes || []; if(!cls.length) return;
+    demo = { klass: cls[Math.floor(Math.random() * cls.length)].name, left: 5, cells: {}, progress: { twtime:[7,10], slime:[3,5], yb:[2,10] } };
+    drawWar();
+  }
+  var busyHit = false;
+  function attack(n, el){
+    if(busyHit) return; busyHit = true;
+    var o = owners(), from = o[n] || "", k = myKlass();
+    boom(el, k);
+    var done = function(res){
+      busyHit = false;
+      if(!res || !res.ok){ say(res && res.msg ? res.msg : "連不上網路，等一下再試。"); loadWar(); return; }
+      setTimeout(function(){ drawWar(); toast(from ? '⚔️ <b>' + kname(k) + '</b> 從' + kname(from) + '手上搶下 1 塊地！' : '🚩 <b>' + kname(k) + '</b> 佔領了 1 塊新地！'); }, 650);
+    };
+    if(demo){
+      var cost = from ? war.steal_cost : war.empty_cost;
+      demo.left -= cost; demo.cells[n] = k; done({ ok:true });
+      return;
+    }
+    rpc("war_attack", { p_code: LS.get("bz_code"), p_sid: LS.get("bz_sid") || "", p_cell: n }).then(function(r){
+      if(r && r.ok){ war.cells[n] = k; war.me.left = r.left; war.me.used += r.cost; }
+      done(r);
+    }).catch(function(){ done(null); });
+  }
+  function boom(el, k){
+    sfx();
+    var map = $("warMap"); if(!map || !el) return;
+    el.classList.add("hitting"); el.style.setProperty("--k", kcolor(k));
+    map.classList.remove("shake"); void map.offsetWidth; map.classList.add("shake");
+    ["💥","🚩","✨"].forEach(function(s, i){
+      var b = document.createElement("span"); b.className = "fx fx" + i; b.textContent = s;
+      b.style.left = el.style.left; b.style.top = el.style.top; map.appendChild(b);
+      setTimeout(function(){ b.remove(); }, 1000);
+    });
+    if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
+  }
+  var AC = null;
+  function sfx(){
+    try{
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      var t0 = AC.currentTime;
+      // 咚！鼓聲
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + .25);
+      g.gain.setValueAtTime(.9, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .3);
+      o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + .32);
+      // 噹噹噹！號角
+      [523, 659, 784, 1047].forEach(function(f, i){
+        var o2 = AC.createOscillator(), g2 = AC.createGain(), s = t0 + .18 + i * .09;
+        o2.type = "square"; o2.frequency.value = f;
+        g2.gain.setValueAtTime(0, s); g2.gain.linearRampToValueAtTime(.12, s + .02); g2.gain.exponentialRampToValueAtTime(.001, s + (i === 3 ? .45 : .12));
+        o2.connect(g2); g2.connect(AC.destination); o2.start(s); o2.stop(s + .5);
+      });
+    }catch(e){}
+  }
+  function say(msg){ toast("⚠️ " + esc(msg)); }
+  function toast(html){
+    clearInterval(toastT);
+    var t = $("warToast"); if(!t) return;
+    t.hidden = false; t.innerHTML = html;
+    toastT = setTimeout(startToast, 4000);
+  }
+  function moveText(m){
+    return m.from ? '⚔️ <b>' + kname(m.klass) + '</b> 搶走了 ' + kname(m.from) + ' 1 塊地！ <small>' + ago(m.at) + '</small>'
+                  : '🚩 <b>' + kname(m.klass) + '</b> 佔領了 1 塊空地 <small>' + ago(m.at) + '</small>';
+  }
+  function startToast(){
+    clearInterval(toastT);
+    var mv = war.moves || [], t = $("warToast"); if(!t) return;
+    if(!mv.length){ t.hidden = false; t.innerHTML = '📣 這週地圖還是空的，第一個出兵的班先搶到好位置！'; return; }
+    var n = 0;
+    function show(){ t.hidden = false; t.innerHTML = '📣 ' + moveText(mv[n++ % Math.min(mv.length, 8)]); }
+    show(); toastT = setInterval(show, 4500);
+  }
+  /* 登入時的戰報：上次看過之後，別班搶走我們幾塊地 */
+  function report(){
+    var k = war && war.me && war.me.klass; if(!k) return;
+    var key = "bz_war_seen_" + LS.get("bz_code"), seen = +LS.get(key) || 0, mv = war.moves || [];
+    var top = mv.length ? mv[0].id : 0;
+    if(!seen){ LS.set(key, top); return; }
+    var lost = {};
+    mv.forEach(function(m){ if(m.id > seen && m.from === k) lost[m.klass] = (lost[m.klass] || 0) + 1; });
+    LS.set(key, top);
+    var ks = Object.keys(lost); if(!ks.length) return;
+    var box2 = document.createElement("div"); box2.className = "sheet";
+    box2.innerHTML = '<div class="sheet-card war-report"><div class="sheet-b"><h4>📯 戰報！</h4>' +
+      ks.map(function(x){ return '<p><b style="color:' + kcolor(x) + '">' + kname(x) + '</b> 搶走了你們 <strong>' + lost[x] + '</strong> 塊地！</p>'; }).join("") +
+      '<p class="who">快去全破遊戲拿兵力，把地搶回來！</p><div class="sheet-go"><a href="#play" data-close>去看地圖 ▶</a></div></div></div>';
+    document.body.appendChild(box2);
+    box2.addEventListener("click", function(e){ if(e.target === box2 || e.target.closest("[data-close]")){ box2.remove(); showTab("war"); } });
+  }
+
+  /* ===== 寵物 ===== */
+  function candy(){
+    if(!me) return { total:0, list:[] };
+    var list = Object.keys(me.games).map(function(k){ return { k:k, n: Math.min(me.games[k].n, PET.perGame) }; })
+      .filter(function(x){ return x.n > 0; }).sort(function(a, b){ return b.n - a.n; });
+    var t = 0; list.forEach(function(x){ t += x.n; });
+    return { total:t, list:list };
+  }
+  function stageOf(c){ var s = 0; PET.stages.forEach(function(x, n){ if(c >= x.at) s = n; }); return s; }
+  function drawPet(){
+    var P = $("petP");
+    if(!me){ P.innerHTML = '<p class="play-msg">連不上網路，等一下再試試。</p>'; return; }
+    var C = candy(), code = LS.get("bz_code"), seenK = "bz_candy_" + code;
+    var seen = parseInt(LS.get(seenK), 10);
+    if(isNaN(seen)){ seen = C.total; LS.set(seenK, seen); }
+    var fresh = Math.max(0, C.total - seen);
+    var shown = seen > C.total ? C.total : seen;          // 被清掉紀錄時跟著變少
+    var s = stageOf(shown), st = PET.stages[s], nx = PET.stages[s + 1];
+    var name = (LS.get("bz_name") || "") ;
+    var say = fresh ? "哇！有 " + fresh + " 顆新糖果，快餵我～" : C.total === 0 ? "肚子好餓…去闖關幫我拿糖果！" : nx ? "再 " + (nx.at - shown) + " 顆糖果，我就會進化喔！" : "我是最強的史萊姆國王！";
+    P.innerHTML =
+      '<div class="pet-room" id="petRoom"><div class="glow"></div><div class="pet-bubble" id="petSay">' + esc(say) + '</div>' +
+      '<img class="pet-img" id="petImg" src="lobby-img/' + st.img + '.webp" alt="' + st.name + '">' +
+      '<div class="pet-name">' + st.name + '<small>' + (name ? esc(name) + "的寵物・" : "") + '吃了 ' + shown + ' 顆糖果</small></div>' +
+      '<button class="pet-feed" id="petFeed"' + (fresh ? "" : " disabled") + '>' + (fresh ? "餵牠 🍬×" + fresh : "沒有糖果了") + '</button></div>' +
+      '<div class="pet-evo"><h4 id="petEvoH">' + (nx ? "再 " + (nx.at - shown) + " 顆糖果，就會進化！" : "已經是最終型態了！") + '</h4>' +
+      '<div class="bar"><i id="petBar" style="width:' + (nx ? (shown - st.at) / (nx.at - st.at) * 100 : 100) + '%"></i></div>' +
+      '<p>每個遊戲第一次過的關卡，一關 1 顆糖果（一個遊戲最多 ' + PET.perGame + ' 顆）。所有遊戲都算！</p>' +
+      '<div class="stages">' + PET.stages.map(function(x, n){
+        return '<div class="' + (n <= s ? (n === s ? "now" : "") : "lock") + '"><img src="lobby-img/' + x.img + '.webp" alt="">' + (n <= s ? x.name : "？？？") + '<small>' + x.at + ' 顆</small></div>';
+      }).join("") + '</div></div>' +
+      (C.list.length ? '<div class="pet-list"><h4>🍬 糖果從哪裡來</h4><ul>' + C.list.slice(0, 8).map(function(x){
+        var i = info[x.k]; return '<li><span>' + esc(i ? gameName(i.g) : x.k) + '</span><span>' + x.n + ' 顆</span></li>';
+      }).join("") + '</ul></div>' : '');
+    $("petImg").onclick = function(){ hearts(2); };
+    $("petFeed").onclick = function(){
+      if(!fresh) return;
+      var before = stageOf(shown);
+      LS.set(seenK, C.total);
+      var img = $("petImg"); img.classList.remove("eat"); void img.offsetWidth; img.classList.add("eat");
+      hearts(Math.min(8, fresh + 2));
+      var after = stageOf(C.total);
+      setTimeout(function(){
+        drawPet();
+        var say = $("petSay");
+        if(say) say.textContent = after > before ? "🎉 我進化成「" + PET.stages[after].name + "」了！" : "好好吃！謝謝你～";
+        if(after > before) hearts(10);
+      }, 950);
+    };
+  }
+  function hearts(n){
+    var room = $("petRoom"); if(!room) return;
+    for(var k = 0; k < n; k++){
+      (function(k){ setTimeout(function(){
+        var h = document.createElement("span"); h.className = "heart"; h.textContent = ["💖","🍬","✨","💜"][k % 4];
+        h.style.left = (35 + Math.random() * 30) + "%"; h.style.top = (45 + Math.random() * 20) + "%";
+        room.appendChild(h); setTimeout(function(){ h.remove(); }, 1300);
+      }, k * 90); })(k);
+    }
+  }
+
+  /* ===== 載入 ===== */
+  var pollT = null, firstWar = true;
+  function loadWar(){
+    rpc("war_state", { p_code: LS.get("bz_code") || "" }).then(function(r){
+      war = r; if(war && !war.cells) war.cells = {};
+      if(!busyHit) drawWar();
+      if(firstWar){ firstWar = false; report(); }
+    }).catch(function(){ if(!war) drawWar(); });
+    clearTimeout(pollT);
+    pollT = setTimeout(function(){ if(!document.hidden && tab === "war" && !box.hidden) loadWar(); else pollT = setTimeout(loadWar, 15000); }, 15000);
+  }
+  var busy = false;
+  function refresh(){
+    var code = LS.get("bz_code");
+    if(!code){ box.hidden = true; return; }
+    box.hidden = false;
+    if(busy) return; busy = true;
+    rpc("lobby_me", { p_code: code }).then(function(r){
+      me = r ? { klass: r.klass || "", games: r.games || {} } : { klass:"", games:{} };
+    }).catch(function(){ me = null; }).then(function(){
+      busy = false;
+      loadWar(); drawPet();
+    });
+  }
+  window.bzPlay = { refresh: refresh };
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && LS.get("bz_code")) refresh(); });
+  refresh();
+})();
