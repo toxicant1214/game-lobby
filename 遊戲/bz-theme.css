@@ -629,3 +629,16 @@ body.bz-theme .home em{left:62%;bottom:78%}
 body.bz-theme .home.mine{width:14.5%!important}
 @keyframes mineBob{0%,100%{transform:translate(-50%,-70%)}50%{transform:translate(-50%,-78%)}}
 @media (max-width:1099px){ body.bz-theme .home{width:10%!important} body.bz-theme .home.mine{width:13%!important} }
+/* 地圖清楚一點：空格子只留淡淡的線，邊緣只在最外圈淡掉 */
+body.bz-theme .hex:not(.on):not(.hit){background:rgba(255,255,255,.08)}
+body.bz-theme .war-map>img{-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 46%,#000 74%,transparent 100%)!important;mask-image:radial-gradient(ellipse 62% 60% at 50% 46%,#000 74%,transparent 100%)!important}
+/* 電腦版：上面場景已經有年級書籤，下面那排不要重複 */
+@media (min-width:1100px){ body.bz-theme #f-grade{display:none!important} }
+/* pi：遊戲卡那排和大橫幅都跟下面重複，電腦版不要 */
+@media (min-width:1100px){
+  body.bz-theme .war-strip{display:none!important}
+  body.bz-theme .hero{display:none!important}
+  body.bz-theme .war-p{grid-template-areas:". tabs tabs" ". map hot" ". map go" ". map me" ". map ."!important;grid-template-rows:auto auto auto auto 1fr!important;min-height:0!important}
+  body.bz-theme .war-p .war-map{height:clamp(460px,calc(100vh - 200px),860px)!important;margin-bottom:0!important}
+}
+body.bz-theme .war-map>img{-webkit-mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 90%,transparent)!important;-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 90%,transparent)!important;mask-composite:intersect}
