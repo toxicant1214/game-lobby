@@ -163,7 +163,7 @@
   /* 實時冠軍：目前地最多的班（同分並列） */
   function leadHtml(rank, k){
     var top = rank.filter(function(r){ return r.n > 0 && r.place === 1; });
-    if(!top.length) return '<div class="war-lead none"><span class="ld-c">👑</span><div class="ld-b"><small>目前冠軍</small><b>還沒有人！</b><em>插下第一面旗，你們班就是冠軍</em></div></div>';
+    if(!top.length) return '<div class="war-lead none"><span class="ld-c">👑</span><div class="ld-b"><small>目前冠軍</small><b>趕快為班級<br>爭取地盤！</b></div></div>';
     var mine = k && top.some(function(r){ return r.name === k; }), me = k && rank.filter(function(r){ return r.name === k; })[0];
     var sub = mine ? '你們班領先中，守住它！' : me ? '你們班再搶 ' + (top[0].n - me.n + 1) + ' 塊地就超車！' : '';
     return '<div class="war-lead' + (mine ? ' mine' : '') + '" style="--k:' + kcolor(top[0].name) + '"><span class="ld-c">👑</span><div class="ld-b"><small>目前冠軍</small><b>' +
@@ -190,7 +190,7 @@
         '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！空地要接著自己班的地；別班的地在哪裡都能搶，要 ' + war.steal_cost + ' 面旗。' :
           (fin ? '現在玩完一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 面旗</b>！' : '玩完一個自己年級的遊戲，就能拿到 1 面佔領旗。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
         : '') +
-      '<div class="war-feed"><h4>📣 最新戰況</h4>' + ((war.moves || []).length ? '<ul>' + war.moves.slice(0, 3).map(function(m){ return '<li>' + moveText(m) + '</li>'; }).join('') + '</ul>' : '<p>還沒有人插旗，快去搶第一塊地！</p>') + '</div>' +
+      '<div class="war-feed"><h4><span>即時戰況</span><i class="live">LIVE</i></h4>' + ((war.moves || []).length ? '<ul>' + war.moves.slice(0, 3).map(function(m){ return '<li>' + moveText(m) + '</li>'; }).join('') + '</ul>' : '<p class="mv-none">地圖還空空的！<br><b>第一面旗等你們班來插</b></p>') + '</div>' +
       '<div class="war-rule"><h4>怎麼玩？</h4>' +
         '<div class="wr-step"><i>🎮</i><p>玩完一個遊戲<br><b>得到 1 面佔領旗</b></p></div>' +
         '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>空地 ' + war.empty_cost + ' 面旗<br>搶別班 ' + war.steal_cost + ' 面旗</b></p></div>' +
@@ -320,9 +320,10 @@
     t.hidden = false; t.innerHTML = html;
     toastT = setTimeout(startToast, 4000);
   }
+  function kb(n){ return '<span class="kb" style="--k:' + kcolor(n) + '">' + kname(n).replace("班", "") + '</span>'; }
   function moveText(m){
-    return m.from ? '⚔️ <b>' + kname(m.klass) + '</b> 搶走了 ' + kname(m.from) + ' 1 塊地！ <small>' + ago(m.at) + '</small>'
-                  : '🚩 <b>' + kname(m.klass) + '</b> 佔領了 1 塊空地 <small>' + ago(m.at) + '</small>';
+    return m.from ? '<i class="mv-ic">⚔️</i>' + kb(m.klass) + '<span class="mv-t">搶走了</span>' + kb(m.from) + '<span class="mv-t">的地！</span><small>' + ago(m.at) + '</small>'
+                  : '<i class="mv-ic">🚩</i>' + kb(m.klass) + '<span class="mv-t">佔領了 1 塊空地</span><small>' + ago(m.at) + '</small>';
   }
   function startToast(){
     clearInterval(toastT);
