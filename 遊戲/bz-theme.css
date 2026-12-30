@@ -581,3 +581,51 @@ body.bz-theme #grid{scroll-margin-top:110px}
   body.bz-theme .home em{font-size:11px;padding:2px 5px}
 }
 @media (max-width:600px){ body.bz-theme .filterbar{background:rgba(30,90,150,.35)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)} }
+
+/* ===== 12-30 第二輪修正 ===== */
+/* 冠軍兩個字放在紅緞帶正中間 */
+body.bz-theme .war-lead small{top:37%!important;transform:translateY(-50%);line-height:1}
+body.bz-theme .war-lead.none b{margin-top:8px}
+/* 地圖只淡化圖片邊緣，城堡和格子不會跟著變淡 */
+body.bz-theme .war-p .war-map{-webkit-mask-image:none!important;mask-image:none!important}
+body.bz-theme .war-map>img{-webkit-mask-image:radial-gradient(ellipse 56% 54% at 50% 50%,#000 66%,transparent 100%);mask-image:radial-gradient(ellipse 56% 54% at 50% 50%,#000 66%,transparent 100%)}
+/* 自己班的城堡最醒目 */
+body.bz-theme .home.mine{width:13%!important;z-index:5;filter:drop-shadow(0 0 6px #FFE45C) drop-shadow(0 0 3px #fff) drop-shadow(0 3px 2px rgba(0,0,0,.5));animation:mineBob 1.6s ease-in-out infinite}
+body.bz-theme .home.mine em{font-size:15px!important;border-color:#FFE45C;box-shadow:0 0 0 2px #B97A16,0 2px 0 rgba(0,0,0,.3)}
+body.bz-theme .home.mine em::after{content:"我們班";position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:11px;color:#7A4A10;background:#FFE45C;border-radius:999px;padding:1px 6px;white-space:nowrap}
+@keyframes mineBob{0%,100%{transform:translate(-50%,-62%)}50%{transform:translate(-50%,-70%)}}
+/* 年級書籤那一排：右邊放「怎麼玩／最新戰況」 */
+body.bz-theme .war-tabrow{display:contents}
+@media (min-width:1100px){
+  body.bz-theme .war-tabrow{display:flex;grid-area:tabs;align-items:center;gap:16px;margin-bottom:6px!important}
+  body.bz-theme .war-tabrow .war-tabs{flex:1;margin:0!important}
+  body.bz-theme .war-tabrow .war-btns{display:flex;gap:8px;flex:none}
+  body.bz-theme .war-tabrow .war-btns button{flex:none;padding:8px 12px;font-size:15px}
+  body.bz-theme .war-p{grid-template-areas:". tabs tabs" ". map hot" ". map go" ". map me" ". map ." "strip strip strip"!important}
+  /* 遊戲卡：圖露出多一點，臉不要被切 */
+  body.bz-theme .ws-c{aspect-ratio:4/3!important}
+  body.bz-theme .ws-c img{object-position:center 22%}
+  body.bz-theme .ws-t{padding:18px 8px 6px;background:linear-gradient(transparent,rgba(255,246,226,.95) 45%)}
+  body.bz-theme .ws-t small{display:none}
+}
+@media (min-width:1100px) and (max-height:960px){ body.bz-theme .ws-c{aspect-ratio:16/10!important} body.bz-theme .ws-c img{object-position:center 18%} }
+/* 手機版也拿掉方框，地圖浮在海上 */
+@media (max-width:1099px){
+  body.bz-theme .war-p .war-map{border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;overflow:visible!important}
+  body.bz-theme .war-p .war-map>img{-webkit-mask-image:radial-gradient(ellipse 58% 56% at 50% 50%,#000 68%,transparent 100%);mask-image:radial-gradient(ellipse 58% 56% at 50% 50%,#000 68%,transparent 100%)}
+  body.bz-theme .home.mine{width:11%!important}
+}
+/* 新地圖：邊緣完全淡掉、放大佔滿中間 */
+body.bz-theme .war-map>img{-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent 100%)!important;mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent 100%)!important}
+@media (min-width:1100px){
+  body.bz-theme .war-p .war-map{height:clamp(430px,calc(100vh - 230px),820px)!important;margin-bottom:-90px!important;z-index:1}
+  body.bz-theme .war-strip{position:relative;z-index:4}
+}
+/* 立體城堡（同一種手遊畫風），屋頂換成班級顏色 */
+body.bz-theme .home{aspect-ratio:220/240!important;width:11%!important;transform:translate(-50%,-70%)}
+body.bz-theme .home .cs{display:block;position:relative;width:100%;height:100%;background:url(lobby-img/skin/castle.webp) center/contain no-repeat;isolation:isolate}
+body.bz-theme .home .cs-roof{position:absolute;inset:0;background:var(--k);-webkit-mask:url(lobby-img/skin/roof.png) center/contain no-repeat;mask:url(lobby-img/skin/roof.png) center/contain no-repeat;mix-blend-mode:color;opacity:.95}
+body.bz-theme .home em{left:62%;bottom:78%}
+body.bz-theme .home.mine{width:14.5%!important}
+@keyframes mineBob{0%,100%{transform:translate(-50%,-70%)}50%{transform:translate(-50%,-78%)}}
+@media (max-width:1099px){ body.bz-theme .home{width:10%!important} body.bz-theme .home.mine{width:13%!important} }
