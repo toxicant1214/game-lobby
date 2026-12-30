@@ -64,7 +64,7 @@
   }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
   function $(id){ return document.getElementById(id); }
-  var COVER_V = "a20570f1";   // 封面圖版本，automation/bump-assets.py 會自動更新
+  var COVER_V = "6e51cfd3";   // 封面圖版本，automation/bump-assets.py 會自動更新
   var info = {};                       // 遊戲代號 → { g, key, short, cover }
   GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp?v=" + COVER_V : "" }; });
   window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
@@ -196,7 +196,7 @@
         '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>空地 ' + war.empty_cost + ' 面旗<br>搶別班 ' + war.steal_cost + ' 面旗</b></p></div>' +
         '<div class="wr-step"><i>🏆</i><p>地最多的班<br><b>就是本期冠軍！</b></p></div></div>' +
       (fin ? '<div class="boost-bar">🔥 加倍時間！現在玩完一個遊戲拿 ' + war.final_mult + ' 面旗 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
-      '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/skin/map2.webp" alt="">' +
+      '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/skin/map3.webp" alt="">' +
       CELLS.map(function(c, n){
         var ow = o[n], base = isBase(n), hit = canHit(n, o, k);
         return '<i class="hex' + (ow ? ' on' : '') + (base ? ' base' : '') + (hit ? ' hit' : '') + '" data-n="' + n + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + HEX_W + '%;height:' + HEX_H + '%' + (ow ? ';--k:' + kcolor(ow) : '') + '">' + (ow && !base ? '<b>' + kname(ow).replace("班", "") + '</b>' : '') + '</i>';
