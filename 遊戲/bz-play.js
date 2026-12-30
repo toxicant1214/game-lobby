@@ -171,11 +171,14 @@
       }).join("") +
       (war.classes || []).map(function(c){ var p = CELLS[c.base]; return p ? '<span class="home" style="left:' + p[0] + '%;top:' + p[1] + '%;--k:' + kcolor(c.name) + '">' + kname(c.name).replace("班", "") + '</span>' : ''; }).join("") +
       '<div class="war-toast" id="warToast" hidden></div></div>' +
-      '<ol class="war-rank">' + rank.map(function(r){
-        var medal = r.n ? ["🥇","🥈","🥉"][r.place - 1] : "";
-        return '<li class="' + (r.name === k ? "mine" : "") + '" style="--k:' + kcolor(r.name) + '"><span class="wr-n">' + (medal || r.place) + '</span>' +
-          '<span class="wr-nm"><i></i>' + kname(r.name) + (isChamp(r.name) ? ' 👑' : '') + '</span><span class="wr-ld"><b>' + r.n + '</b> 塊地</span><span class="wr-nx"></span></li>';
-      }).join("") + '</ol>' +
+      (function(){                       // 排名只留前三名一行（pi：九格排名太礙眼）
+        var top = rank.filter(function(r){ return r.n > 0; }).slice(0, 3);
+        if(!top.length) return '';
+        var me = k && rank.filter(function(r){ return r.name === k; })[0];
+        var chip = function(r, lab){ return '<li class="' + (r.name === k ? "mine" : "") + '" style="--k:' + kcolor(r.name) + '"><span class="wr-n">' + lab + '</span><span class="wr-nm">' + kname(r.name) + (isChamp(r.name) ? '👑' : '') + '</span><span class="wr-ld"><b>' + r.n + '</b> 塊</span></li>'; };
+        return '<ol class="war-rank war-podium">' + top.map(function(r){ return chip(r, ["🥇","🥈","🥉"][r.place - 1] || r.place); }).join("") +
+          (me && top.indexOf(me) < 0 ? chip(me, '第' + me.place + '名') : '') + '</ol>';
+      })() +
       '';
     P.innerHTML = html;
     var d = $("warDemo"); if(d) d.onclick = startDemo;
