@@ -220,8 +220,9 @@
     var bb = $("warBoost"); if(bb) bb.onclick = function(){ fakeBoost = { end: new Date(Date.now() + 30 * 60000).toISOString() }; drawWar(); };
     $("warMap").onclick = function(e){
       var h = e.target.closest(".hex.hit"); if(h){ attack(+h.dataset.n, h); return; }
-      var x = e.target.closest(".hex.on:not(.base)"), mk = myKlass();   // 點別班的地但旗不夠：告訴他要幾面
-      if(x && mk && owners()[+x.dataset.n] !== mk && troops() < war.steal_cost)
+      var x = e.target.closest(".hex.on:not(.base)"), mk = myKlass();
+      if(x) cellTip(x);                                                  // 點一塊地：翻過來看是誰的，5 秒翻回去
+      if(x && mk && owners()[+x.dataset.n] !== mk && troops() < war.steal_cost)   // 點別班的地但旗不夠：告訴他要幾面
         say('搶別班的地要 ' + war.steal_cost + ' 面佔領旗，你現在有 ' + troops() + ' 面，再去玩完一個遊戲吧！');
     };
     clearInterval(timerT);
@@ -319,6 +320,20 @@
     var t = $("warToast"); if(!t) return;
     t.hidden = false; t.innerHTML = html;
     toastT = setTimeout(startToast, 4000);
+  }
+  var tipT = null;
+  function cellTip(h){
+    var M = $("warMap"), n = +h.dataset.n, ow = owners()[n], ci = (war.cellinfo || {})[n] || {};
+    if(!M || !ow) return;
+    var old = M.querySelector(".cell-tip"); if(old) old.remove();
+    M.querySelectorAll(".hex.flip").forEach(function(x){ x.classList.remove("flip"); });
+    var t = document.createElement("div"); t.className = "cell-tip"; t.style.cssText = "left:" + h.style.left + ";top:" + h.style.top + ";--k:" + kcolor(ow);
+    t.innerHTML = '<b>' + esc(kname(ow)) + '的地</b>' +
+      (ci.at ? '<span>' + (ci.from ? '從 ' + esc(kname(ci.from)) + ' 搶來的' : '佔領空地') + '・' + ago(ci.at) + '</span>' : '') +
+      (ci.t ? '<em>👩‍🏫 老師插的旗</em>' : '');
+    M.appendChild(t); h.classList.add("flip");
+    clearTimeout(tipT);
+    tipT = setTimeout(function(){ t.classList.add("bye"); h.classList.remove("flip"); setTimeout(function(){ t.remove(); }, 400); }, 5000);
   }
   function kb(n){ return '<span class="kb" style="--k:' + kcolor(n) + '">' + kname(n).replace("班", "") + '</span>'; }
   function moveText(m){
