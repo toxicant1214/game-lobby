@@ -130,5 +130,12 @@
 
 .war-map.boost{border-color:#FFB21A;box-shadow:0 0 0 3px #E2231A,0 0 24px rgba(255,120,20,.8);animation:boostGlow 1.2s ease-in-out infinite}
 @keyframes boostGlow{50%{box-shadow:0 0 0 3px #FFB21A,0 0 34px rgba(255,60,20,.95)}}
-.boost-bar{position:absolute;left:8px;right:8px;top:8px;z-index:2;background:linear-gradient(90deg,#E2231A,#FF7A1A);color:#fff;border-radius:14px;padding:6px 10px;font-weight:700;font-size:14px;text-align:center;box-shadow:0 3px 0 #9E1610}
+.boost-bar{margin:12px 0 0;animation:feedPulse 1.2s ease-in-out infinite;background:linear-gradient(90deg,#E2231A,#FF7A1A);color:#fff;border-radius:14px;padding:6px 10px;font-weight:700;font-size:14px;text-align:center;box-shadow:0 3px 0 #9E1610}
 .boost-bar b{font-variant-numeric:tabular-nums;background:rgba(0,0,0,.2);border-radius:8px;padding:0 6px;margin-left:4px}
+
+.war-prog{list-style:none;margin:8px 0 4px;padding:0}
+.war-prog li{margin:5px 0}
+.war-prog a{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;align-items:center;text-decoration:none;color:#7A4A12;font-size:13px}
+.war-prog .pb{height:10px;border-radius:999px;background:#EEE3D2;overflow:hidden}
+.war-prog .pb u{display:block;height:100%;background:var(--k,#B5471B)}
+.war-prog b{color:#E2231A;font-size:13px;white-space:nowrap}

@@ -140,10 +140,10 @@
       (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '<div class="war-timer">這週還剩<b id="warLeft">' + left(war.week_end) + '</b></div>') + '</div>' +
       (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>兵力 <strong id="warT">' + t + '</strong></span></div>' +
         '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>出兵！空地 ' + war.empty_cost + ' 兵力，搶別班的地 ' + war.steal_cost + ' 兵力。' :
-          (fin ? '現在全破一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 兵力</b>！' : '全破一個自己年級的遊戲，就能拿到 1 兵力。')) + '</p>' + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
+          (fin ? '現在全破一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 兵力</b>！' : '全破一個自己年級的遊戲，就能拿到 1 兵力。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
         : '<div class="war-me"><p>老師／家長可以按這裡<button class="war-demo" id="warDemo">試玩出兵</button>（只在這支手機演給你看，不會存）</p></div>') +
-      '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
       (fin ? '<div class="boost-bar">🔥 加倍時間！現在全破一次拿 ' + war.final_mult + ' 兵力 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
+      '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
       CELLS.map(function(c, n){
         var ow = o[n], base = isBase(n), hit = canHit(n, o, k);
         return '<i class="hex' + (ow ? ' on' : '') + (base ? ' base' : '') + (hit ? ' hit' : '') + '" data-n="' + n + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + HEX_W + '%;height:' + HEX_H + '%' + (ow ? ';--k:' + kcolor(ow) : '') + '"></i>';
@@ -168,9 +168,19 @@
     }, 1000);
     startToast();
   }
+  /* 「再過 ○ 關就能出兵」：這週玩到一半的遊戲，差最少的排前面 */
+  function progHtml(){
+    var pr = (war.me && war.me.progress) || (demo ? demo.progress : null) || {};
+    var list = Object.keys(pr).filter(function(g){ return info[g]; }).map(function(g){ return { g:g, have:pr[g][0], need:pr[g][1] }; })
+      .sort(function(a, b){ return (a.need - a.have) - (b.need - b.have); }).slice(0, 3);
+    if(!list.length) return '';
+    return '<ul class="war-prog">' + list.map(function(x){
+      return '<li><a href="' + hrefOf(info[x.g].g) + '"><span>' + esc(info[x.g].short) + '</span><span class="pb"><u style="width:' + (x.have / x.need * 100) + '%"></u></span><b>再過 ' + (x.need - x.have) + ' 關就能出兵</b></a></li>';
+    }).join('') + '</ul>';
+  }
   function startDemo(){
     var cls = war.classes || []; if(!cls.length) return;
-    demo = { klass: cls[Math.floor(Math.random() * cls.length)].name, left: 5, cells: {} };
+    demo = { klass: cls[Math.floor(Math.random() * cls.length)].name, left: 5, cells: {}, progress: { twtime:[7,10], slime:[3,5], yb:[2,10] } };
     drawWar();
   }
   var busyHit = false;

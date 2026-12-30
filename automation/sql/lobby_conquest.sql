@@ -164,15 +164,15 @@ returns table(s timestamptz, e timestamptz) language sql stable security definer
   order by 1
 $$;
 
--- 這週賺到的兵力
-create or replace function public.war_power(p_code text, p_ws timestamptz)
-returns int language plpgsql stable security definer set search_path = public as $$
-declare r record; cur text := ''; seen text[] := '{}'; pw int := 0; gr int; cfg war_config; bs tstzrange[];
+-- 這週賺到的兵力，和每個遊戲離下一次出兵還差幾關
+create or replace function public.war_power_detail(p_code text, p_ws timestamptz)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare r record; cur text := ''; curneed int := 0; seen text[] := '{}'; pw int := 0; gr int; cfg war_config; bs tstzrange[]; prog jsonb := '{}';
 begin
   select * into cfg from war_config where id = 1;
   select coalesce(array_agg(tstzrange(s, e)), '{}') into bs from war_boosts(p_ws);
   select substr(klass, 2, 1)::int into gr from student_codes where code = p_code and klass ~ '^G[1-6]';
-  if gr is null then return 0; end if;
+  if gr is null then return jsonb_build_object('power', 0, 'games', '{}'::jsonb); end if;
   for r in
     select l.game, l.world, l.played_at, least(gl.levels, cfg.max_level) as need
     from play_log l join game_levels gl on gl.game = l.game
@@ -180,25 +180,36 @@ begin
       and l.played_at >= p_ws and l.played_at < p_ws + interval '7 days'
     order by l.game, l.played_at, l.id
   loop
-    if r.game <> cur then cur := r.game; seen := '{}'; end if;
+    if r.game <> cur then
+      if cur <> '' and cardinality(seen) > 0 then prog := prog || jsonb_build_object(cur, jsonb_build_array(cardinality(seen), curneed)); end if;
+      cur := r.game; seen := '{}';
+    end if;
+    curneed := r.need;
     if not (r.world = any(seen)) then seen := seen || r.world; end if;
     if cardinality(seen) >= r.need then
       pw := pw + case when exists (select 1 from unnest(bs) b where b @> r.played_at) then cfg.final_mult else 1 end;
       seen := '{}';
     end if;
   end loop;
-  return pw;
+  if cur <> '' and cardinality(seen) > 0 then prog := prog || jsonb_build_object(cur, jsonb_build_array(cardinality(seen), curneed)); end if;
+  return jsonb_build_object('power', pw, 'games', prog);
 end $$;
+
+create or replace function public.war_power(p_code text, p_ws timestamptz)
+returns int language sql stable security definer set search_path = public as $$
+  select (war_power_detail(p_code, p_ws) ->> 'power')::int
+$$;
 
 -- 地圖現況。p_code 可以給空字串（只看不玩）。只回傳班級，不含孩子名字。
 create or replace function public.war_state(p_code text default '')
 returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare ws timestamptz := war_week_start(now()); cfg war_config; c text := upper(trim(coalesce(p_code, ''))); k text; earned int; used int;
+declare ws timestamptz := war_week_start(now()); cfg war_config; c text := upper(trim(coalesce(p_code, ''))); k text; earned int; used int; det jsonb;
 begin
   select * into cfg from war_config where id = 1;
   select klass into k from student_codes where code = c and active and klass ~ '^G[1-6]';
   if k is not null then
-    earned := war_power(c, ws);
+    det := war_power_detail(c, ws);
+    earned := (det ->> 'power')::int;
     select coalesce(sum(cost), 0) into used from war_moves where week_start = ws and code = c;
   end if;
   return jsonb_build_object(
@@ -210,7 +221,7 @@ begin
     'cells', coalesce((select jsonb_object_agg(cell, klass) from war_cells where week_start = ws), '{}'),
     'moves', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'klass', klass, 'from', from_klass, 'cell', cell, 'at', at) order by id desc)
         from (select * from war_moves where week_start = ws order by id desc limit 40) m), '[]'),
-    'me', case when k is null then null else jsonb_build_object('klass', k, 'earned', earned, 'used', used, 'left', greatest(0, earned - used)) end
+    'me', case when k is null then null else jsonb_build_object('klass', k, 'earned', earned, 'used', used, 'left', greatest(0, earned - used), 'progress', det -> 'games') end
   );
 end $$;
 grant execute on function public.war_state(text) to anon, authenticated;
@@ -247,3 +258,4 @@ grant execute on function public.war_attack(text, text, int) to anon, authentica
 -- 加倍時間事先不公布、兵力只給 war_state 用：不開放直接呼叫
 revoke execute on function public.war_boosts(timestamptz) from public, anon, authenticated;
 revoke execute on function public.war_power(text, timestamptz) from public, anon, authenticated;
+revoke execute on function public.war_power_detail(text, timestamptz) from public, anon, authenticated;
