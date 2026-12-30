@@ -241,8 +241,8 @@ h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999p
 .who button{font:inherit;font-size:13px;background:none;border:0;color:var(--rust);cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="bz-play.css">
-<link rel="stylesheet" href="bz-theme.css">
+<link rel="stylesheet" href="bz-play.css?v=70c1834f">
+<link rel="stylesheet" href="bz-theme.css?v=436f0536">
 </head>
 <body>
 <div class="wrap" style="position:relative">
@@ -537,10 +537,9 @@ function card(g, i){
   const cv = window.BZ_COVER && BZ_COVER(g), key = window.BZ_KEY ? BZ_KEY(g) : '', sh = window.BZ_SHORT ? BZ_SHORT(g) : g.title;
   const meta = (g.grade?(CN[g.grade]||g.grade)+g.term+'・':'') + g.subject;
   const unit = v ? `${g.exam?`<b class="exam${g.exam.startsWith('期末')?' end':''}">${g.exam}</b>`:''}${g.unit.replace(g.ver,'')}` : g.unit;
-  const ic = {國語:'📖',數學:'🔢',自然:'🔬',社會:'🏯',邏輯:'🧩',英語:'🔤'}[g.subject] || '🎮';
   return `
     <a class="qc" href="${hrefOf(g)}"${g.lock?' data-lock="1"':''} data-k="${key}" style="--c:${SUBJECTS[g.subject]||'var(--moss)'};--i:${i}${v?';--v:'+v:''}">
-      ${cv?`<img class="qc-art" src="${cv}" alt="" loading="lazy">`:`<span class="qc-art qc-ph" aria-hidden="true"><i>${ic}</i></span>`}
+      ${cv?`<img class="qc-art" src="${cv}" alt="" loading="lazy">`:`<span class="qc-art qc-svg" aria-hidden="true">${ART[g.art]||''}</span>`}
       <span class="qc-shine" aria-hidden="true"></span>
       <span class="qc-top"><span class="qc-sub">${meta}</span>${v?`<span class="qc-ver">${g.ver}版</span>`:''}</span>
       <span class="qc-st" data-st hidden></span>
@@ -746,8 +745,8 @@ grid.addEventListener('keydown', e=>{
   e.preventDefault(); e.stopPropagation(); shareGame(GAMES[+b.dataset.no - 1]);
 }, true);
 </script>
-<script src="./bz-app.js"></script>
-<script src="bz-play.js"></script>
+<script src="./bz-app.js?v=fac1e7ec"></script>
+<script src="bz-play.js?v=3b871de5"></script>
 <script>render(); if(window.bzPlay && bzPlay.decorate) bzPlay.decorate();</script>
 </body>
 </html>

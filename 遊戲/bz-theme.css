@@ -233,3 +233,13 @@ body.bz-theme .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));ga
 @media (max-width:600px){ .qc .go::before{border-left-width:9px;border-top-width:6px;border-bottom-width:6px} }
 .hero{min-height:240px}
 .hero-art{object-position:center 35%}
+/* 沒有封面時：用原本的文青風 SVG 插圖（pi 12-30：不要表情圖示） */
+.qc-svg{display:flex;align-items:flex-start;justify-content:center;padding-top:16%;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.25),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c))}
+.qc-svg svg{width:78%;height:auto;overflow:visible;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.qc:hover .qc-svg svg{transform:scale(1.06) rotate(-3deg)}
+.qc-svg svg *{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.qc-svg svg .fill{fill:rgba(255,255,255,.28)}
+.qc-svg svg .rust{stroke:#FFE27A}
+.qc .go::after{content:none}
+.qc-st{top:58px}
+@media (max-width:600px){ .qc-st{top:42px} }

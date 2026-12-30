@@ -67,3 +67,13 @@
 - 備用網址 gamebook-beast.pages.dev 由 `functions/_middleware.js` 301 轉到 gamebook-beast.com（PR 預覽的子網域不轉）；`遊戲/_routes.json` 讓圖片、js 不經過這段程式，省 Workers 免費額度。
 - 舊網址 gamebook-beast.netlify.app 只負責轉址到新網址（`netlify-redirect/`），`netlify.toml` 設定成平常不部署，因為 Netlify 每次正式部署扣 15 點、2026-12 額度用完網站被關過。不要把 netlify.toml 改回發布 `遊戲`。
 - Netlify 的 deploy-preview 網址已經沒有用了，一律用 Cloudflare 的預覽網址。
+
+
+## 遊戲書房首頁改了 js／css／封面圖之後（2026-12-30）
+Cloudflare 讓瀏覽器把 js、css、圖片快取 4 小時，沒換網址的話孩子（和 pi）會看到「新首頁＋舊程式」。
+每次改了 遊戲/bz-*.js、bz-*.css 或 遊戲/lobby-img/ 裡的圖，commit 前一定要跑：
+
+    python3 automation/bump-assets.py
+
+它會把 index.html 引用的檔案加上內容雜湊 `?v=xxxxxxxx`，封面圖用 bz-play.js 的 `COVER_V`。
+新遊戲的封面放 遊戲/lobby-img/cover/<key>.webp、KEYS 那行第三格寫 1；沒有封面時卡片會用原本的 SVG 插圖（ART），不要用表情圖示。
