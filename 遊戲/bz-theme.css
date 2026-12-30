@@ -642,3 +642,6 @@ body.bz-theme .war-map>img{-webkit-mask-image:radial-gradient(ellipse 62% 60% at
   body.bz-theme .war-p .war-map{height:clamp(460px,calc(100vh - 200px),860px)!important;margin-bottom:0!important}
 }
 body.bz-theme .war-map>img{-webkit-mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 90%,transparent)!important;-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 90%,transparent)!important;mask-composite:intersect}
+/* 地圖的海已經挖掉，只剩島，不用再淡化邊緣 */
+body.bz-theme .war-map>img{-webkit-mask-image:none!important;mask-image:none!important}
+body.bz-theme .war-p .war-map{background:none!important}
