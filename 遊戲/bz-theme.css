@@ -37,7 +37,7 @@ body.bz-theme .play-panel{background:var(--parch);border:4px solid var(--wood);b
 body.bz-theme .play-panel.pet-p{background:#FFF0F8;border-color:#8A4FE0;box-shadow:0 6px 0 #5E2FA8,0 18px 30px -16px rgba(60,20,90,.45)}
 @media (min-width:900px){
   body.bz-theme .war-p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:22px;align-items:start;
-    grid-template-areas:"top top" "map hot" "map boost" "map me" "map rank" "map rule" "map feed";grid-template-rows:auto auto auto auto auto auto 1fr;row-gap:0;align-items:stretch}
+    grid-template-areas:"top top" "map hot" "map go" "map boost" "map me" "map rank" "map rule" "map feed";grid-template-rows:auto auto auto auto auto auto auto 1fr;row-gap:0;align-items:stretch}
   body.bz-theme .war-p>*{margin-top:0!important;margin-bottom:12px!important}
   body.bz-theme .war-p>.war-feed,body.bz-theme .war-p>.war-map{margin-bottom:0!important}
   body.bz-theme .war-p .war-top{margin-bottom:14px!important}
@@ -332,3 +332,147 @@ body.bz-theme .war-rank.war-podium .wr-ld b{font-size:16px}
 .war-feed li:first-child{border-top:0}
 .war-feed li small{color:#B88552;font-size:12px;margin-left:4px}
 .war-feed p{margin:0;font-size:14px;color:#9A7146}
+
+/* ════════ 新皮（2026-12-30，pi 選的綜合版：A 冒險地圖＋C 年級書籤＋B 糖果按鈕）════════
+   素材都在 lobby-img/skin/（ChatGPT 畫，不含任何文字；字都是網頁文字） */
+body.bz-theme{background:#3FA6E6 url(lobby-img/skin/bg.webp) center top/cover fixed}
+@media (max-width:900px){ body.bz-theme{background:#3FA6E6 url(lobby-img/skin/bg.webp) 30% top/auto 100vh no-repeat scroll} }
+.gt{font-weight:900;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 #7A3A0C,2px 0 0 #7A3A0C,-2px 0 0 #7A3A0C,0 -2px 0 #7A3A0C,0 5px 0 #4A2008}
+
+/* 上方狀態列：木頭橫條＋真 logo */
+.hud{background:linear-gradient(180deg,#8A5530,#5E381C 70%,#4A2A14);border:3px solid #E9B44C;border-top:0;
+  box-shadow:inset 0 2px 0 rgba(255,230,170,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 5px 0 #8A5A1E,0 14px 24px -10px rgba(20,10,0,.6)}
+.hud-logo{align-items:center;gap:10px}
+.hud-logo .hl-img{width:64px;height:64px;margin:-12px 0 -18px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));animation:hlBob 3s ease-in-out infinite}
+@keyframes hlBob{50%{transform:translateY(-3px) rotate(-2deg)}}
+.hud-logo .hl-t{display:flex;flex-direction:column;line-height:1.05}
+.hud-logo .hl-t small{display:block!important;order:0!important;font-size:12px;letter-spacing:.35em;color:#FFE3A6;font-weight:700}
+.hud-logo .hl-t b{font-size:28px;letter-spacing:.08em;color:#FFD54A;text-shadow:0 2px 0 #7A3A0C,2px 0 0 #7A3A0C,-2px 0 0 #7A3A0C,0 4px 0 #3E1E06}
+@media (max-width:600px){ .hud-logo .hl-img{width:50px;height:50px;margin:-8px 0 -12px} .hud-logo .hl-t b{font-size:21px} .hud-logo .hl-t small{font-size:10px} }
+
+/* 佔領戰面板：拿掉羊皮紙大框，讓地圖浮在畫好的海上 */
+body.bz-theme .play-panel.war-p{background:rgba(255,246,222,.18);border:0;box-shadow:none;backdrop-filter:none}
+body.bz-theme .war-p .war-top h3{display:inline-block;font-size:30px;color:#fff;background:linear-gradient(180deg,#E8463A,#B9221A);padding:6px 26px 8px;border-radius:14px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #7E120C,0 10px 16px -8px rgba(0,0,0,.5);border:3px solid #FFD25E;text-shadow:0 3px 0 #7E120C}
+body.bz-theme .war-p .war-top h3 small{color:#FFE9B8;font-size:13px;margin-top:2px}
+body.bz-theme .war-map{border:8px solid #FFD25E;border-radius:26px;box-shadow:0 0 0 4px #8A5A1E,0 8px 0 4px #5E3A12,0 26px 40px -12px rgba(0,20,60,.55)}
+
+/* 倒數：木頭招牌 */
+body.bz-theme .war-cd{background:none;border:28px solid transparent;border-image:url(lobby-img/skin/wood.webp) 150 160 fill / 28px 30px stretch;box-shadow:none;padding:0 4px;min-height:64px}
+body.bz-theme .war-cd .cd-l{color:#6B3A12;text-shadow:0 1px 0 rgba(255,255,255,.6);font-size:17px}
+body.bz-theme .war-cd .cd-b i{color:#7A4A1E;font-weight:700}
+body.bz-theme .war-cd .cd-b b{background:linear-gradient(#5E381C 0 49%,#4A2A14 51%);color:#FFD54A;box-shadow:0 3px 0 #2E1808,inset 0 0 0 2px #E9B44C}
+body.bz-theme .war-cd.lastday{border-image-source:url(lobby-img/skin/wood.webp);background:none;animation:cdShake 2.4s ease-in-out infinite}
+body.bz-theme .war-cd.lastday .cd-l{color:#C8191A}
+body.bz-theme .war-cd.lastday .cd-b b{color:#FF6B5E}
+
+/* 目前冠軍：金色皇冠月桂框（圖片，比例固定） */
+body.bz-theme .war-lead{background:url(lobby-img/skin/crown.webp) center/100% 100% no-repeat;box-shadow:none;aspect-ratio:440/313;max-width:330px;width:100%;margin:0 auto;
+  flex-direction:column;justify-content:flex-end;align-items:center;gap:0;padding:0 18% 9%;text-align:center;overflow:visible}
+body.bz-theme .war-lead::before,body.bz-theme .war-lead .ld-c{display:none}
+body.bz-theme .war-lead .ld-b{align-items:center;width:100%}
+body.bz-theme .war-lead small{position:absolute;left:0;right:0;top:-38%;color:#fff;font-size:15px;letter-spacing:.2em;text-shadow:0 2px 0 #7E120C}
+body.bz-theme .war-lead b{justify-content:center;font-size:30px;color:var(--k,#7A4A10);text-shadow:0 2px 0 #fff,0 0 8px #fff}
+body.bz-theme .war-lead.none b{font-size:22px;color:#8A5A10}
+body.bz-theme .war-lead .ld-n{font-size:13px}
+body.bz-theme .war-lead em{font-size:12px;line-height:1.3;color:#6B3A0C}
+body.bz-theme .war-lead.mine{box-shadow:none;filter:drop-shadow(0 0 12px rgba(255,200,60,.9))}
+body.bz-theme .war-hot{align-items:center}
+
+/* 開始冒險：紫色糖果大按鈕 */
+.war-go{display:block;position:relative;height:96px;margin:0 auto;max-width:420px;width:100%;text-decoration:none;
+  background:url(lobby-img/skin/candy.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 6px rgba(60,0,90,.35));transition:transform .15s}
+.war-go span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;letter-spacing:.12em;color:#fff;
+  text-shadow:0 3px 0 #5A0E8A,2px 0 0 #5A0E8A,-2px 0 0 #5A0E8A,0 -2px 0 #5A0E8A,0 6px 8px rgba(0,0,0,.35)}
+.war-go span::before{content:"▶";font-size:.7em;margin-right:.3em;color:#FFD54A}
+.war-go:hover{transform:scale(1.04)}.war-go:active{transform:scale(.97)}
+.war-go{animation:goPulse 2.2s ease-in-out infinite}
+@keyframes goPulse{50%{filter:drop-shadow(0 6px 6px rgba(60,0,90,.35)) drop-shadow(0 0 14px rgba(255,220,120,.9))}}
+@media (min-width:900px){ body.bz-theme .war-go{grid-area:go} }
+
+/* 規則、我的班、戰況：羊皮紙卡加金邊 */
+body.bz-theme .war-me,body.bz-theme .war-feed,body.bz-theme .wr-step{background:linear-gradient(#FFF8E6,#FBEACB);border:3px solid #E9B44C;box-shadow:0 4px 0 #A8742A,inset 0 0 0 2px #fff}
+body.bz-theme .war-rule h4,body.bz-theme .war-feed h4{color:#fff;text-shadow:0 2px 0 #7A3A0C,1px 0 0 #7A3A0C,-1px 0 0 #7A3A0C}
+
+/* 選遊戲：年級變成彩色書籤 */
+body.bz-theme .quest-title span{font-size:26px;color:#fff;background:linear-gradient(180deg,#8A5530,#5E381C);border:3px solid #E9B44C;border-radius:14px;padding:4px 22px;box-shadow:0 4px 0 #3E1E06;text-shadow:0 2px 0 #3E1E06}
+body.bz-theme .quest-title small{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);font-size:14px}
+body.bz-theme #f-grade{gap:6px;align-items:flex-end}
+body.bz-theme #f-grade .chip{border-radius:14px 14px 4px 4px;border:3px solid #fff;color:#fff;font-weight:900;font-size:16px;padding:6px 16px 8px;
+  background:linear-gradient(180deg,var(--tab,#8C5BD8),color-mix(in srgb,var(--tab,#8C5BD8) 70%,#000));box-shadow:0 4px 0 color-mix(in srgb,var(--tab,#8C5BD8) 55%,#000);text-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s}
+body.bz-theme #f-grade .chip:nth-of-type(1){--tab:#8C4FD8}body.bz-theme #f-grade .chip:nth-of-type(2){--tab:#2FA65A}body.bz-theme #f-grade .chip:nth-of-type(3){--tab:#2F7DE1}
+body.bz-theme #f-grade .chip:nth-of-type(4){--tab:#E2453A}body.bz-theme #f-grade .chip:nth-of-type(5){--tab:#7A4FE0}body.bz-theme #f-grade .chip:nth-of-type(6){--tab:#E08A1F}
+body.bz-theme #f-grade .chip[aria-pressed="true"]{background:linear-gradient(180deg,var(--tab),color-mix(in srgb,var(--tab) 70%,#000));transform:translateY(-6px);box-shadow:0 6px 0 color-mix(in srgb,var(--tab) 55%,#000),0 0 0 3px #FFD54A}
+body.bz-theme #f-grade .lbl{display:none}
+body.bz-theme .filterbar{background:none}
+
+/* 遊戲卡：木頭金邊相框 */
+.qc{border:5px solid #E9B44C;box-shadow:0 0 0 3px #7A4A1E,0 6px 0 3px #4A2A10,0 18px 26px -12px rgba(30,15,0,.7)}
+.qc:hover{box-shadow:0 0 0 3px #7A4A1E,0 6px 0 3px #4A2A10,0 0 0 8px #FFD25E,0 22px 30px -12px rgba(40,20,5,.75)}
+/* 遊戲區底下墊一道石牆，像概念圖 */
+body.bz-theme main#grid{position:relative;padding:18px;border-radius:24px;background:
+  linear-gradient(rgba(255,255,255,.08),rgba(0,0,0,.08)),
+  repeating-linear-gradient(0deg,transparent 0 46px,rgba(70,55,40,.35) 46px 49px),
+  linear-gradient(#B9AE9A,#9C907C);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 6px 0 #6E6352,0 18px 30px -14px rgba(0,0,0,.5)}
+body.bz-theme footer{background:rgba(255,248,232,.9)}
+/* 冠軍標籤放在紅緞帶上 */
+body.bz-theme .war-lead .ld-b{position:static}
+body.bz-theme .war-lead small{top:25%;font-size:16px}
+/* 手機：倒數和冠軍並排、地圖排前面 */
+@media (max-width:899px){
+  body.bz-theme .hud-logo{flex-direction:row!important;align-items:center!important;gap:8px!important}
+  body.bz-theme .play-panel.war-p{display:flex;flex-direction:column;gap:10px;padding:10px}
+  body.bz-theme .war-p>*{margin:0!important}
+  body.bz-theme .war-p .war-top{order:0}
+  body.bz-theme .war-p .war-hot{order:1;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+  body.bz-theme .war-p .war-map{order:2}
+  body.bz-theme .war-p .war-go{order:3;height:78px}
+  body.bz-theme .war-p .war-me{order:4}
+  body.bz-theme .war-p .war-rank{order:5}
+  body.bz-theme .war-p .boost-bar{order:1}
+  body.bz-theme .war-p .war-rule{order:6}
+  body.bz-theme .war-cd{flex-direction:column;align-items:center;gap:4px;border-width:18px;border-image-width:18px 20px;padding:0;min-height:0}
+  body.bz-theme .war-cd .cd-l{font-size:13px}
+  body.bz-theme .war-cd .cd-t{gap:3px}
+  body.bz-theme .war-cd .cd-b b{min-width:28px;font-size:17px;padding:2px 2px 1px;border-radius:7px}
+  body.bz-theme .war-cd .cd-b i{font-size:10px}
+  body.bz-theme .war-lead{max-width:none}
+  body.bz-theme .war-lead small{font-size:11px;letter-spacing:.1em}
+  body.bz-theme .war-lead b{font-size:20px;gap:4px}
+  body.bz-theme .war-lead .ld-n{font-size:10px;padding:0 5px}
+  body.bz-theme .war-lead em{display:none}
+  body.bz-theme .war-lead.none b{font-size:15px}
+  body.bz-theme .war-p .war-top h3{font-size:22px;padding:4px 18px 6px}
+  .war-go span{font-size:28px}
+}
+body.bz-theme .filters .lbl{display:none}
+body.bz-theme .sec-h{color:#fff;text-shadow:0 2px 0 #4A3A28,0 0 6px rgba(0,0,0,.4)}
+body.bz-theme .sec-h small{color:#FFF3D6}
+@media (max-width:600px){ body.bz-theme .filterbar{background:linear-gradient(180deg,rgba(63,166,230,.95),rgba(63,166,230,.85))} }
+/* 電腦版：右欄不能比地圖高（pi） */
+@media (min-width:900px){
+  body.bz-theme .war-p{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important}
+  body.bz-theme .war-lead{max-width:250px}
+  body.bz-theme .war-lead b{font-size:24px}
+  body.bz-theme .war-lead small{font-size:13px}
+  body.bz-theme .war-go{height:80px}
+  body.bz-theme .war-go span{font-size:28px}
+  body.bz-theme .war-hot{grid-template-columns:1fr!important;gap:6px}
+  body.bz-theme .war-rule{gap:6px}
+  body.bz-theme .wr-step{padding:6px 4px;display:flex;flex-direction:column;align-items:center}
+  body.bz-theme .wr-step i{font-size:22px}
+  body.bz-theme .wr-step p{font-size:12px;line-height:1.35;margin-top:2px}
+  body.bz-theme .war-me p{margin:4px 0 0}
+  body.bz-theme .war-feed{overflow:hidden;min-height:0}
+  body.bz-theme .war-feed li{padding:4px 0;font-size:13px}
+}
+@media (min-width:900px){
+  body.bz-theme .war-lead{max-width:235px;padding-bottom:12%}
+  body.bz-theme .war-cd{padding-top:10px!important;padding-bottom:10px!important}
+  body.bz-theme .war-lead em{display:none}
+  body.bz-theme .war-lead b{font-size:28px}
+  body.bz-theme .war-lead.none b{font-size:20px}
+}
+@media (min-width:900px) and (max-width:1199px){ body.bz-theme .war-feed li:nth-child(n+2){display:none} body.bz-theme .war-lead{max-width:190px} body.bz-theme .war-lead b{font-size:22px} body.bz-theme .war-go{height:68px} body.bz-theme .war-go span{font-size:24px} }
+body.bz-theme .war-lead b{white-space:nowrap}
+body.bz-theme .war-lead{padding-left:12%;padding-right:12%}
