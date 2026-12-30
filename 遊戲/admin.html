@@ -115,6 +115,25 @@ tr.off td.code{text-decoration:line-through}
     <p class="msg" id="classMsg" aria-live="polite"></p>
   </section>
 
+  <section class="card" id="period" hidden>
+    <h2>佔地週期</h2>
+    <p class="sub">全校佔領戰多久一期。每期結束會公布冠軍班，冠軍會留在首頁 7 天；新的一期自動開始，地圖清空。</p>
+    <p class="note" id="perNow">讀取中…</p>
+    <div class="row">
+      <select id="perKind" style="flex:1;font:inherit;font-size:16px;padding:10px">
+        <option value="7">每 1 週</option><option value="14">每 2 週</option><option value="month">每 1 個月</option><option value="custom">自己選開始和結束日期</option>
+      </select>
+    </div>
+    <div class="row" id="perDates" hidden>
+      <label style="flex:1">開始 <input type="date" id="perStart"></label>
+      <label style="flex:1">結束 <input type="date" id="perEnd"></label>
+    </div>
+    <div class="row"><button type="button" class="ghost" id="perCheck" style="flex:0 0 auto">先看看會變成怎樣</button>
+      <button type="button" id="perSave" style="flex:0 0 auto" hidden>確定改成這樣</button></div>
+    <p class="msg" id="perMsg" aria-live="polite"></p>
+    <p class="note">中途改週期，孩子已經佔的地和用掉的旗都會保留，搬到新的這一期。自己選日期的話，之後每一期都是一樣的天數。</p>
+  </section>
+
   <section class="card" id="codes" hidden>
     <h2>學生代碼</h2>
     <div class="stats" id="stats"></div>
@@ -282,7 +301,7 @@ $('login').addEventListener('submit', async e => {
   e.preventDefault(); PASS = $('pass').value; $('loginBtn').disabled = true; say('loginMsg','確認中…');
   try{
     await loadCodes();
-    $('login').hidden = true; $('codes').hidden = false; $('classes').hidden = false; $('reset').hidden = false; $('records').hidden = false;
+    $('login').hidden = true; $('period').hidden = false; loadPeriod(); $('codes').hidden = false; $('classes').hidden = false; $('reset').hidden = false; $('records').hidden = false;
     try{ sessionStorage.setItem('bz_tpass', PASS); }catch(e){}
   }catch(err){ say('loginMsg', err.wrong ? '密碼不對，請再試一次。' : '讀取失敗：' + err.message, 'err'); }
   $('loginBtn').disabled = false;
@@ -398,6 +417,31 @@ $('yes').addEventListener('click', async () => {
   }
   catch(err){ say('resetMsg', err.wrong ? '密碼不對。' : '清除失敗：' + err.message, 'err'); }
   $('confirm').hidden = true; $('go').hidden = false; $('yes').disabled = false; $('no').disabled = false;
+});
+
+/* 佔地週期 */
+const fmtD = t => new Date(t).toLocaleString('zh-TW', { timeZone:'Asia/Taipei', month:'numeric', day:'numeric', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false });
+async function loadPeriod(){
+  try{
+    const w = await rpc('war_state', { p_code: '' });
+    $('perNow').innerHTML = `這一期：<b>${fmtD(w.week_start)}</b> 到 <b>${fmtD(w.week_end)}</b>（${w.period_days >= 28 ? '約 1 個月' : w.period_days + ' 天'}一期）`;
+  }catch(e){ $('perNow').textContent = '讀不到目前的週期。'; }
+}
+$('perKind').addEventListener('change', () => { $('perDates').hidden = $('perKind').value !== 'custom'; $('perSave').hidden = true; say('perMsg',''); });
+async function perCall(dry){
+  const k = $('perKind').value;
+  return rpc('admin_war_period', { p_pass: PASS, p_kind: k, p_start: k === 'custom' ? ($('perStart').value || null) : null, p_end: k === 'custom' ? ($('perEnd').value || null) : null, p_dry: dry });
+}
+$('perCheck').addEventListener('click', async () => {
+  try{
+    const r = await perCall(true);
+    say('perMsg', `改了之後，這一期會是 ${fmtD(r.start)} 到 ${fmtD(r.end)}，到時候公布冠軍。已經佔的地會保留。確定的話按「確定改成這樣」。`);
+    $('perSave').hidden = false;
+  }catch(e){ say('perMsg', '不行：' + (e.message || e)); }
+});
+$('perSave').addEventListener('click', async () => {
+  try{ const r = await perCall(false); $('perSave').hidden = true; say('perMsg', `改好了！這一期到 ${fmtD(r.end)}。首頁倒數會跟著變。`); loadPeriod(); }
+  catch(e){ say('perMsg', '沒存成功：' + (e.message || e)); }
 });
 </script>
 </body>
