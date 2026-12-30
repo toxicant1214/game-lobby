@@ -92,6 +92,8 @@
   var qt = document.createElement("h2");
   qt.className = "quest-title"; qt.innerHTML = "<span>📜 任務板</span><small>玩完一個遊戲，就能拿 1 面佔領旗！</small>";
   fb.parentNode.insertBefore(qt, fb);
+  var hero = document.createElement("a"); hero.className = "hero"; hero.hidden = true;
+  fb.parentNode.insertBefore(hero, fb);
   document.body.classList.add("bz-theme");
 
   var tab = "war";
@@ -377,6 +379,41 @@
       if(p){ el.innerHTML = "🚩 再過 <b>" + (p[1] - p[0]) + "</b> 關拿 1 面旗"; el.classList.add("hot"); }
       else el.textContent = "🚩 玩完 +1 面旗";
     });
+    /* 玩過、沒玩過、全破一眼看得出來 */
+    var cs = (me && me.cards) || {};
+    document.querySelectorAll(".qc[data-k]").forEach(function(a){
+      var key = a.dataset.k, st = a.querySelector("[data-st]"), bar = a.querySelector("[data-bar]");
+      if(!st || !me || !LS.get("bz_code")) return;
+      var c = cs[key], i = info[key], mine = !gr || (i && i.g.grade === gr);
+      st.hidden = true; bar.hidden = true; st.className = "qc-st";
+      if(c && c.lv && c.n >= c.lv){ st.hidden = false; st.classList.add("done"); st.textContent = "🏆 全破"; }
+      else if(c && c.n > 0){ st.hidden = false; st.textContent = "⭐ " + c.n + "/" + (c.lv || "?") + " 關";
+        if(c.lv){ bar.hidden = false; bar.firstChild.style.setProperty("--p", Math.round(c.n / c.lv * 100) + "%"); } }
+      else if(mine && i){ st.hidden = false; st.classList.add("new"); st.textContent = "✨ 新挑戰"; }
+    });
+    drawHero(gr, cs, pr);
+  }
+  /* 最上面的大橫幅：上次玩到一半的遊戲，沒有就推薦一個自己年級還沒玩的 */
+  function drawHero(gr, cs, pr){
+    if(!me || !LS.get("bz_code")){ hero.hidden = true; return; }
+    var pick = null, kind = "";
+    var lastK = me.last, lc = cs[lastK];
+    if(lastK && info[lastK] && (!lc || !lc.lv || lc.n < lc.lv || pr[lastK])){ pick = lastK; kind = "繼續闖關"; }
+    if(!pick){
+      var keys = Object.keys(info).filter(function(k){ return (!gr || info[k].g.grade === gr) && !cs[k]; });
+      keys.sort(function(a, b){ return (info[b].cover ? 1 : 0) - (info[a].cover ? 1 : 0); });
+      if(keys.length){ pick = keys[0]; kind = "推薦新挑戰"; }
+    }
+    if(!pick){ hero.hidden = true; return; }
+    var i = info[pick], g = i.g, c = cs[pick], p = pr[pick];
+    var sub = c && c.lv ? (c.n >= c.lv ? "已經全破！再玩一次拿佔領旗" : "已經過了 " + c.n + "/" + c.lv + " 關") : "還沒玩過，來挑戰看看！";
+    if(p) sub = "再過 " + (p[1] - p[0]) + " 關，就能拿 1 面佔領旗！";
+    hero.href = hrefOf(g); hero.hidden = false;
+    hero.style.setProperty("--c", "#B5471B");
+    hero.innerHTML = (i.cover ? '<img class="hero-art" src="' + i.cover + '" alt="">' : '<span class="hero-art qc-ph" style="--c:#B5471B"></span>') +
+      '<span class="hero-b"><span class="hero-k">' + (kind === "繼續闖關" ? "▶ 上次玩到這裡" : "✨ " + kind) + '</span><h3>' + esc(g.title) + '</h3><p>' + sub + '</p>' +
+      (c && c.lv && c.n < c.lv ? '<span class="qc-bar"><u style="--p:' + Math.round(c.n / c.lv * 100) + '%"></u></span>' : '') +
+      '<span class="hero-go">' + (kind === "繼續闖關" ? "繼續闖關 ▶" : "出發 ▶") + '</span></span>';
   }
   var grid0 = document.getElementById("grid");
   if(grid0 && window.MutationObserver) new MutationObserver(function(){ decorate(); }).observe(grid0, { childList:true });
@@ -463,7 +500,7 @@
     box.hidden = false;
     if(busy) return; busy = true;
     rpc("lobby_me", { p_code: code, p_fresh: true }).then(function(r){
-      me = r ? { klass: r.klass || "", games: r.games || {}, candy: r.candy || 0 } : { klass:"", games:{}, candy:0 };
+      me = r ? { klass: r.klass || "", games: r.games || {}, candy: r.candy || 0, cards: r.cards || {}, last: r.last || "" } : { klass:"", games:{}, candy:0, cards:{}, last:"" };
     }).catch(function(){ me = null; }).then(function(){
       busy = false;
       loadWar(); drawPet(); drawHud(); decorate();

@@ -64,11 +64,18 @@ returns jsonb language sql stable security definer set search_path = public as $
     select l.game, count(distinct l.world)::int as n, count(*)::int as plays, max(gl.grade) as grade
     from play_log l join me on me.code = l.code left join game_levels gl on gl.game = l.game
     where l.passed and (not p_fresh or l.played_at >= (select pet_since from war_config where id = 1)) group by l.game
+  ),
+  -- 遊戲卡片用：全部紀錄（不受寵物起算時間影響）
+  a as (
+    select l.game, count(distinct l.world) filter (where l.passed)::int as n, max(l.played_at) as last, max(gl.levels) as lv
+    from play_log l join me on me.code = l.code left join game_levels gl on gl.game = l.game group by l.game
   )
   select case when not exists (select 1 from me) then null else jsonb_build_object(
     'klass', (select klass from me),
     'candy', coalesce((select sum(plays) from g, me where me.gr is null or g.grade = me.gr), 0),
-    'games', coalesce((select jsonb_object_agg(game, jsonb_build_object('n', n, 'plays', plays)) from g, me where me.gr is null or g.grade = me.gr), '{}')
+    'games', coalesce((select jsonb_object_agg(game, jsonb_build_object('n', n, 'plays', plays)) from g, me where me.gr is null or g.grade = me.gr), '{}'),
+    'cards', coalesce((select jsonb_object_agg(game, jsonb_build_object('n', n, 'lv', lv)) from a), '{}'),
+    'last', (select game from a order by last desc limit 1)
   ) end
 $$;
 grant execute on function public.lobby_me(text, boolean) to anon, authenticated;
