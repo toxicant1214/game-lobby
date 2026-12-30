@@ -645,3 +645,17 @@ body.bz-theme .war-map>img{-webkit-mask-image:linear-gradient(to right,transpare
 /* 地圖的海已經挖掉，只剩島，不用再淡化邊緣 */
 body.bz-theme .war-map>img{-webkit-mask-image:none!important;mask-image:none!important}
 body.bz-theme .war-p .war-map{background:none!important}
+/* pi：年級和科目都在下面選，地圖上方不要年級書籤 */
+@media (min-width:1100px){
+  body.bz-theme #f-grade{display:flex!important}
+  body.bz-theme .war-tabrow .war-tabs{visibility:hidden}
+}
+/* pi：「開始冒險」的位置改成即時戰況（電腦版） */
+@media (min-width:1100px){
+  body.bz-theme .war-p>.war-go{display:none!important}
+  body.bz-theme .war-btns button[data-pop="feed"]{display:none!important}
+  body.bz-theme .war-p>.war-feed{display:block!important;grid-area:go;margin-bottom:10px!important;padding:10px 14px}
+  body.bz-theme .war-p>.war-feed h4{font-size:16px;margin:0 0 4px}
+  body.bz-theme .war-p>.war-feed li{display:block!important;font-size:14px;padding:5px 0}
+  body.bz-theme .war-p.pop-feed>.war-me{display:block!important}
+}
