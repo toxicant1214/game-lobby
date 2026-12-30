@@ -192,7 +192,7 @@ body.bz-theme .war-rank .wr-nx{display:none}
 }
 
 /* 怎麼玩：三步驟（12-30 pi：要給孩子看得懂） */
-body.bz-theme .war-rule{margin:12px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:#5A371D}
+body.bz-theme .war-rule{margin:12px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:#5A371D}
 .war-rule h4{grid-column:1/-1;margin:0;font-size:16px;color:#B5471B}
 .wr-step{background:#fff;border:2px solid #E3C795;border-radius:16px;padding:10px 6px;text-align:center}
 .wr-step i{display:block;font-style:normal;font-size:30px;line-height:1.1}
