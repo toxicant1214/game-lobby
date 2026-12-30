@@ -73,7 +73,8 @@ body.bz-theme footer{background:rgba(255,248,232,.85);border:2px solid #E3C795}
 @media (max-width:600px){
   .hud{margin:0 -14px 10px;padding:8px 12px;border-radius:0 0 18px 18px;border-left:0;border-right:0}
   .hud-logo b{font-size:20px}
-  .hud-logo small{display:none}
+  .hud-logo{flex-direction:column;align-items:flex-start;gap:0}
+  .hud-logo small{display:block;font-size:10px;letter-spacing:.3em;order:-1}
   .hud-k{font-size:12px;padding:0 7px}
   .hud-s{font-size:13px;padding:1px 8px}
   .hud-s b{font-size:15px}
