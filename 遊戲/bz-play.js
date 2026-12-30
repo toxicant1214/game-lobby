@@ -1,14 +1,11 @@
-/* 遊戲書房首頁：班級領地戰 + 我的寵物（2026-12-29 試做）
-   資料：Supabase lobby_war(年級, 第幾週前)、lobby_me(代碼)，算法在 automation/sql/lobby_war.sql
+/* 遊戲書房首頁：全校佔領戰 + 我的寵物（2026-12-30 試做）
+   資料：Supabase war_state / war_attack（automation/sql/lobby_conquest.sql）、lobby_me（automation/sql/lobby_war.sql）
    這支要放在 index.html 主程式之後（會用到 GAMES、LS、hrefOf、CN、SUBJECTS、state） */
 (function(){
   var U = "https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/";
   var K = "sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";
 
   /* ===== 規則設定（要調整改這裡） ===== */
-  var WAR = {
-    perKid: 3            // 全班旗數每滿「班級人數 × 3」佔一塊地
-  };
   var PET = {
     perGame: 10,         // 每個遊戲最多拿幾顆糖果
     stages: [            // 糖果累積到幾顆會進化
@@ -57,9 +54,9 @@
     "G6上自然:地質探險隊上小遊戲":["geo1","地質（上）",1],
     "G6上自然:地質探險隊下小遊戲":["geo2","地質（下）",1]
   };
-  /* 地圖上的格子（左 %, 上 %），和各班的基地（照主任室班級順序）*/
-  var CELLS = [[80.0,6.7],[61.3,10.1],[66.7,10.1],[72.0,10.1],[77.3,10.1],[82.7,10.1],[88.0,10.1],[58.7,13.6],[64.0,13.6],[69.3,13.6],[74.7,13.6],[80.0,13.6],[85.3,13.6],[56.0,17.1],[61.3,17.1],[66.7,17.1],[72.0,17.1],[77.3,17.1],[82.7,17.1],[53.3,20.5],[58.7,20.5],[64.0,20.5],[69.3,20.5],[74.7,20.5],[80.0,20.5],[45.3,24.0],[50.7,24.0],[56.0,24.0],[61.3,24.0],[66.7,24.0],[72.0,24.0],[77.3,24.0],[82.7,24.0],[48.0,27.4],[53.3,27.4],[58.7,27.4],[64.0,27.4],[69.3,27.4],[74.7,27.4],[80.0,27.4],[45.3,30.9],[50.7,30.9],[56.0,30.9],[61.3,30.9],[66.7,30.9],[72.0,30.9],[77.3,30.9],[37.3,34.4],[42.7,34.4],[48.0,34.4],[53.3,34.4],[58.7,34.4],[64.0,34.4],[69.3,34.4],[74.7,34.4],[34.7,37.8],[40.0,37.8],[45.3,37.8],[50.7,37.8],[56.0,37.8],[61.3,37.8],[66.7,37.8],[72.0,37.8],[77.3,37.8],[37.3,41.3],[42.7,41.3],[48.0,41.3],[53.3,41.3],[58.7,41.3],[64.0,41.3],[69.3,41.3],[74.7,41.3],[34.7,44.8],[40.0,44.8],[45.3,44.8],[50.7,44.8],[56.0,44.8],[61.3,44.8],[66.7,44.8],[72.0,44.8],[37.3,48.2],[42.7,48.2],[48.0,48.2],[53.3,48.2],[58.7,48.2],[64.0,48.2],[69.3,48.2],[34.7,51.7],[40.0,51.7],[45.3,51.7],[50.7,51.7],[56.0,51.7],[61.3,51.7],[66.7,51.7],[37.3,55.2],[42.7,55.2],[48.0,55.2],[53.3,55.2],[58.7,55.2],[64.0,55.2],[69.3,55.2],[34.7,58.6],[40.0,58.6],[45.3,58.6],[50.7,58.6],[56.0,58.6],[61.3,58.6],[66.7,58.6],[37.3,62.1],[42.7,62.1],[48.0,62.1],[53.3,62.1],[58.7,62.1],[64.0,62.1],[34.7,65.6],[40.0,65.6],[45.3,65.6],[50.7,65.6],[56.0,65.6],[61.3,65.6],[66.7,65.6],[37.3,69.0],[42.7,69.0],[48.0,69.0],[53.3,69.0],[58.7,69.0],[34.7,72.5],[40.0,72.5],[45.3,72.5],[50.7,72.5],[56.0,72.5],[37.3,75.9],[42.7,75.9],[48.0,75.9],[40.0,79.4],[45.3,79.4],[42.7,82.9],[45.3,86.3],[42.7,89.8]];
-  var SEEDS = [9, 19, 39, 49, 62, 74, 93, 109, 130];
+  /* 地圖上的格子（左 %, 上 %）和相鄰的格子，和 war_grid 同一份 */
+  var CELLS = [[68.0,8.9],[75.6,8.9],[83.1,8.9],[56.7,13.8],[64.2,13.8],[71.8,13.8],[79.3,13.8],[86.9,13.8],[52.9,18.7],[60.4,18.7],[68.0,18.7],[75.6,18.7],[83.1,18.7],[49.1,23.6],[56.7,23.6],[64.2,23.6],[71.8,23.6],[79.3,23.6],[86.9,23.6],[52.9,28.5],[60.4,28.5],[68.0,28.5],[75.6,28.5],[83.1,28.5],[41.6,33.4],[49.1,33.4],[56.7,33.4],[64.2,33.4],[71.8,33.4],[79.3,33.4],[37.8,38.3],[45.3,38.3],[52.9,38.3],[60.4,38.3],[68.0,38.3],[75.6,38.3],[34.0,43.2],[41.6,43.2],[49.1,43.2],[56.7,43.2],[64.2,43.2],[71.8,43.2],[37.8,48.1],[45.3,48.1],[52.9,48.1],[60.4,48.1],[68.0,48.1],[34.0,53.0],[41.6,53.0],[49.1,53.0],[56.7,53.0],[64.2,53.0],[71.8,53.0],[37.8,57.9],[45.3,57.9],[52.9,57.9],[60.4,57.9],[68.0,57.9],[34.0,62.9],[41.6,62.9],[49.1,62.9],[56.7,62.9],[64.2,62.9],[37.8,67.8],[45.3,67.8],[52.9,67.8],[60.4,67.8],[34.0,72.7],[41.6,72.7],[49.1,72.7],[56.7,72.7],[37.8,77.6],[45.3,77.6],[41.6,82.5],[45.3,87.4]];
+  var NB = [[1,4,5],[0,2,5,6],[1,6,7],[4,8,9],[3,5,0,9,10],[4,6,0,1,10,11],[5,7,1,2,11,12],[6,2,12],[9,3,13,14],[8,10,3,4,14,15],[9,11,4,5,15,16],[10,12,5,6,16,17],[11,6,7,17,18],[14,8,19],[13,15,8,9,19,20],[14,16,9,10,20,21],[15,17,10,11,21,22],[16,18,11,12,22,23],[17,12,23],[20,13,14,25,26],[19,21,14,15,26,27],[20,22,15,16,27,28],[21,23,16,17,28,29],[22,17,18,29],[25,30,31],[24,26,19,31,32],[25,27,19,20,32,33],[26,28,20,21,33,34],[27,29,21,22,34,35],[28,22,23,35],[31,24,36,37],[30,32,24,25,37,38],[31,33,25,26,38,39],[32,34,26,27,39,40],[33,35,27,28,40,41],[34,28,29,41],[37,30,42],[36,38,30,31,42,43],[37,39,31,32,43,44],[38,40,32,33,44,45],[39,41,33,34,45,46],[40,34,35,46],[43,36,37,47,48],[42,44,37,38,48,49],[43,45,38,39,49,50],[44,46,39,40,50,51],[45,40,41,51,52],[48,42,53],[47,49,42,43,53,54],[48,50,43,44,54,55],[49,51,44,45,55,56],[50,52,45,46,56,57],[51,46,57],[54,47,48,58,59],[53,55,48,49,59,60],[54,56,49,50,60,61],[55,57,50,51,61,62],[56,51,52,62],[59,53,63],[58,60,53,54,63,64],[59,61,54,55,64,65],[60,62,55,56,65,66],[61,56,57,66],[64,58,59,67,68],[63,65,59,60,68,69],[64,66,60,61,69,70],[65,61,62,70],[68,63,71],[67,69,63,64,71,72],[68,70,64,65,72],[69,65,66],[72,67,68,73],[71,68,69,73],[71,72,74],[73]];
   var KC = { A:"#7B3FE4", B:"#F26B1D", C:"#14A35A", D:"#1D8FE2" };
 
   function rpc(fn, args){
@@ -80,7 +77,7 @@
   var box = document.createElement("section");
   box.className = "play"; box.id = "play"; box.hidden = true;
   box.innerHTML =
-    '<div class="play-tabs" role="tablist"><button role="tab" data-t="war" aria-selected="true">🚩 班級領地戰</button><button role="tab" data-t="pet" aria-selected="false">🐾 我的寵物</button></div>' +
+    '<div class="play-tabs" role="tablist"><button role="tab" data-t="war" aria-selected="true">⚔️ 全校佔領戰</button><button role="tab" data-t="pet" aria-selected="false">🐾 我的寵物</button></div>' +
     '<div class="play-panel war-p" id="warP"><p class="play-msg">地圖載入中…</p></div>' +
     '<div class="play-panel pet-p" id="petP" hidden><p class="play-msg">寵物醒來中…</p></div>';
   var fb = document.querySelector(".filterbar");
@@ -95,35 +92,9 @@
   box.querySelector(".play-tabs").addEventListener("click", function(e){ var b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
   showTab(tab);
 
-  var showLast = false, me = null, war = null, lastWar = null, timerT = null, toastT = null;
+  var me = null, war = null, timerT = null, toastT = null;
 
 
-
-  /* 每班的地：全班旗數每滿「班級人數 × WAR.perKid」就佔一塊地。地圖上從各班的基地往外長 */
-  function lands(w){
-    (w.classes || []).forEach(function(c){ if(CLS_ORDER.indexOf(c.name) < 0) CLS_ORDER.push(c.name); });
-    var cls = (w.classes || []).map(function(c, n){
-      var need = Math.max(1, (c.size || 1) * WAR.perKid), lands = Math.floor(c.flags / need);
-      var m = /^G(\d)/.exec(c.name);
-      return { name:c.name, grade: m ? +m[1] : 0, flags:c.flags, need:need, lands:lands, toNext: need - c.flags % need, seed: SEEDS[n % SEEDS.length] };
-    });
-    var rank = cls.slice().sort(function(a, b){ return b.lands - a.lands || b.flags / b.need - a.flags / a.need; });
-    rank.forEach(function(c, n){ c.place = n > 0 && rank[n - 1].lands === c.lands && c.lands === 0 ? rank[n - 1].place : n + 1; });
-    var owner = {}, last = {}, byName = {};
-    cls.forEach(function(c){ byName[c.name] = c; c.left = c.lands; c.order = CELLS.map(function(_, k){ return k; }).sort(function(a, b){ return dist(a, c.seed) - dist(b, c.seed); }); c.p = 0; });
-    var more = true;
-    while(more){
-      more = false;
-      rank.forEach(function(c){
-        if(c.left <= 0) return;
-        while(c.p < c.order.length && owner[c.order[c.p]]) c.p++;
-        if(c.p >= c.order.length){ c.left = 0; return; }
-        owner[c.order[c.p]] = c.name; last[c.name] = c.order[c.p]; c.left--; more = true;
-      });
-    }
-    return { rank:rank, owner:owner, last:last, byName:byName };
-  }
-  function dist(a, b){ var p = CELLS[a], q = CELLS[b], dx = p[0] - q[0], dy = (p[1] - q[1]) * 1.333; return dx * dx + dy * dy; }
 
   function left(end){
     var ms = new Date(end) - Date.now(); if(ms < 0) ms = 0;
@@ -136,52 +107,158 @@
     if(s < 86400) return Math.round(s / 3600) + " 小時前"; return Math.round(s / 86400) + " 天前";
   }
 
+  /* ===== 佔領戰：兵力和出兵都由伺服器算（war_state / war_attack，規則在 automation/sql/lobby_conquest.sql） ===== */
+  var HEX_W = 7.56, HEX_H = 6.54;      // 格子大小（地圖寬、高的 %）
+  var demo = null;                      // 老師試玩：只在這台裝置上演，不會存
+  function owners(){ var o = {}; Object.keys(war.cells || {}).forEach(function(k){ o[k] = war.cells[k]; }); if(demo) Object.keys(demo.cells).forEach(function(k){ o[k] = demo.cells[k]; }); return o; }
+  function myKlass(){ return war && war.me ? war.me.klass : demo ? demo.klass : ""; }
+  function troops(){ return war && war.me ? war.me.left : demo ? demo.left : 0; }
+  function baseOf(k){ var b = -1; (war.classes || []).forEach(function(c){ if(c.name === k) b = c.base; }); return b; }
+  function isBase(n){ return (war.classes || []).some(function(c){ return c.base === n; }); }
+  function canHit(n, o, k){
+    if(!k || isBase(n) || o[n] === k) return false;
+    var cost = o[n] ? war.steal_cost : war.empty_cost;
+    if(troops() < cost) return false;
+    var b = baseOf(k);
+    return NB[n].some(function(m){ return m === b || o[m] === k; });
+  }
+  var fakeBoost = null;                 // 老師試玩「看加倍的樣子」
+  function boostNow(){ var b = fakeBoost || (war && war.boost); return b && new Date() < new Date(b.end) ? b : null; }
+  function mmss(end){ var s = Math.max(0, Math.round((new Date(end) - Date.now()) / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function counts(o){ var c = {}; (war.classes || []).forEach(function(x){ c[x.name] = 0; }); Object.keys(o).forEach(function(n){ if(c[o[n]] != null) c[o[n]]++; }); return c; }
+
   function drawWar(){
     var P = $("warP");
     if(!war){ P.innerHTML = '<p class="play-msg">連不上網路，等一下再試試。</p>'; return; }
-    var W = showLast && lastWar ? lastWar : war;
-    var L = lands(W), mineK = me && me.klass, mine = L.byName[mineK];
-    var champ = "";
-    if(lastWar){
-      var LL = lands(lastWar), top = LL.rank[0], sec = LL.rank[1];
-      if(top && top.lands > 0 && (!sec || top.lands > sec.lands)) champ = '<p class="war-champ">🏆 上週冠軍：' + kname(top.name) + '（佔了 ' + top.lands + ' 塊地）</p>';
-    }
-    var myN = 0; if(me) Object.keys(me.games).forEach(function(k){ var i = info[k]; if(i && mine && i.g.grade === mine.grade) myN += me.games[k].wk || 0; });
+    (war.classes || []).forEach(function(c){ if(CLS_ORDER.indexOf(c.name) < 0) CLS_ORDER.push(c.name); });
+    var o = owners(), k = myKlass(), t = troops(), C = counts(o);
+    var rank = (war.classes || []).map(function(c){ return { name:c.name, n:C[c.name] }; }).sort(function(a, b){ return b.n - a.n; });
+    rank.forEach(function(r, i){ r.place = i && rank[i - 1].n === r.n ? rank[i - 1].place : i + 1; });
+    var fin = boostNow();
     var html =
-      '<div class="war-top"><h3>全校領地戰<small>每過一關，幫自己班插一面旗</small></h3>' +
-      '<div class="war-timer">這週還剩<b id="warLeft">' + left(war.week_end) + '</b></div></div>' +
-      (lastWar ? '<div class="war-week"><button data-w="0" aria-pressed="' + !showLast + '">這週戰況</button><button data-w="1" aria-pressed="' + showLast + '">上週結果</button></div>' : '') +
-      (mine && !showLast ? '<div class="war-me" style="--k:' + kcolor(mine.name) + '"><div class="row"><b>' + kname(mine.name) + '</b><span>' + (mine.lands ? '第 ' + mine.place + ' 名・' : '') + '已佔 <strong>' + mine.lands + '</strong> 塊地</span></div>' +
-        '<div class="bar"><u style="width:' + ((mine.need - mine.toNext) / mine.need * 100) + '%"></u></div>' +
-        '<p>再 <strong>' + mine.toNext + '</strong> 面旗，就能佔下一塊地！' + (myN ? '你這週已經幫班上插了 ' + myN + ' 面旗 🚩' : '快去闖關幫班上插旗！') + '</p></div>' : '') +
-      (showLast ? "" : champ) +
-      '<div class="war-map" id="warMap"><img src="lobby-img/map.webp" alt="">' +
-      CELLS.map(function(c, n){ var o = L.owner[n]; return '<i class="hex' + (o ? ' on' : '') + (o && o === mineK && n === L.last[o] ? ' new' : '') + '" style="left:' + c[0] + '%;top:' + c[1] + '%' + (o ? ';--k:' + kcolor(o) : '') + '"></i>'; }).join("") +
-      L.rank.filter(function(c){ return c.lands > 0; }).map(function(c){ var h = CELLS[c.seed]; return '<span class="home" style="left:' + h[0] + '%;top:' + h[1] + '%;--k:' + kcolor(c.name) + '">' + kname(c.name).replace("班", "") + '</span>'; }).join("") +
+      '<div class="war-top"><h3>全校佔領戰<small>全破遊戲拿兵力，自己點地圖出兵</small></h3>' +
+      (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '<div class="war-timer">這週還剩<b id="warLeft">' + left(war.week_end) + '</b></div>') + '</div>' +
+      (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>兵力 <strong id="warT">' + t + '</strong></span></div>' +
+        '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>出兵！空地 ' + war.empty_cost + ' 兵力，搶別班的地 ' + war.steal_cost + ' 兵力。' :
+          (fin ? '現在全破一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 兵力</b>！' : '全破一個自己年級的遊戲，就能拿到 1 兵力。')) + '</p>' + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
+        : '<div class="war-me"><p>老師／家長可以按這裡<button class="war-demo" id="warDemo">試玩出兵</button>（只在這支手機演給你看，不會存）</p></div>') +
+      '<div class="war-map' + (k && t ? ' armed' : '') + (fin ? ' boost' : '') + '" id="warMap"><img src="lobby-img/map.webp" alt="">' +
+      (fin ? '<div class="boost-bar">🔥 加倍時間！現在全破一次拿 ' + war.final_mult + ' 兵力 <b id="boostLeft2">' + mmss(fin.end) + '</b></div>' : '') +
+      CELLS.map(function(c, n){
+        var ow = o[n], base = isBase(n), hit = canHit(n, o, k);
+        return '<i class="hex' + (ow ? ' on' : '') + (base ? ' base' : '') + (hit ? ' hit' : '') + '" data-n="' + n + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + HEX_W + '%;height:' + HEX_H + '%' + (ow ? ';--k:' + kcolor(ow) : '') + '"></i>';
+      }).join("") +
+      (war.classes || []).map(function(c){ var p = CELLS[c.base]; return p ? '<span class="home" style="left:' + p[0] + '%;top:' + p[1] + '%;--k:' + kcolor(c.name) + '">' + kname(c.name).replace("班", "") + '</span>' : ''; }).join("") +
       '<div class="war-toast" id="warToast" hidden></div></div>' +
-      '<ol class="war-rank">' + L.rank.map(function(c){
-        return '<li class="' + (c.name === mineK ? "mine" : "") + '" style="--k:' + kcolor(c.name) + '"><span class="wr-n">' + (["🥇","🥈","🥉"][c.place - 1] && c.lands ? ["🥇","🥈","🥉"][c.place - 1] : c.place) + '</span>' +
-          '<span class="wr-nm"><i></i>' + kname(c.name) + '</span><span class="wr-ld"><b>' + c.lands + '</b> 塊地</span>' +
-          '<span class="wr-nx">再 ' + c.toNext + ' 面旗</span></li>';
+      '<ol class="war-rank">' + rank.map(function(r){
+        var medal = r.n ? ["🥇","🥈","🥉"][r.place - 1] : "";
+        return '<li class="' + (r.name === k ? "mine" : "") + '" style="--k:' + kcolor(r.name) + '"><span class="wr-n">' + (medal || r.place) + '</span>' +
+          '<span class="wr-nm"><i></i>' + kname(r.name) + '</span><span class="wr-ld"><b>' + r.n + '</b> 塊地</span><span class="wr-nx"></span></li>';
       }).join("") + '</ol>' +
-      '<details class="war-rule"><summary>怎麼算？</summary>全校每一班一起比。玩自己年級的遊戲，每過一關就幫班上插 1 面旗，同一關重複玩也算。旗子插滿一定數量就能佔下一塊地（人多的班要插多一點，人少的班不吃虧）。每週一凌晨重新開始，這週佔最多地的班就是冠軍！</details>';
+      '<details class="war-rule"><summary>怎麼玩？</summary>① 玩自己年級的遊戲，<b>每全破一次</b>（每一關都過）就拿到 1 兵力，重複玩、再全破一次也算。關卡很多的遊戲每過 10 關算一次。<br>② 回到首頁點地圖出兵：只能打<b>自己班的地或基地旁邊</b>的格子。空地 ' + war.empty_cost + ' 兵力，搶別班的地 ' + war.steal_cost + ' 兵力，基地不會被搶。<br>③ <b>加倍時間</b>會不定期出現（全校同時，事先不公布，一次 30 分鐘左右），這段時間全破一次拿 ' + war.final_mult + ' 兵力！<br>④ 每週一凌晨地圖清空重來，佔最多地的班就是這週冠軍。</details>';
     P.innerHTML = html;
-    P.querySelectorAll(".war-week button").forEach(function(b){ b.onclick = function(){ showLast = b.dataset.w === "1"; drawWar(); }; });
+    var d = $("warDemo"); if(d) d.onclick = startDemo;
+    var bb = $("warBoost"); if(bb) bb.onclick = function(){ fakeBoost = { end: new Date(Date.now() + 30 * 60000).toISOString() }; drawWar(); };
+    $("warMap").onclick = function(e){ var h = e.target.closest(".hex.hit"); if(h) attack(+h.dataset.n, h); };
     clearInterval(timerT);
-    timerT = setInterval(function(){ var e = $("warLeft"); if(e) e.textContent = left(war.week_end); }, 30000);
+    timerT = setInterval(function(){
+      var e = $("warLeft"); if(e) e.textContent = left(war.week_end);
+      var b = boostNow(); ["boostLeft","boostLeft2"].forEach(function(id){ var x = $(id); if(x && b) x.textContent = mmss(b.end); });
+      if(fin && !b) drawWar();            // 加倍時間結束
+    }, 1000);
     startToast();
+  }
+  function startDemo(){
+    var cls = war.classes || []; if(!cls.length) return;
+    demo = { klass: cls[Math.floor(Math.random() * cls.length)].name, left: 5, cells: {} };
+    drawWar();
+  }
+  var busyHit = false;
+  function attack(n, el){
+    if(busyHit) return; busyHit = true;
+    var o = owners(), from = o[n] || "", k = myKlass();
+    boom(el, k);
+    var done = function(res){
+      busyHit = false;
+      if(!res || !res.ok){ say(res && res.msg ? res.msg : "連不上網路，等一下再試。"); loadWar(); return; }
+      setTimeout(function(){ drawWar(); toast(from ? '⚔️ <b>' + kname(k) + '</b> 從' + kname(from) + '手上搶下 1 塊地！' : '🚩 <b>' + kname(k) + '</b> 佔領了 1 塊新地！'); }, 650);
+    };
+    if(demo){
+      var cost = from ? war.steal_cost : war.empty_cost;
+      demo.left -= cost; demo.cells[n] = k; done({ ok:true });
+      return;
+    }
+    rpc("war_attack", { p_code: LS.get("bz_code"), p_sid: LS.get("bz_sid") || "", p_cell: n }).then(function(r){
+      if(r && r.ok){ war.cells[n] = k; war.me.left = r.left; war.me.used += r.cost; }
+      done(r);
+    }).catch(function(){ done(null); });
+  }
+  function boom(el, k){
+    sfx();
+    var map = $("warMap"); if(!map || !el) return;
+    el.classList.add("hitting"); el.style.setProperty("--k", kcolor(k));
+    map.classList.remove("shake"); void map.offsetWidth; map.classList.add("shake");
+    ["💥","🚩","✨"].forEach(function(s, i){
+      var b = document.createElement("span"); b.className = "fx fx" + i; b.textContent = s;
+      b.style.left = el.style.left; b.style.top = el.style.top; map.appendChild(b);
+      setTimeout(function(){ b.remove(); }, 1000);
+    });
+    if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
+  }
+  var AC = null;
+  function sfx(){
+    try{
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      var t0 = AC.currentTime;
+      // 咚！鼓聲
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + .25);
+      g.gain.setValueAtTime(.9, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .3);
+      o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + .32);
+      // 噹噹噹！號角
+      [523, 659, 784, 1047].forEach(function(f, i){
+        var o2 = AC.createOscillator(), g2 = AC.createGain(), s = t0 + .18 + i * .09;
+        o2.type = "square"; o2.frequency.value = f;
+        g2.gain.setValueAtTime(0, s); g2.gain.linearRampToValueAtTime(.12, s + .02); g2.gain.exponentialRampToValueAtTime(.001, s + (i === 3 ? .45 : .12));
+        o2.connect(g2); g2.connect(AC.destination); o2.start(s); o2.stop(s + .5);
+      });
+    }catch(e){}
+  }
+  function say(msg){ toast("⚠️ " + esc(msg)); }
+  function toast(html){
+    clearInterval(toastT);
+    var t = $("warToast"); if(!t) return;
+    t.hidden = false; t.innerHTML = html;
+    toastT = setTimeout(startToast, 4000);
+  }
+  function moveText(m){
+    return m.from ? '⚔️ <b>' + kname(m.klass) + '</b> 搶走了 ' + kname(m.from) + ' 1 塊地！ <small>' + ago(m.at) + '</small>'
+                  : '🚩 <b>' + kname(m.klass) + '</b> 佔領了 1 塊空地 <small>' + ago(m.at) + '</small>';
   }
   function startToast(){
     clearInterval(toastT);
-    var feed = ((showLast && lastWar ? lastWar : war).feed || []).filter(function(f){ return info[f.game]; });
-    var t = $("warToast"); if(!t || !feed.length) return;
+    var mv = war.moves || [], t = $("warToast"); if(!t) return;
+    if(!mv.length){ t.hidden = false; t.innerHTML = '📣 這週地圖還是空的，第一個出兵的班先搶到好位置！'; return; }
     var n = 0;
-    function show(){
-      var f = feed[n++ % feed.length];
-      t.hidden = false;
-      t.innerHTML = '📣 <b>' + kname(f.klass) + ' ' + esc(f.name) + '</b> 在「' + esc(info[f.game].short) + '」過了 ' + f.n + ' 關，幫班上插了 ' + f.n + ' 面旗！ <small>' + ago(f.at) + '</small>';
-    }
-    show(); if(feed.length > 1) toastT = setInterval(show, 4500);
+    function show(){ t.hidden = false; t.innerHTML = '📣 ' + moveText(mv[n++ % Math.min(mv.length, 8)]); }
+    show(); toastT = setInterval(show, 4500);
+  }
+  /* 登入時的戰報：上次看過之後，別班搶走我們幾塊地 */
+  function report(){
+    var k = war && war.me && war.me.klass; if(!k) return;
+    var key = "bz_war_seen_" + LS.get("bz_code"), seen = +LS.get(key) || 0, mv = war.moves || [];
+    var top = mv.length ? mv[0].id : 0;
+    if(!seen){ LS.set(key, top); return; }
+    var lost = {};
+    mv.forEach(function(m){ if(m.id > seen && m.from === k) lost[m.klass] = (lost[m.klass] || 0) + 1; });
+    LS.set(key, top);
+    var ks = Object.keys(lost); if(!ks.length) return;
+    var box2 = document.createElement("div"); box2.className = "sheet";
+    box2.innerHTML = '<div class="sheet-card war-report"><div class="sheet-b"><h4>📯 戰報！</h4>' +
+      ks.map(function(x){ return '<p><b style="color:' + kcolor(x) + '">' + kname(x) + '</b> 搶走了你們 <strong>' + lost[x] + '</strong> 塊地！</p>'; }).join("") +
+      '<p class="who">快去全破遊戲拿兵力，把地搶回來！</p><div class="sheet-go"><a href="#play" data-close>去看地圖 ▶</a></div></div></div>';
+    document.body.appendChild(box2);
+    box2.addEventListener("click", function(e){ if(e.target === box2 || e.target.closest("[data-close]")){ box2.remove(); showTab("war"); } });
   }
 
   /* ===== 寵物 ===== */
@@ -246,12 +323,15 @@
   }
 
   /* ===== 載入 ===== */
-  var GRADE_GAMES = {};
-  Object.keys(info).forEach(function(k){ var g = info[k].g.grade; if(g) (GRADE_GAMES[g] = GRADE_GAMES[g] || []).push(k); });
+  var pollT = null, firstWar = true;
   function loadWar(){
-    Promise.all([rpc("lobby_war", { p_games: GRADE_GAMES, p_week: 0 }), rpc("lobby_war", { p_games: GRADE_GAMES, p_week: 1 }).catch(function(){ return null; })])
-      .then(function(r){ war = r[0]; lastWar = r[1]; drawWar(); })
-      .catch(function(){ war = null; drawWar(); });
+    rpc("war_state", { p_code: LS.get("bz_code") || "" }).then(function(r){
+      war = r; if(war && !war.cells) war.cells = {};
+      if(!busyHit) drawWar();
+      if(firstWar){ firstWar = false; report(); }
+    }).catch(function(){ if(!war) drawWar(); });
+    clearTimeout(pollT);
+    pollT = setTimeout(function(){ if(!document.hidden && tab === "war" && !box.hidden) loadWar(); else pollT = setTimeout(loadWar, 15000); }, 15000);
   }
   var busy = false;
   function refresh(){
