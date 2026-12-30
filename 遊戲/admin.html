@@ -154,11 +154,11 @@ tr.off td.code{text-decoration:line-through}
     <p class="msg" id="codeMsg" aria-live="polite"></p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th><input type="checkbox" id="ckAll" aria-label="全選" style="width:20px;height:20px;min-height:0"></th><th>代碼</th><th>備註（姓名、座號）</th><th>班級</th><th>狀態</th><th>最後使用</th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" id="ckAll" aria-label="全選" style="width:20px;height:20px;min-height:0"></th><th>代碼</th><th>備註（姓名、座號）</th><th>班級</th><th>老師</th><th>狀態</th><th>最後使用</th><th></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
-    <p class="note">停用後，孩子下次打開遊戲書房就會被請回輸入代碼的畫面。備註打完按 Enter 或點別處就會存。班級選了就會存；要一次改很多個，先勾選左邊的方框。</p>
+    <p class="note">停用後，孩子下次打開遊戲書房就會被請回輸入代碼的畫面。備註打完按 Enter 或點別處就會存。班級選了就會存；要一次改很多個，先勾選左邊的方框。勾「老師」的代碼也可以選班級：老師玩遊戲拿的佔領旗算給那一班，但不算進班級人數和老師查看的孩子統計。</p>
   </section>
 
   <section class="card" id="records" hidden>
@@ -255,7 +255,7 @@ function renderBatch(){
 }
 function refreshClassCounts(){
   $('clsBody').querySelectorAll('tr').forEach(tr => { const n = tr.querySelector('.cn').value.trim();
-    tr.querySelector('td.n').textContent = n ? CODES.filter(c => c.active && c.klass === n).length + ' 個' : '—'; });
+    tr.querySelector('td.n').textContent = n ? CODES.filter(c => c.active && !c.is_teacher && c.klass === n).length + ' 個' : '—'; });
 }
 function renderCodes(){
   refreshClassCounts();
@@ -269,6 +269,7 @@ function renderCodes(){
       <td class="code">${c.code}</td>
       <td class="lb"><input value="${esc(c.label||'')}" maxlength="20" aria-label="${c.code} 的備註"></td>
       <td class="kl"><select aria-label="${c.code} 的班級">${classOpts(c.klass||'', '還沒分班')}</select></td>
+      <td class="tc"><input type="checkbox" data-teacher="1"${c.is_teacher?' checked':''} aria-label="${c.code} 是老師" style="width:20px;height:20px;min-height:0"></td>
       <td class="st"><span class="pill ${c.active?'on':'off'}">${c.active?'可用':'停用'}</span></td>
       <td class="seen">${fmt(c.last_seen)}</td>
       <td class="act"><div class="acts"><button type="button" data-act="toggle" class="small ${c.active?'danger':'ghost'}">${c.active?'停用':'恢復'}</button>${c.active?` <button type="button" data-act="reissue" class="small ghost" title="代碼外流時用：舊代碼停用，給同一位學生一組新代碼">換新代碼</button>`:''}</div></td>
@@ -280,7 +281,7 @@ async function loadClasses(){
   renderClassRows(CLASSES.map(n => ({ name:n, size:SIZES[n] })));
 }
 function renderClassRows(rows){
-  const cnt = k => CODES.filter(c => c.active && c.klass === k).length;
+  const cnt = k => CODES.filter(c => c.active && !c.is_teacher && c.klass === k).length;
   $('clsBody').innerHTML = rows.map(r => `<tr>
     <td><input class="cn" value="${esc(r.name||'')}" maxlength="20" aria-label="班級名稱" placeholder="例如 G3A"></td>
     <td><input class="cs" type="number" min="0" max="999" inputmode="numeric" value="${r.size ?? ''}" aria-label="${esc(r.name||'')} 全班總人數" placeholder="例如 28"></td>
@@ -324,6 +325,7 @@ $('tbody').addEventListener('click', async e => {
 });
 $('tbody').addEventListener('change', async e => {
   const code0 = e.target.closest('tr').dataset.code;
+  if(e.target.dataset.teacher) return;               // 老師勾選在下面處理
   if(e.target.dataset.ck){ e.target.checked ? PICKED.add(code0) : PICKED.delete(code0); renderBatch(); return; }
   if(e.target.tagName === 'SELECT'){
     try{ await rpc('admin_set_class', { p_pass: PASS, p_codes: [code0], p_class: e.target.value });
@@ -442,6 +444,14 @@ $('perCheck').addEventListener('click', async () => {
 $('perSave').addEventListener('click', async () => {
   try{ const r = await perCall(false); $('perSave').hidden = true; say('perMsg', `改好了！這一期到 ${fmtD(r.end)}。首頁倒數會跟著變。`); loadPeriod(); }
   catch(e){ say('perMsg', '沒存成功：' + (e.message || e)); }
+});
+
+/* 老師代碼勾選 */
+$('tbody').addEventListener('change', async e => {
+  const t = e.target; if(!t.matches('[data-teacher]')) return;
+  const code = t.closest('tr').dataset.code, c = CODES.find(x => x.code === code);
+  try{ await rpc('admin_set_teacher', { p_pass: PASS, p_code: code, p_on: t.checked }); c.is_teacher = t.checked; refreshClassCounts(); renderClassRows(readClassRows().map(r => ({ name:r.name, size:r.size }))); say('codeMsg', code + (t.checked ? ' 設成老師了' : ' 改回學生了'), 'ok'); }
+  catch(err){ t.checked = !t.checked; say('codeMsg', '沒存成功：' + (err.message || err)); }
 });
 </script>
 </body>
