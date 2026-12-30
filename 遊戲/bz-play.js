@@ -77,10 +77,12 @@
   /* ===== 版面 ===== */
   var box = document.createElement("section");
   box.className = "play"; box.id = "play"; box.hidden = true;
-  box.innerHTML =
-    '<div class="play-tabs" role="tablist"><button role="tab" data-t="war" aria-selected="true">⚔️ 全校佔領戰</button><button role="tab" data-t="pet" aria-selected="false">🐾 我的寵物</button></div>' +
-    '<div class="play-panel war-p" id="warP"><p class="play-msg">地圖載入中…</p></div>' +
-    '<div class="play-panel pet-p" id="petP" hidden><p class="play-msg">寵物醒來中…</p></div>';
+  box.innerHTML = '<div class="play-panel war-p" id="warP"><p class="play-msg">地圖載入中…</p></div>';
+  /* 寵物區：點右上角的寵物才打開 */
+  var pz = document.createElement("div");
+  pz.className = "pet-zone"; pz.hidden = true;
+  pz.innerHTML = '<div class="pz-in"><div class="pz-bar"><button type="button" id="pzBack">← 回書房</button><b>🐾 我的寵物</b></div><div class="play-panel pet-p" id="petP"><p class="play-msg">寵物醒來中…</p></div></div>';
+  document.body.appendChild(pz);
   var fb = document.querySelector(".filterbar");
   fb.parentNode.insertBefore(box, fb);
   var hud = document.createElement("div");
@@ -92,14 +94,13 @@
   fb.parentNode.insertBefore(qt, fb);
   document.body.classList.add("bz-theme");
 
-  var tab = LS.get("bz_play_tab") || "war";
+  var tab = "war";
   function showTab(t){
-    tab = t; LS.set("bz_play_tab", t);
-    box.querySelectorAll(".play-tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.t === t); });
-    $("warP").hidden = t !== "war"; $("petP").hidden = t !== "pet";
+    if(t === "pet"){ pz.hidden = false; document.body.style.overflow = "hidden"; drawPet(); }
+    else { pz.hidden = true; document.body.style.overflow = ""; }
   }
-  box.querySelector(".play-tabs").addEventListener("click", function(e){ var b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
-  showTab(tab);
+  pz.addEventListener("click", function(e){ if(e.target === pz || e.target.closest("#pzBack")){ showTab("war"); drawHud(); } });
+
 
   var me = null, war = null, timerT = null, toastT = null;
 
@@ -289,10 +290,13 @@
       (code ? '<div class="hud-stats">' +
         (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + kname(k) + '</span>' : '') +
         (war && war.me ? '<button class="hud-s" data-go="war" title="兵力">⚔️ <b>' + war.me.left + '</b></button>' : '') +
-        '<button class="hud-s" data-go="pet" title="糖果">🍬 <b>' + C.total + '</b></button>' +
-        '<button class="hud-pet" data-go="pet" title="我的寵物"><img src="lobby-img/' + st.img + '.webp" alt=""></button>' +
+        '<button class="hud-pet" data-go="pet" title="我的寵物"><img src="lobby-img/' + st.img + '.webp" alt="">' + (fresh() ? '<i class="dot">' + fresh() + '</i>' : '') + '</button>' +
       '</div>' : '');
-    hud.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ showTab(b.dataset.go); var el = $(b.dataset.go === "pet" ? "petP" : "warP"); if(el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }; });
+    hud.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ showTab(b.dataset.go); if(b.dataset.go === "war"){ var el = $("warP"); if(el) el.scrollIntoView({ behavior:"smooth", block:"start" }); } }; });
+  }
+  function fresh(){
+    var code = LS.get("bz_code"), seen = parseInt(LS.get("bz_candy_" + code), 10);
+    return isNaN(seen) || !me ? 0 : Math.max(0, (me.candy || 0) - seen);
   }
   /* 遊戲卡片上的「再過 ○ 關出兵」 */
   function decorate(){
@@ -347,9 +351,7 @@
       '<div class="stages">' + PET.stages.map(function(x, n){
         return '<div class="' + (n <= s ? (n === s ? "now" : "") : "lock") + '"><img src="lobby-img/' + x.img + '.webp" alt="">' + (n <= s ? x.name : "？？？") + '<small>' + x.at + ' 顆</small></div>';
       }).join("") + '</div></div>' +
-      (C.list.length ? '<div class="pet-list"><h4>🍬 糖果從哪裡來</h4><ul>' + C.list.slice(0, 8).map(function(x){
-        var i = info[x.k]; return '<li><span>' + esc(i ? gameName(i.g) : x.k) + '</span><span>' + x.n + ' 顆</span></li>';
-      }).join("") + '</ul></div>' : '');
+      '';
     $("petImg").onclick = function(){ hearts(2); };
     $("petFeed").onclick = function(){
       if(!fresh) return;
@@ -359,7 +361,7 @@
       hearts(Math.min(8, fresh + 2));
       var after = stageOf(C.total);
       setTimeout(function(){
-        drawPet();
+        drawPet(); drawHud();
         var say = $("petSay");
         if(say) say.textContent = after > before ? "🎉 我進化成「" + PET.stages[after].name + "」了！" : "好好吃！謝謝你～";
         if(after > before) hearts(10);

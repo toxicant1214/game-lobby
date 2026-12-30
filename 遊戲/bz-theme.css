@@ -36,11 +36,15 @@ body.bz-theme .play-tabs button[data-t="pet"][aria-selected="true"]{background:l
 body.bz-theme .play-panel{background:var(--parch);border:4px solid var(--wood);box-shadow:0 6px 0 var(--wood-d),0 18px 30px -16px rgba(60,30,5,.5)}
 body.bz-theme .play-panel.pet-p{background:#FFF0F8;border-color:#8A4FE0;box-shadow:0 6px 0 #5E2FA8,0 18px 30px -16px rgba(60,20,90,.45)}
 @media (min-width:900px){
-  body.bz-theme .play{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
-  body.bz-theme .play-tabs{display:none}
-  body.bz-theme .play .play-panel[hidden]{display:block!important}
-  body.bz-theme .play-panel{position:relative}
-  body.bz-theme .pet-room{height:340px}
+  body.bz-theme .war-p{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:22px;align-items:start;
+    grid-template-areas:"top top" "me me" "boost boost" "map rank" "map rule";grid-template-rows:auto auto auto auto 1fr}
+  body.bz-theme .war-top{grid-area:top}
+  body.bz-theme .war-me{grid-area:me}
+  body.bz-theme .boost-bar{grid-area:boost}
+  body.bz-theme .war-map{grid-area:map;max-width:none;width:100%}
+  body.bz-theme .war-rank{grid-area:rank;align-self:start}
+  body.bz-theme .war-rule{grid-area:rule;align-self:start}
+}
 }
 
 /* ── 任務板標題 ── */
@@ -136,3 +140,16 @@ body.bz-theme .war-rank .wr-nm i{width:9px;height:9px}
 body.bz-theme .war-rank .wr-ld{font-size:12px}
 body.bz-theme .war-rank .wr-ld b{font-size:18px}
 body.bz-theme .war-rank .wr-nx{display:none}
+
+/* 右上角寵物：有新糖果顯示紅點 */
+.hud-pet{position:relative}
+.hud-pet .dot{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#E2231A;color:#fff;font-style:normal;font-size:12px;font-weight:700;line-height:17px;border:2px solid #fff;animation:feedPulse 1.2s ease-in-out infinite}
+/* 寵物區（點右上角寵物打開） */
+.pet-zone{position:fixed;inset:0;z-index:30;background:rgba(40,20,60,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;
+  padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+.pet-zone[hidden]{display:none}
+.pz-in{max-width:520px;margin:0 auto;animation:pop .3s cubic-bezier(.3,1.5,.5,1) both}
+.pz-bar{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.pz-bar button{border:3px solid #3E2512;background:#FFF2D2;color:#5A371D;border-radius:14px;padding:6px 14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #3E2512}
+.pz-bar b{color:#fff;font-size:20px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pet-zone .play-panel.pet-p{background:#FFF0F8;border:4px solid #8A4FE0;border-radius:24px;padding:12px;box-shadow:0 6px 0 #5E2FA8}
