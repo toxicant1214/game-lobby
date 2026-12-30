@@ -469,16 +469,27 @@
       keys.sort(function(a, b){ return (info[b].cover ? 1 : 0) - (info[a].cover ? 1 : 0); });
       if(keys.length){ pick = keys[0]; kind = "推薦新挑戰"; }
     }
+    var mine = Object.keys(info).filter(function(k){ return !gr || info[k].g.grade === gr; });
+    if(!pick){                            // 都玩過了：先推還沒全破、差最少關的
+      var half = mine.filter(function(k){ var c = cs[k]; return c && c.lv && c.n < c.lv; })
+        .sort(function(a, b){ return (cs[a].lv - cs[a].n) - (cs[b].lv - cs[b].n); });
+      if(half.length){ pick = half[0]; kind = "差一點就全破"; }
+    }
+    if(!pick && mine.length){             // 全部全破：推最久沒玩、玩最少次的，重玩也能拿旗
+      var g2 = mine.slice().sort(function(a, b){ return ((me.games[a] || {}).plays || 0) - ((me.games[b] || {}).plays || 0); });
+      pick = g2[0]; kind = "全部破關";
+    }
     if(!pick){ hero.hidden = true; return; }
     var i = info[pick], g = i.g, c = cs[pick], p = pr[pick];
     var sub = c && c.lv ? (c.n >= c.lv ? "已經全破！再玩一次拿佔領旗" : "已經過了 " + c.n + "/" + c.lv + " 關") : "還沒玩過，來挑戰看看！";
     if(p) sub = "再過 " + (p[1] - p[0]) + " 關，就能拿 1 面佔領旗！";
+    if(kind === "全部破關") sub = "你已經把" + (gr ? gr + "年級" : "所有") + "的遊戲全破了，好厲害！重玩一次也能再拿佔領旗！";
     hero.href = hrefOf(g); hero.hidden = false;
     hero.style.setProperty("--c", "#B5471B");
     hero.innerHTML = (i.cover ? '<img class="hero-art" src="' + i.cover + '" alt="">' : '<span class="hero-art qc-svg" style="--c:#B5471B">' + ((window.ART || (typeof ART !== "undefined" ? ART : {}))[g.art] || '') + '</span>') +
-      '<span class="hero-b"><span class="hero-k">' + (kind === "繼續闖關" ? "▶ 上次玩到這裡" : "✨ " + kind) + '</span><h3>' + esc(g.title) + '</h3><p>' + sub + '</p>' +
+      '<span class="hero-b"><span class="hero-k">' + (kind === "繼續闖關" ? "▶ 上次玩到這裡" : kind === "全部破關" ? "🏆 全部破關！" : kind === "差一點就全破" ? "🔥 差一點就全破" : "✨ " + kind) + '</span><h3>' + esc(g.title) + '</h3><p>' + sub + '</p>' +
       (c && c.lv && c.n < c.lv ? '<span class="qc-bar"><u style="--p:' + Math.round(c.n / c.lv * 100) + '%"></u></span>' : '') +
-      '<span class="hero-go">' + (kind === "繼續闖關" ? "繼續闖關 ▶" : "出發 ▶") + '</span></span>';
+      '<span class="hero-go">' + (kind === "繼續闖關" || kind === "差一點就全破" ? "繼續闖關 ▶" : kind === "全部破關" ? "再玩一次 ▶" : "出發 ▶") + '</span></span>';
   }
   var grid0 = document.getElementById("grid");
   if(grid0 && window.MutationObserver) new MutationObserver(function(){ decorate(); }).observe(grid0, { childList:true });
