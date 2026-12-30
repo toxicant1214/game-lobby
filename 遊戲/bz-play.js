@@ -64,7 +64,7 @@
   }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
   function $(id){ return document.getElementById(id); }
-  var COVER_V = "37b2791f";   // 封面圖版本，automation/bump-assets.py 會自動更新
+  var COVER_V = "999489bf";   // 封面圖版本，automation/bump-assets.py 會自動更新
   var info = {};                       // 遊戲代號 → { g, key, short, cover }
   GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp?v=" + COVER_V : "" }; });
   window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
@@ -109,6 +109,8 @@
 
 
   var me = null, war = null, timerT = null, toastT = null, goHref = "#grid";
+  var warPop = "";
+  var CASTLE = '<svg class="cs" viewBox="0 0 48 40" aria-hidden="true"><path d="M8 18h32v20H8z" fill="#F3E6CC" stroke="#5B3A1A" stroke-width="2"/><path d="M4 14h10v24H4zM34 14h10v24H34zM18 10h12v28H18z" fill="#FFF4DC" stroke="#5B3A1A" stroke-width="2"/><path d="M3 15L9 3l6 12zM33 15l6-12 6 12zM17 11l7-11 7 11z" fill="var(--k)" stroke="#5B3A1A" stroke-width="2" stroke-linejoin="round"/><path d="M21 38v-8a3 3 0 0 1 6 0v8z" fill="#7A4A1E"/><path d="M7 22h4M37 22h4M22 18h4" stroke="#5B3A1A" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
 
 
@@ -181,6 +183,9 @@
       (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '') + '</div>' +
       '<div class="war-hot">' + cdHtml() + leadHtml(rank, k) + '</div>' +
       '<a class="war-go" id="warGo" href="' + goHref + '"><span>開始冒險</span></a>' +
+      '<nav class="war-tabs" id="warTabs"></nav>' +
+      '<div class="war-btns"><button type="button" data-pop="rule"' + (warPop === "rule" ? ' class="on"' : '') + '>📖 怎麼玩</button><button type="button" data-pop="feed"' + (warPop === "feed" ? ' class="on"' : '') + '>📣 最新戰況</button></div>' +
+      '<div class="war-strip" id="warStrip"></div>' +
       (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>🚩 佔領旗 <strong id="warT">' + t + '</strong></span></div>' +
         '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！空地要接著自己班的地；別班的地在哪裡都能搶，要 ' + war.steal_cost + ' 面旗。' :
           (fin ? '現在玩完一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 面旗</b>！' : '玩完一個自己年級的遊戲，就能拿到 1 面佔領旗。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
@@ -196,7 +201,7 @@
         var ow = o[n], base = isBase(n), hit = canHit(n, o, k);
         return '<i class="hex' + (ow ? ' on' : '') + (base ? ' base' : '') + (hit ? ' hit' : '') + '" data-n="' + n + '" style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + HEX_W + '%;height:' + HEX_H + '%' + (ow ? ';--k:' + kcolor(ow) : '') + '">' + (ow && !base ? '<b>' + kname(ow).replace("班", "") + '</b>' : '') + '</i>';
       }).join("") +
-      (war.classes || []).map(function(c){ var p = CELLS[c.base]; return p ? '<span class="home" style="left:' + p[0] + '%;top:' + p[1] + '%;--k:' + kcolor(c.name) + '">' + kname(c.name).replace("班", "") + '</span>' : ''; }).join("") +
+      (war.classes || []).map(function(c){ var p = CELLS[c.base]; return p ? '<span class="home" style="left:' + p[0] + '%;top:' + p[1] + '%;--k:' + kcolor(c.name) + '">' + CASTLE + '<em>' + kname(c.name).replace("班", "") + '</em></span>' : ''; }).join("") +
       '<div class="war-toast" id="warToast" hidden></div></div>' +
       (function(){                       // 排名只留前三名一行（pi：九格排名太礙眼）
         var top = rank.filter(function(r){ return r.n > 0; }).slice(0, 3);
@@ -208,6 +213,9 @@
       })() +
       '';
     P.innerHTML = html;
+    P.classList.toggle("pop-rule", warPop === "rule"); P.classList.toggle("pop-feed", warPop === "feed");
+    P.querySelectorAll("[data-pop]").forEach(function(b){ b.onclick = function(){ warPop = warPop === b.dataset.pop ? "" : b.dataset.pop; drawWar(); }; });
+    drawScene();
     var d = $("warDemo"); if(d) d.onclick = startDemo;
     var bb = $("warBoost"); if(bb) bb.onclick = function(){ fakeBoost = { end: new Date(Date.now() + 30 * 60000).toISOString() }; drawWar(); };
     $("warMap").onclick = function(e){
@@ -223,6 +231,21 @@
       if(fin && !b) drawWar();            // 加倍時間結束
     }, 1000);
     startToast();
+  }
+  /* 電腦版主場景：上面年級書籤（跟下面的年級篩選同步），下面一排遊戲卡 */
+  function drawScene(){
+    var T = $("warTabs"), S = $("warStrip"), fg = $("f-grade"); if(!T || !S || !fg) return;
+    T.innerHTML = Array.prototype.map.call(fg.querySelectorAll("button"), function(b){
+      return '<button type="button" data-v="' + b.dataset.v + '"' + (b.getAttribute("aria-pressed") === "true" ? ' class="on"' : '') + '>' + esc(b.textContent) + '</button>';
+    }).join("");
+    T.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ var r = $("f-grade-" + b.dataset.v); if(r) r.click(); setTimeout(drawScene, 30); }; });
+    var cards = Array.prototype.filter.call(document.querySelectorAll("#grid .qc"), function(a){ return a.offsetParent !== null; }).slice(0, 5);
+    S.innerHTML = cards.map(function(a){
+      var img = a.querySelector(".qc-art"), h = a.querySelector("h2"), st = a.querySelector(".qc-st"), sub = a.querySelector(".qc-sub");
+      return '<a class="ws-c" href="' + a.getAttribute("href") + '">' + (img ? '<img src="' + img.getAttribute("src") + '" alt="">' : '') +
+        (st && st.textContent.trim() ? '<i class="' + st.className.replace("qc-st", "ws-st") + '">' + esc(st.textContent.trim()) + '</i>' : '') +
+        '<span class="ws-t"><small>' + (sub ? esc(sub.textContent) : '') + '</small><b>' + (h ? esc(h.textContent) : '') + '</b></span></a>';
+    }).join("") + '<a class="ws-c ws-more" href="#grid"><b>更多遊戲</b><span>▼</span></a>';
   }
   /* 「再過 ○ 關就能出兵」：這週玩到一半的遊戲，差最少的排前面 */
   function progHtml(){
