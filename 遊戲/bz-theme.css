@@ -231,3 +231,5 @@ body.bz-theme .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));ga
 }
 .qc .go::before{content:"";width:0;height:0;border-left:11px solid #5A371D;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
 @media (max-width:600px){ .qc .go::before{border-left-width:9px;border-top-width:6px;border-bottom-width:6px} }
+.hero{min-height:240px}
+.hero-art{object-position:center 35%}

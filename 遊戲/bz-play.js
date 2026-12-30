@@ -16,15 +16,15 @@
   };
   /* 每個遊戲的代號（和 bzLog 一樣）、地圖上的短名字、插圖 */
   var KEYS = {
-    "G3上國語:修辭魔法師小遊戲":["rhetoric","修辭魔法"],
+    "G3上國語:修辭魔法師小遊戲":["rhetoric","修辭魔法",1],
     "G3上國語:南一成語大冒險小遊戲":["idiomn3b","南一成語",1],
     "G3上社會:家庭稱謂小遊戲":["family","家庭稱謂",1],
-    "G3上社會:魔法防護罩大冒險小遊戲":["shield","防護罩"],
-    "G3上自然:植物大冒險小遊戲":["plants","植物"],
+    "G3上社會:魔法防護罩大冒險小遊戲":["shield","防護罩",1],
+    "G3上自然:植物大冒險小遊戲":["plants","植物",1],
     "G3上自然:溶解實驗室小遊戲":["dissolve","溶解實驗",1],
-    "G3上自然:磁力小遊戲":["force","磁力"],
-    "G3上自然:空氣小遊戲":["air","空氣和水"],
-    "G3上自然:認識動物大冒險小遊戲":["animal","動物"],
+    "G3上自然:磁力小遊戲":["force","磁力",1],
+    "G3上自然:空氣小遊戲":["air","空氣和水",1],
+    "G3上自然:認識動物大冒險小遊戲":["animal","動物",1],
     "G4上國語:南一成語大冒險小遊戲":["idiomn4","南一成語",1],
     "G4上國語:成語大冒險小遊戲":["idiom4","康軒成語",1],
     "G4上國語:文字星球探險記小遊戲":["wordplanet","文字星球",1],
@@ -68,7 +68,8 @@
   GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp" : "" }; });
   window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
   window.BZ_SHORT = function(g){ var k = KEYS[g.folder]; return k ? k[1] : g.title; };
-  window.BZ_COVER = function(g){ var k = KEYS[g.folder]; return k && k[2] ? "lobby-img/cover/" + k[0] + ".webp" : ""; };
+  var COVER_ONLY = { "G5上下社會:島嶼時光局小遊戲":"island", "邏輯:邏輯偵探小遊戲":"logic" };   // 沒有計分代號的遊戲也要有封面
+  window.BZ_COVER = function(g){ var k = KEYS[g.folder]; return k && k[2] ? "lobby-img/cover/" + k[0] + ".webp" : COVER_ONLY[g.folder] ? "lobby-img/cover/" + COVER_ONLY[g.folder] + ".webp" : ""; };
   function kname(n){ var m = /^G(\d)(.+)$/.exec(n || ""); return m ? (CN[+m[1]] || m[1]) + m[2] + "班" : n; }
   var PAL = ["#E23D3D","#F28A1D","#E8B400","#2FAF5A","#14A3A3","#2F7DE1","#6A4BE0","#B84FD6","#E0479E","#7A5230"];
   var CLS_ORDER = [];
