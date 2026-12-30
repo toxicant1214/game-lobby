@@ -9,9 +9,9 @@
   var PET = {
     stages: [            // 糖果累積到幾顆會進化（玩自己年級的遊戲，每過一關 1 顆，重複玩也算）
       { at: 0,   img: "pet0", name: "史萊姆寶寶" },
-      { at: 20,  img: "pet1", name: "彩虹史萊姆" },
-      { at: 60,  img: "pet2", name: "雷電史萊姆" },
-      { at: 120, img: "pet3", name: "史萊姆國王" }
+      { at: 10,  img: "pet1", name: "彩虹史萊姆" },   // 12 月一般孩子一週大約過 11～17 關 → 第一週就能進化
+      { at: 40,  img: "pet2", name: "雷電史萊姆" },   // 大約 3 週
+      { at: 100, img: "pet3", name: "史萊姆國王" }    // 大約 7 週（玩很多的孩子 3～4 週）
     ]
   };
   /* 每個遊戲的代號（和 bzLog 一樣）、地圖上的短名字、插圖 */
@@ -295,7 +295,7 @@
     hud.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ showTab(b.dataset.go); if(b.dataset.go === "war"){ var el = $("warP"); if(el) el.scrollIntoView({ behavior:"smooth", block:"start" }); } }; });
   }
   function fresh(){
-    var code = LS.get("bz_code"), seen = parseInt(LS.get("bz_candy_" + code), 10);
+    var code = LS.get("bz_code"), seen = parseInt(LS.get("bz_candy2_" + code), 10);
     return isNaN(seen) || !me ? 0 : Math.max(0, (me.candy || 0) - seen);
   }
   /* 遊戲卡片上的「再過 ○ 關出兵」 */
@@ -325,14 +325,14 @@
   }
   function stageOf(c){
     var s = 0; PET.stages.forEach(function(x, n){ if(c >= x.at) s = n; });
-    var key = "bz_pet_stage_" + LS.get("bz_code"), best = +LS.get(key) || 0;   // 進化過就不會退回去
+    var key = "bz_pet2_stage_" + LS.get("bz_code"), best = +LS.get(key) || 0;   // 進化過就不會退回去
     if(s > best) LS.set(key, s);
     return Math.max(s, best);
   }
   function drawPet(){
     var P = $("petP");
     if(!me){ P.innerHTML = '<p class="play-msg">連不上網路，等一下再試試。</p>'; return; }
-    var C = candy(), code = LS.get("bz_code"), seenK = "bz_candy_" + code;
+    var C = candy(), code = LS.get("bz_code"), seenK = "bz_candy2_" + code;
     var seen = parseInt(LS.get(seenK), 10);
     if(isNaN(seen)){ seen = C.total; LS.set(seenK, seen); }
     var fresh = Math.max(0, C.total - seen);
