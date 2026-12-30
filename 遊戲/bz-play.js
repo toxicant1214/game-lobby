@@ -64,12 +64,13 @@
   }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
   function $(id){ return document.getElementById(id); }
+  var COVER_V = "babbc7f5";   // 封面圖版本，automation/bump-assets.py 會自動更新
   var info = {};                       // 遊戲代號 → { g, key, short, cover }
-  GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp" : "" }; });
+  GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp?v=" + COVER_V : "" }; });
   window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
   window.BZ_SHORT = function(g){ var k = KEYS[g.folder]; return k ? k[1] : g.title; };
   var COVER_ONLY = { "G5上下社會:島嶼時光局小遊戲":"island", "邏輯:邏輯偵探小遊戲":"logic" };   // 沒有計分代號的遊戲也要有封面
-  window.BZ_COVER = function(g){ var k = KEYS[g.folder]; return k && k[2] ? "lobby-img/cover/" + k[0] + ".webp" : COVER_ONLY[g.folder] ? "lobby-img/cover/" + COVER_ONLY[g.folder] + ".webp" : ""; };
+  window.BZ_COVER = function(g){ var k = KEYS[g.folder], n = k && k[2] ? k[0] : COVER_ONLY[g.folder]; return n ? "lobby-img/cover/" + n + ".webp?v=" + COVER_V : ""; };
   function kname(n){ var m = /^G(\d)(.+)$/.exec(n || ""); return m ? (CN[+m[1]] || m[1]) + m[2] + "班" : n; }
   var PAL = ["#E23D3D","#F28A1D","#E8B400","#2FAF5A","#14A3A3","#2F7DE1","#6A4BE0","#B84FD6","#E0479E","#7A5230"];
   var CLS_ORDER = [];
@@ -411,7 +412,7 @@
     if(p) sub = "再過 " + (p[1] - p[0]) + " 關，就能拿 1 面佔領旗！";
     hero.href = hrefOf(g); hero.hidden = false;
     hero.style.setProperty("--c", "#B5471B");
-    hero.innerHTML = (i.cover ? '<img class="hero-art" src="' + i.cover + '" alt="">' : '<span class="hero-art qc-ph" style="--c:#B5471B"></span>') +
+    hero.innerHTML = (i.cover ? '<img class="hero-art" src="' + i.cover + '" alt="">' : '<span class="hero-art qc-svg" style="--c:#B5471B">' + ((window.ART || (typeof ART !== "undefined" ? ART : {}))[g.art] || '') + '</span>') +
       '<span class="hero-b"><span class="hero-k">' + (kind === "繼續闖關" ? "▶ 上次玩到這裡" : "✨ " + kind) + '</span><h3>' + esc(g.title) + '</h3><p>' + sub + '</p>' +
       (c && c.lv && c.n < c.lv ? '<span class="qc-bar"><u style="--p:' + Math.round(c.n / c.lv * 100) + '%"></u></span>' : '') +
       '<span class="hero-go">' + (kind === "繼續闖關" ? "繼續闖關 ▶" : "出發 ▶") + '</span></span>';
