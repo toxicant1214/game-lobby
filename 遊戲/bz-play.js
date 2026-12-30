@@ -157,7 +157,7 @@
       (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>🚩 佔領旗 <strong id="warT">' + t + '</strong></span></div>' +
         '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！搶別班的地要 ' + war.steal_cost + ' 面旗。' :
           (fin ? '現在玩完一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 面旗</b>！' : '玩完一個自己年級的遊戲，就能拿到 1 面佔領旗。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
-        : '<div class="war-me"><p>老師／家長可以按這裡<button class="war-demo" id="warDemo">試玩插旗</button>（只在這支手機演給你看，不會存）</p></div>') +
+        : '<div class="war-me"><p>用自己的代碼登入、而且分好班級，就能幫班上插旗。</p></div>') +
       '<div class="war-rule"><h4>怎麼玩？</h4>' +
         '<div class="wr-step"><i>🎮</i><p>玩完一個遊戲<br><b>得到 1 面佔領旗</b></p></div>' +
         '<div class="wr-step"><i>🚩</i><p>點地圖插旗<br><b>幫班上佔地</b></p></div>' +
