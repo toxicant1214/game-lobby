@@ -144,6 +144,30 @@
   function mmss(end){ var s = Math.max(0, Math.round((new Date(end) - Date.now()) / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function counts(o){ var c = {}; (war.classes || []).forEach(function(x){ c[x.name] = 0; }); Object.keys(o).forEach(function(n){ if(c[o[n]] != null) c[o[n]]++; }); return c; }
 
+  /* 本期倒數：天／時／分／秒 方塊，每秒跳（pi：倒數要視覺刺激一點） */
+  function cdParts(){
+    var ms = Math.max(0, new Date(war.week_end) - Date.now());
+    return [Math.floor(ms / 864e5), Math.floor(ms % 864e5 / 36e5), Math.floor(ms % 36e5 / 6e4), Math.floor(ms % 6e4 / 1000)];
+  }
+  function cdHtml(){
+    var p = cdParts(), last = new Date(war.week_end) - Date.now() < 864e5;
+    return '<div class="war-cd' + (last ? ' lastday' : '') + '"><span class="cd-l">' + (last ? '⏰ 最後一天！' : '⏳ 本期倒數') + '</span><div class="cd-t">' +
+      ['天','時','分','秒'].map(function(u, i){ return '<span class="cd-b"><b id="cd' + i + '">' + String(p[i]).padStart(2, "0") + '</b><i>' + u + '</i></span>'; }).join('') + '</div></div>';
+  }
+  function tickCd(){
+    var p = cdParts();
+    p.forEach(function(v, i){ var e = $("cd" + i); if(!e) return; var t = String(v).padStart(2, "0"); if(e.textContent !== t){ e.textContent = t; e.classList.remove("flip"); void e.offsetWidth; e.classList.add("flip"); } });
+  }
+  /* 實時冠軍：目前地最多的班（同分並列） */
+  function leadHtml(rank, k){
+    var top = rank.filter(function(r){ return r.n > 0 && r.place === 1; });
+    if(!top.length) return '<div class="war-lead none"><span class="ld-c">👑</span><div class="ld-b"><small>目前冠軍</small><b>還沒有人！</b><em>插下第一面旗，你們班就是冠軍</em></div></div>';
+    var mine = k && top.some(function(r){ return r.name === k; }), me = k && rank.filter(function(r){ return r.name === k; })[0];
+    var sub = mine ? '你們班領先中，守住它！' : me ? '你們班再搶 ' + (top[0].n - me.n + 1) + ' 塊地就超車！' : '';
+    return '<div class="war-lead' + (mine ? ' mine' : '') + '" style="--k:' + kcolor(top[0].name) + '"><span class="ld-c">👑</span><div class="ld-b"><small>目前冠軍</small><b>' +
+      top.map(function(r){ return kname(r.name); }).join('、') + (top.length > 1 ? ' 並列' : '') + '<span class="ld-n">' + top[0].n + ' 塊地</span></b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div></div>';
+  }
+
   function drawWar(){
     var P = $("warP");
     if(!war){ P.innerHTML = '<p class="play-msg">連不上網路，等一下再試試。</p>'; return; }
@@ -154,7 +178,8 @@
     var fin = boostNow();
     var html =
       '<div class="war-top"><h3>全校佔領戰<small>幫班上搶地，拿下冠軍！</small></h3>' +
-      (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '<div class="war-timer' + (new Date(war.week_end) - Date.now() < 864e5 ? ' lastday' : '') + '">' + (new Date(war.week_end) - Date.now() < 864e5 ? '⏰ 最後一天！' : '本期還剩') + '<b id="warLeft">' + left(war.week_end) + '</b></div>') + '</div>' +
+      (fin ? '<div class="war-timer final">🔥 加倍時間<b id="boostLeft">' + mmss(fin.end) + '</b></div>' : '') + '</div>' +
+      '<div class="war-hot">' + cdHtml() + leadHtml(rank, k) + '</div>' +
       (k ? '<div class="war-me" style="--k:' + kcolor(k) + '"><div class="row"><b>' + kname(k) + (demo ? '<em>老師試玩</em>' : '') + '</b><span>🚩 佔領旗 <strong id="warT">' + t + '</strong></span></div>' +
         '<p>' + (t >= war.empty_cost ? '點地圖上<b class="blink">閃閃的格子</b>插旗！空地要接著自己班的地；別班的地在哪裡都能搶，要 ' + war.steal_cost + ' 面旗。' :
           (fin ? '現在玩完一個自己年級的遊戲，可以拿到 <b class="blink">' + war.final_mult + ' 面旗</b>！' : '玩完一個自己年級的遊戲，就能拿到 1 面佔領旗。')) + '</p>' + progHtml() + (demo ? '<button class="war-demo" id="warBoost">看加倍時間的樣子</button>' : '') + '</div>'
@@ -191,7 +216,7 @@
     };
     clearInterval(timerT);
     timerT = setInterval(function(){
-      var e = $("warLeft"); if(e) e.textContent = left(war.week_end);
+      tickCd();
       var b = boostNow(); ["boostLeft","boostLeft2"].forEach(function(id){ var x = $(id); if(x && b) x.textContent = mmss(b.end); });
       if(fin && !b) drawWar();            // 加倍時間結束
     }, 1000);
