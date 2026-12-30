@@ -37,7 +37,8 @@ body.bz-theme .play-panel{background:var(--parch);border:4px solid var(--wood);b
 body.bz-theme .play-panel.pet-p{background:#FFF0F8;border-color:#8A4FE0;box-shadow:0 6px 0 #5E2FA8,0 18px 30px -16px rgba(60,20,90,.45)}
 @media (min-width:900px){
   body.bz-theme .war-p{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:22px;align-items:start;
-    grid-template-areas:"top top" "me me" "boost boost" "map rank" "map rule";grid-template-rows:auto auto auto auto 1fr}
+    grid-template-areas:"top top" "hot hot" "me me" "boost boost" "map rank" "map rule";grid-template-rows:auto auto auto auto auto 1fr}
+  body.bz-theme .war-hot{grid-area:hot}
   body.bz-theme .war-top{grid-area:top}
   body.bz-theme .war-me{grid-area:me}
   body.bz-theme .boost-bar{grid-area:boost}
@@ -277,4 +278,39 @@ body.bz-theme .war-rank.war-podium .wr-ld b{font-size:16px}
   body.bz-theme .war-rank.war-podium li,body.bz-theme .war-rank.war-podium li.mine{padding:3px 8px;font-size:13px;gap:3px}
   body.bz-theme .war-rank.war-podium .wr-n{font-size:12px}
   body.bz-theme .war-rank.war-podium .wr-ld b{font-size:14px}
+}
+/* ── 倒數方塊 + 實時冠軍（pi 12-30） ── */
+.war-hot{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 12px}
+@media (min-width:700px){.war-hot{grid-template-columns:1fr 1fr}}
+.war-cd{background:linear-gradient(135deg,#5A3418,#3B2010);border-radius:18px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 0 #26140A,inset 0 0 0 2px rgba(255,210,120,.25)}
+.war-cd .cd-l{color:#FFD36B;font-weight:700;font-size:15px;white-space:nowrap}
+.war-cd .cd-t{display:flex;gap:6px}
+.cd-b{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cd-b b{display:block;min-width:44px;padding:4px 4px 3px;border-radius:10px;text-align:center;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;color:#3B2010;
+  background:linear-gradient(#FFF6DA 0 49%,#F2DFAE 51% 100%);box-shadow:0 3px 0 #B8873A,inset 0 -1px 0 rgba(0,0,0,.08);position:relative}
+.cd-b b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(90,52,24,.25)}
+.cd-b i{font-style:normal;font-size:11px;color:#F2D9AE}
+.cd-b b.flip{animation:cdFlip .45s ease-out}
+@keyframes cdFlip{0%{transform:rotateX(90deg);filter:brightness(1.3)}60%{transform:rotateX(-12deg)}100%{transform:none}}
+.war-cd.lastday{background:linear-gradient(135deg,#C8191A,#7E0E0E);animation:cdShake 2.4s ease-in-out infinite}
+.war-cd.lastday .cd-b b{color:#B5141A}
+@keyframes cdShake{0%,86%,100%{transform:none}88%{transform:translateX(-3px) rotate(-.6deg)}92%{transform:translateX(3px) rotate(.6deg)}96%{transform:translateX(-2px)}}
+.war-lead{position:relative;overflow:hidden;border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,#FFE27A,#FFB43B 55%,#FF8A2B);box-shadow:0 4px 0 #C9731E;color:#5A2E08}
+.war-lead::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 45%,transparent 60%);transform:translateX(-100%);animation:ldShine 3.2s ease-in-out infinite}
+@keyframes ldShine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.war-lead .ld-c{font-size:38px;line-height:1;filter:drop-shadow(0 3px 0 rgba(150,70,0,.35));animation:ldBounce 1.6s ease-in-out infinite}
+@keyframes ldBounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-5px) rotate(6deg)}}
+.war-lead .ld-b{display:flex;flex-direction:column;min-width:0;position:relative}
+.war-lead small{font-size:12px;font-weight:700;letter-spacing:.15em;color:#8A4A10}
+.war-lead b{font-size:24px;line-height:1.15;color:var(--k,#5A2E08);text-shadow:0 2px 0 #fff;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.war-lead .ld-n{font-size:14px;color:#6B3A0C;text-shadow:none;background:rgba(255,255,255,.6);border-radius:999px;padding:1px 9px}
+.war-lead em{font-style:normal;font-size:13px;font-weight:700;color:#7A3B06}
+.war-lead.mine{box-shadow:0 4px 0 #C9731E,0 0 0 3px #fff,0 0 18px 4px rgba(255,190,60,.8)}
+.war-lead.none{background:linear-gradient(135deg,#FFF3C8,#FFE08A);box-shadow:0 4px 0 #D9AE4E}
+.war-lead.none b{color:#8A5A10}
+@media (max-width:600px){
+  .war-cd{padding:8px 10px}.war-cd .cd-l{font-size:13px}
+  .cd-b b{min-width:36px;font-size:21px}
+  .war-lead b{font-size:21px}.war-lead .ld-c{font-size:32px}
 }
