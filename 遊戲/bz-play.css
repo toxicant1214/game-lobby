@@ -150,3 +150,8 @@
 .pet-img.evolve{animation:petEvo 1.3s ease-in-out}
 @keyframes petEvo{0%{filter:brightness(1)}30%{transform:translate(-50%,-10px) scale(.7);filter:brightness(3) saturate(0)}60%{transform:translate(-50%,-20px) scale(1.25);filter:brightness(2.4)}100%{transform:translate(-50%,0) scale(1);filter:brightness(1)}}
 .stages{flex-wrap:wrap;row-gap:8px}
+/* 太久沒餵：變灰、垂頭、慢慢晃 */
+.pet-img.starving{filter:grayscale(.75) brightness(.92) drop-shadow(0 10px 6px rgba(80,40,120,.25));animation:petSad 3.4s ease-in-out infinite}
+@keyframes petSad{50%{transform:translate(-50%,6px) scale(1.06,.9)}}
+.hud-pet.starving .hp-ic img{filter:grayscale(.8)}
+.hud-pet.starving::after{content:"😢";position:absolute;left:-6px;top:-8px;font-size:16px}
