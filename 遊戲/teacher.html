@@ -228,10 +228,12 @@ function worldOrder(w){ if(w === 'boss') return 999; const m = /(\d+)/.exec(w); 
 /* ===== 年級 ===== */
 const CN = { '三':3, '四':4, '五':5, '六':6 };
 function gameGrade(title){ const m = /（([三四五六])(上|下|年級)/.exec(title || ''); return m ? CN[m[1]] : null; }
+/* 開給別的年級也能玩的遊戲（和首頁 GAMES 的 also、game_levels.also_grades 一樣） */
+const ALSO = { dissolve:[4] };
 function classGrade(c){ const m = /^G(\d)/i.exec(c || ''); return m ? +m[1] : null; }
 function gradeGames(c){
   const g = classGrade(c);
-  const list = Object.values(GAMES).filter(x => g ? gameGrade(x.title) === g : true);
+  const list = Object.values(GAMES).filter(x => g ? gameGrade(x.title) === g || (ALSO[x.game] || []).includes(g) : true);
   return list.sort((a,b) => a.title.localeCompare(b.title, 'zh-Hant'));
 }
 
