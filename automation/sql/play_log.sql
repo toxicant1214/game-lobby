@@ -47,6 +47,7 @@ insert into public.game_levels(game, title, levels) values
   ('idiomn3b', '成語大冒險 南一版 L7～12（三上國語）', 5),
   ('idiomk6b', '成語大冒險 康軒版 L7～12（六上國語）', 5),
   ('twtime',   '台灣時光探險隊（五年級社會）',      41),  -- 每完成一章記一筆
+  ('island',   '島嶼時光局（五年級社會）',          83),  -- 77 個故事單元＋6 個年代總複習，bz-island.js 每完成一個記一筆
   ('festival', '超級節慶大冒險（四上社會）',        7),
   ('animal',   '認識動物大冒險（三上自然）',        4),
   ('shield',   '魔法防護罩大冒險（三上社會）',      45),

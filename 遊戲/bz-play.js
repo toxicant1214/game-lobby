@@ -41,6 +41,7 @@
     "G4上自然:水生植物小遊戲":["aquatic","水生植物",1],
     "G4上自然:聲光探險隊小遊戲":["soundlight","聲光",1],
     "G5上下社會:台灣時光探險隊小遊戲":["twtime","台灣時光",1],
+    "G5上下社會:島嶼時光局小遊戲":["island","島嶼時光",1],
     "G5上國語:我翰成語百萬挑戰小遊戲":["idiomnm5","成語夜市",1],
     "G5上國語:我翰語詞百萬挑戰小遊戲":["wordnm5","語詞挑戰",1],
     "G5上數學:因倍數小遊戲":["yb","因倍數",1],
@@ -73,7 +74,7 @@
   GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp?v=" + COVER_V : "" }; });
   window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
   window.BZ_SHORT = function(g){ var k = KEYS[g.folder]; return k ? k[1] : g.title; };
-  var COVER_ONLY = { "G5上下社會:島嶼時光局小遊戲":"island", "邏輯:邏輯偵探小遊戲":"logic" };   // 沒有計分代號的遊戲也要有封面
+  var COVER_ONLY = { "邏輯:邏輯偵探小遊戲":"logic" };   // 沒有計分代號的遊戲也要有封面
   window.BZ_COVER = function(g){ var k = KEYS[g.folder], n = k && k[2] ? k[0] : COVER_ONLY[g.folder]; return n ? "lobby-img/cover/" + n + ".webp?v=" + COVER_V : ""; };
   function kname(n){ var m = /^G(\d)(.+)$/.exec(n || ""); return m ? m[1] + m[2] + "班" : n; }
   var PAL = ["#E23D3D","#F28A1D","#E8B400","#2FAF5A","#14A3A3","#2F7DE1","#6A4BE0","#B84FD6","#E0479E","#7A5230"];
