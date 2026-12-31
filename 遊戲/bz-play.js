@@ -422,7 +422,7 @@
       (code ? '<div class="hud-stats">' +
         (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + (isChamp(k) ? '👑 ' : '') + kname(k) + '</span>' : '') +
         (war && war.me ? '<button class="hud-s" data-go="war" title="佔領旗">🚩 <b>' + war.me.left + '</b></button>' : '') +
-        '<button class="hud-pet' + (fresh() ? ' hungry' : '') + (petGlow ? ' glow' : '') + '" data-go="pet" title="我的寵物"><span class="hp-ic"><img src="lobby-img/' + st.img + '.webp" alt=""></span><span class="hp-t">我的寵物</span>' + (fresh() ? '<i class="dot">' + fresh() + '</i>' : '') + '</button>' +
+        '<button class="hud-pet' + (fresh() ? ' hungry' : '') + (starving() ? ' starving' : '') + (petGlow ? ' glow' : '') + '" data-go="pet" title="我的寵物"><span class="hp-ic"><img src="lobby-img/' + st.img + '.webp" alt=""></span><span class="hp-t">我的寵物</span>' + (fresh() ? '<i class="dot">' + fresh() + '</i>' : '') + '</button>' +
       '</div>' : '');
     hud.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ showTab(b.dataset.go); if(b.dataset.go === "war"){ var el = $("warP"); if(el) el.scrollIntoView({ behavior:"smooth", block:"start" }); } }; });
   }
@@ -445,7 +445,7 @@
     sayT = setTimeout(petChat, 22000 + Math.random() * 10000);
     if(!me || !LS.get("bz_code") || document.hidden) return;
     var f = fresh(), C = me.candy || 0;
-    var lines = f ? ["有 " + f + " 顆糖果！快來餵我～", "點我餵糖果！🍬"]
+    var lines = starving() ? ["好餓…好幾天沒吃東西了😢", "快來餵我…我沒力氣了"] : f ? ["有 " + f + " 顆糖果！快來餵我～", "點我餵糖果！🍬"]
       : C === 0 ? ["我肚子餓了～", "去闖關幫我拿糖果！", "點我看看我～"]
       : ["過關就有糖果喔！", "我好想長大～", "點我看看我～"];
     hudSay(lines[Math.floor(Math.random() * lines.length)]);
@@ -494,6 +494,13 @@
     return me ? Math.min(n, me.candy || 0) : n;
   }
   function fresh(){ return me ? Math.max(0, (me.candy || 0) - fed()) : 0; }
+  /* 太久沒餵會變餓、沒精神（pi 2026-12-31）；不會退化，餵一顆就恢復 */
+  var HUNGRY_DAYS = 3;
+  function starving(){
+    var k = "bz_pet_fedat_" + LS.get("bz_code"), t = +LS.get(k);
+    if(!t){ LS.set(k, Date.now()); return false; }
+    return Date.now() - t > HUNGRY_DAYS * 864e5;
+  }
   /* 這個遊戲算不算這個年級的（also：開給別的年級也能拿旗） */
   function forGr(g, gr){ return g.grade === gr || (g.also || []).indexOf(gr) >= 0; }
   /* 遊戲卡片上的「再過 ○ 關出兵」 */
@@ -575,10 +582,11 @@
     var total = me.candy || 0, ate = fed(), left = total - ate;
     var name = (LS.get("bz_name") || "");
     var s = stageOf(ate), st = PET.stages[s];
-    var say = left ? "你有 " + left + " 顆糖果！一顆一顆餵我～" : total === 0 ? "肚子好餓…去闖關幫我拿糖果！" : "吃飽了！再去闖關拿糖果～";
+    var hun = starving();
+    var say = hun ? (left ? "好餓…好幾天沒吃東西了，快餵我😢" : "好餓…去闖關幫我拿糖果😢") : left ? "你有 " + left + " 顆糖果！一顆一顆餵我～" : total === 0 ? "肚子好餓…去闖關幫我拿糖果！" : "吃飽了！再去闖關拿糖果～";
     P.innerHTML =
       '<div class="pet-room" id="petRoom"><div class="glow"></div><div class="pet-bubble" id="petSay">' + esc(say) + '</div>' +
-      '<img class="pet-img" id="petImg" src="lobby-img/' + st.img + '.webp" alt="' + st.name + '">' +
+      '<img class="pet-img' + (hun ? ' starving' : '') + '" id="petImg" src="lobby-img/' + st.img + '.webp" alt="' + st.name + '">' +
       '<div class="pet-name"><span id="petNm">' + st.name + '</span><small>' + (name ? esc(name) + "的寵物・" : "") + '吃了 <b id="petAte">' + ate + '</b> 顆糖果</small></div>' +
       '<div class="pet-bag" id="petBag" title="還沒餵的糖果">🍬<b id="petLeft">' + left + '</b></div>' +
       '<button class="pet-feed" id="petFeed"></button></div>' +
@@ -612,7 +620,7 @@
       room.appendChild(c);
       setTimeout(function(){
         c.remove(); busy = false;
-        LS.set(seenK, ate + 1);
+        LS.set(seenK, ate + 1); LS.set("bz_pet_fedat_" + code, Date.now()); img.classList.remove("starving");
         img.classList.remove("eat"); void img.offsetWidth; img.classList.add("eat");
         hearts(1);
         var after = stageOf(ate + 1);
