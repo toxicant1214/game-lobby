@@ -7,11 +7,15 @@
 
   /* ===== 規則設定（要調整改這裡） ===== */
   var PET = {
-    stages: [            // 糖果累積到幾顆會進化（玩自己年級的遊戲，每過一關 1 顆，重複玩也算）
+    stages: [            // 「餵」了幾顆糖果會進化（過關拿糖果先存著，要孩子自己點「餵牠」才會長大）
       { at: 0,   img: "pet0", name: "史萊姆寶寶" },
-      { at: 10,  img: "pet1", name: "彩虹史萊姆" },   // 12 月一般孩子一週大約過 11～17 關 → 第一週就能進化
-      { at: 40,  img: "pet2", name: "雷電史萊姆" },   // 大約 3 週
-      { at: 100, img: "pet3", name: "史萊姆國王" }    // 大約 7 週（玩很多的孩子 3～4 週）
+      { at: 10,  img: "pet1", name: "彩虹史萊姆" },   // 12 月一般孩子一週大約過 11～17 關
+      { at: 25,  img: "pet4", name: "冰晶史萊姆" },
+      { at: 45,  img: "pet2", name: "雷電史萊姆" },
+      { at: 70,  img: "pet5", name: "火焰史萊姆" },
+      { at: 100, img: "pet6", name: "星空史萊姆" },
+      { at: 140, img: "pet7", name: "史萊姆騎士" },
+      { at: 200, img: "pet3", name: "史萊姆國王" }    // 大約 3 個月
     ]
   };
   /* 每個遊戲的代號（和 bzLog 一樣）、地圖上的短名字、插圖 */
@@ -64,7 +68,7 @@
   }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
   function $(id){ return document.getElementById(id); }
-  var COVER_V = "6e51cfd3";   // 封面圖版本，automation/bump-assets.py 會自動更新
+  var COVER_V = "a6e66ea8";   // 封面圖版本，automation/bump-assets.py 會自動更新
   var info = {};                       // 遊戲代號 → { g, key, short, cover }
   GAMES.forEach(function(g){ var k = KEYS[g.folder]; if(k) info[k[0]] = { g:g, key:k[0], short:k[1], cover: k[2] ? "lobby-img/cover/" + k[0] + ".webp?v=" + COVER_V : "" }; });
   window.BZ_KEY = function(g){ var k = KEYS[g.folder]; return k ? k[0] : ""; };
@@ -413,7 +417,7 @@
   function drawHud(){
     var code = LS.get("bz_code");
     var k = me && me.klass && /^G\d/.test(me.klass) ? me.klass : "";
-    var C = candy(), st = PET.stages[stageOf(C.total)];
+    var st = PET.stages[stageOf(fed())];
     hud.innerHTML = '<div class="hud-logo"><img class="hl-img" src="lobby-img/skin/logo.webp" alt="倍思學院"><span class="hl-t"><small>倍思學院</small><b>遊戲書房</b></span></div>' +
       (code ? '<div class="hud-stats">' +
         (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + (isChamp(k) ? '👑 ' : '') + kname(k) + '</span>' : '') +
@@ -483,10 +487,13 @@
     }
     setTimeout(function(){ hudSay("過關拿到 " + n + " 顆糖果！快來餵我～", 5000); }, m * 140 + 950);
   }
-  function fresh(){
-    var code = LS.get("bz_code"), seen = parseInt(LS.get("bz_candy2_" + code), 10);
-    return isNaN(seen) || !me ? 0 : Math.max(0, (me.candy || 0) - seen);
+  /* 已經餵進肚子的糖果（bz_candy2_＝餵過幾顆）；還沒餵的＝拿到的 − 餵過的 */
+  function fed(){
+    var code = LS.get("bz_code"), n = parseInt(LS.get("bz_candy2_" + code), 10);
+    if(isNaN(n)) n = 0;
+    return me ? Math.min(n, me.candy || 0) : n;
   }
+  function fresh(){ return me ? Math.max(0, (me.candy || 0) - fed()) : 0; }
   /* 這個遊戲算不算這個年級的（also：開給別的年級也能拿旗） */
   function forGr(g, gr){ return g.grade === gr || (g.also || []).indexOf(gr) >= 0; }
   /* 遊戲卡片上的「再過 ○ 關出兵」 */
@@ -555,56 +562,84 @@
   if(grid0 && window.MutationObserver) new MutationObserver(function(){ decorate(); }).observe(grid0, { childList:true });
 
   /* ===== 寵物 ===== */
-  function candy(){
-    if(!me) return { total:0, list:[] };
-    var list = Object.keys(me.games).map(function(k){ return { k:k, n: me.games[k].plays || 0 }; })
-      .filter(function(x){ return x.n > 0; }).sort(function(a, b){ return b.n - a.n; });
-    return { total: me.candy || 0, list:list };
-  }
   function stageOf(c){
     var s = 0; PET.stages.forEach(function(x, n){ if(c >= x.at) s = n; });
-    var key = "bz_pet2_stage_" + LS.get("bz_code"), best = +LS.get(key) || 0;   // 進化過就不會退回去
+    var key = "bz_pet3_stage_" + LS.get("bz_code"), best = +LS.get(key) || 0;   // 餵到進化過就不會退回去（pet3：只算真的餵過的）
     if(s > best) LS.set(key, s);
     return Math.max(s, best);
   }
   function drawPet(){
     var P = $("petP");
     if(!me){ P.innerHTML = '<p class="play-msg">連不上網路，等一下再試試。</p>'; return; }
-    var C = candy(), code = LS.get("bz_code"), seenK = "bz_candy2_" + code;
-    var seen = parseInt(LS.get(seenK), 10);
-    if(isNaN(seen)){ seen = C.total; LS.set(seenK, seen); }
-    var fresh = Math.max(0, C.total - seen);
-    var shown = seen > C.total ? C.total : seen;          // 被清掉紀錄時跟著變少
-    var s = stageOf(shown), st = PET.stages[s], nx = PET.stages[s + 1];
-    var name = (LS.get("bz_name") || "") ;
-    var say = fresh ? "哇！有 " + fresh + " 顆新糖果，快餵我～" : C.total === 0 ? "肚子好餓…去闖關幫我拿糖果！" : nx ? "再 " + (nx.at - shown) + " 顆糖果，我就會進化喔！" : "我是最強的史萊姆國王！";
+    var code = LS.get("bz_code"), seenK = "bz_candy2_" + code;
+    var total = me.candy || 0, ate = fed(), left = total - ate;
+    var name = (LS.get("bz_name") || "");
+    var s = stageOf(ate), st = PET.stages[s];
+    var say = left ? "你有 " + left + " 顆糖果！一顆一顆餵我～" : total === 0 ? "肚子好餓…去闖關幫我拿糖果！" : "吃飽了！再去闖關拿糖果～";
     P.innerHTML =
       '<div class="pet-room" id="petRoom"><div class="glow"></div><div class="pet-bubble" id="petSay">' + esc(say) + '</div>' +
       '<img class="pet-img" id="petImg" src="lobby-img/' + st.img + '.webp" alt="' + st.name + '">' +
-      '<div class="pet-name">' + st.name + '<small>' + (name ? esc(name) + "的寵物・" : "") + '吃了 ' + shown + ' 顆糖果</small></div>' +
-      '<button class="pet-feed" id="petFeed"' + (fresh ? "" : " disabled") + '>' + (fresh ? "餵牠 🍬×" + fresh : "沒有糖果了") + '</button></div>' +
-      '<div class="pet-evo"><h4 id="petEvoH">' + (nx ? "再 " + (nx.at - shown) + " 顆糖果，就會進化！" : "已經是最終型態了！") + '</h4>' +
-      '<div class="bar"><i id="petBar" style="width:' + (nx ? Math.max(0, Math.min(100, (shown - st.at) / (nx.at - st.at) * 100)) : 100) + '%"></i></div>' +
-      '<p>玩自己年級的遊戲，每過一關就有 1 顆糖果，重複玩也算！</p>' +
-      '<div class="stages">' + PET.stages.map(function(x, n){
+      '<div class="pet-name"><span id="petNm">' + st.name + '</span><small>' + (name ? esc(name) + "的寵物・" : "") + '吃了 <b id="petAte">' + ate + '</b> 顆糖果</small></div>' +
+      '<div class="pet-bag" id="petBag" title="還沒餵的糖果">🍬<b id="petLeft">' + left + '</b></div>' +
+      '<button class="pet-feed" id="petFeed"></button></div>' +
+      '<div class="pet-evo"><h4 id="petEvoH"></h4><div class="bar"><i id="petBar"></i></div>' +
+      '<p>過關拿到的糖果會先放進糖果袋，要<b>點「餵牠」</b>一顆一顆餵，寵物才會長大！（按住可以連續餵）</p>' +
+      '<div class="stages" id="petStages"></div></div>';
+    function paint(){
+      var ate = fed(), left = Math.max(0, total - ate), s = stageOf(ate), st = PET.stages[s], nx = PET.stages[s + 1];
+      $("petAte").textContent = ate; $("petLeft").textContent = left; $("petNm").textContent = st.name;
+      $("petBag").classList.toggle("empty", !left);
+      var f = $("petFeed"); f.disabled = !left; f.innerHTML = left ? "餵牠 🍬" : "沒有糖果了";
+      $("petEvoH").textContent = nx ? "再餵 " + (nx.at - ate) + " 顆，就會進化！" : "已經是最終型態了！";
+      $("petBar").style.width = (nx ? Math.max(0, Math.min(100, (ate - st.at) / (nx.at - st.at) * 100)) : 100) + "%";
+      $("petStages").innerHTML = PET.stages.map(function(x, n){
         return '<div class="' + (n <= s ? (n === s ? "now" : "") : "lock") + '"><img src="lobby-img/' + x.img + '.webp" alt="">' + (n <= s ? x.name : "？？？") + '<small>' + x.at + ' 顆</small></div>';
-      }).join("") + '</div></div>' +
-      '';
+      }).join("");
+    }
+    paint();
     $("petImg").onclick = function(){ hearts(2); };
-    $("petFeed").onclick = function(){
-      if(!fresh) return;
-      var before = stageOf(shown);
-      LS.set(seenK, C.total);
-      var img = $("petImg"); img.classList.remove("eat"); void img.offsetWidth; img.classList.add("eat");
-      hearts(Math.min(8, fresh + 2));
-      var after = stageOf(C.total);
+    var holdT = null, busy = false;
+    function feedOne(){
+      if(busy) return false;
+      var ate = fed(); if(ate >= total){ stopHold(); return false; }
+      busy = true;
+      var before = stageOf(ate), btn = $("petFeed"), img = $("petImg"), room = $("petRoom");
+      var c = document.createElement("span"); c.className = "feed-candy"; c.textContent = "🍬";
+      var rb = room.getBoundingClientRect(), bb = btn.getBoundingClientRect(), ib = img.getBoundingClientRect();
+      c.style.left = (bb.left - rb.left + bb.width / 2 - 14) + "px"; c.style.top = (bb.top - rb.top - 10) + "px";
+      c.style.setProperty("--dx", (ib.left + ib.width / 2 - bb.left - bb.width / 2) + "px");
+      c.style.setProperty("--dy", (ib.top + ib.height * .45 - bb.top + 10) + "px");
+      room.appendChild(c);
       setTimeout(function(){
-        drawPet(); drawHud();
-        var say = $("petSay");
-        if(say) say.textContent = after > before ? "🎉 我進化成「" + PET.stages[after].name + "」了！" : "好好吃！謝謝你～";
-        if(after > before) hearts(10);
-      }, 950);
-    };
+        c.remove(); busy = false;
+        LS.set(seenK, ate + 1);
+        img.classList.remove("eat"); void img.offsetWidth; img.classList.add("eat");
+        hearts(1);
+        var after = stageOf(ate + 1);
+        paint(); drawHud();
+        var sayEl = $("petSay");
+        if(after > before){
+          stopHold();
+          img.classList.add("evolve");
+          setTimeout(function(){ img.src = "lobby-img/" + PET.stages[after].img + ".webp"; img.alt = PET.stages[after].name; }, 450);
+          setTimeout(function(){ img.classList.remove("evolve"); }, 1300);
+          sayEl.textContent = "🎉 我進化成「" + PET.stages[after].name + "」了！"; hearts(12);
+        } else {
+          var l = total - ate - 1;
+          sayEl.textContent = l ? ["好好吃！", "嗯～甜甜的！", "還要還要！", "謝謝你～", "我長大一點了！"][(ate + 1) % 5] : "吃飽飽了！謝謝你～";
+        }
+      }, 420);
+      return true;
+    }
+    function stopHold(){ clearInterval(holdT); holdT = null; }
+    var btn = $("petFeed");
+    btn.addEventListener("pointerdown", function(e){
+      if(btn.disabled) return; e.preventDefault();
+      feedOne(); stopHold();
+      holdT = setInterval(feedOne, 480);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){ btn.addEventListener(ev, stopHold); });
+    btn.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); feedOne(); } });
   }
   function hearts(n){
     var room = $("petRoom"); if(!room) return;
