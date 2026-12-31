@@ -314,7 +314,15 @@
       });
     }catch(e){}
   }
-  function say(msg){ toast("⚠️ " + esc(String(msg).replace(/兵力/g, "佔領旗").replace(/出兵/g, "插旗"))); var t = $("warToast"); if(t) t.classList.add("warn"); }
+  var warnMsg = null;   // 提醒要撐過地圖重畫（插旗失敗後會重新載入地圖）
+  function say(msg){ warnMsg = { html: "⚠️ " + esc(String(msg).replace(/兵力/g, "佔領旗").replace(/出兵/g, "插旗")), until: Date.now() + 4500 }; showWarn(); }
+  function showWarn(){
+    var t = $("warToast"); if(!t || !warnMsg) return false;
+    var left = warnMsg.until - Date.now(); if(left <= 0){ warnMsg = null; return false; }
+    clearInterval(toastT); t.hidden = false; t.innerHTML = warnMsg.html; t.classList.add("warn");
+    toastT = setTimeout(function(){ warnMsg = null; startToast(); }, left);
+    return true;
+  }
   function toast(html){
     clearInterval(toastT);
     var t = $("warToast"); if(!t) return;
@@ -349,6 +357,7 @@
   }
   function startToast(){
     clearInterval(toastT);
+    if(showWarn()) return;
     var w = $("warToast"); if(w) w.classList.remove("warn");
     var mv = war.moves || [], t = $("warToast"); if(!t) return;
     if(!mv.length){ t.hidden = false; t.innerHTML = '📣 這一期地圖還是空的，快去插第一面旗！'; return; }
