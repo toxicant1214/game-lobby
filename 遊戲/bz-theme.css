@@ -755,3 +755,6 @@ body.bz-theme .war-p .war-map .war-toast.warn{display:block!important;position:a
   body.bz-theme .war-p .boost-bar{grid-area:boost!important;align-self:start;justify-self:stretch;margin:12px 0 0;font-size:15px;padding:8px 12px}
 }
 body.bz-theme .quest-title small{margin-left:10px}
+/* 2026-12-31 pi：格子縮小一點、地變多（75 → 121 格），城堡跟著小一點 */
+body.bz-theme .home{width:11.5%}
+.hex b{font-size:clamp(7px,1.35vw,11px)}
