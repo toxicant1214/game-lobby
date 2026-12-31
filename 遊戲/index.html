@@ -417,7 +417,7 @@ const GAMES = [
   { folder:"G3上社會:魔法防護罩大冒險小遊戲", file:"index.html", grade:3, term:"上", subject:"社會",
     title:"魔法防護罩大冒險", en:"CLIPEUS MAGICUS", unit:"115上 身體紅綠燈", levels:"5 關",
     desc:"用蠟筆塗出身體紅綠燈、看漫畫判斷可以不可以、分辨不好笑的笑話、反霸凌，最後守護你我他。", art:"shield" },
-  { folder:"G3上自然:溶解實驗室小遊戲", file:"index.html", grade:3, term:"上", subject:"自然",
+  { folder:"G3上自然:溶解實驗室小遊戲", file:"index.html", grade:3, also:[4], term:"上", subject:"自然",
     title:"溶解實驗室", en:"SOLUTIO", unit:"115上 翰林 奇妙的溶解", levels:"5 個世界＋魔王關",
     desc:"量水、畫圈攪拌 6 杯粉末、一匙一匙加到飽和、比賽快攪慢攪和冷水熱水，最後打倒混濁怪。", art:"beaker" },
   { folder:"G4上國語:文字星球探險記小遊戲", file:"index.html", grade:4, term:"上", subject:"國語",
@@ -554,12 +554,15 @@ function card(g, i){
 }
 /* 依年級分區，區內依科目排（國語→數學→自然→社會…），同科目照加入順序 */
 function render(){
-  const list = GAMES.filter(g => (state.subject==='all'||g.subject===state.subject) && (state.grade==='all'||!g.grade||String(g.grade)===state.grade));
+  /* also:[4] = 開給別的年級也能玩、也能拿旗；選那個年級時放進那個年級區 */
+  const inG = g => String(g.grade)===state.grade || (g.also||[]).some(a=>String(a)===state.grade);
+  const sg = g => state.grade!=='all' && g.grade && String(g.grade)!==state.grade ? +state.grade : g.grade;
+  const list = GAMES.filter(g => (state.subject==='all'||g.subject===state.subject) && (state.grade==='all'||!g.grade||inG(g)));
   const so = s => { const k = SUBJ_ORDER.indexOf(s); return k < 0 ? 99 : k; };
-  const grades = [...new Set(list.map(g=>g.grade))].sort((a,b)=>(a||99)-(b||99));
+  const grades = [...new Set(list.map(sg))].sort((a,b)=>(a||99)-(b||99));
   let i = 0;
   grid.innerHTML = list.length ? grades.map(gr => {
-    const gs = list.filter(g=>g.grade===gr).sort((a,b)=> so(a.subject)-so(b.subject) || GAMES.indexOf(a)-GAMES.indexOf(b));
+    const gs = list.filter(g=>sg(g)===gr).sort((a,b)=> so(a.subject)-so(b.subject) || GAMES.indexOf(a)-GAMES.indexOf(b));
     const name = gr ? (CN[gr]||gr) + '年級' : '不分年級';
     return `<section class="sec" style="--sc:${GRADE_C[gr]||'#6C5CE7'}">
       <h2 class="sec-h"><span class="n">${gr ? (CN[gr]||gr) : '★'}</span>${name}<small>${gs.length} 個遊戲</small></h2>
@@ -746,7 +749,7 @@ grid.addEventListener('keydown', e=>{
 }, true);
 </script>
 <script src="./bz-app.js?v=fac1e7ec"></script>
-<script src="bz-play.js?v=dcad12dd"></script>
+<script src="bz-play.js?v=379e2dd8"></script>
 <script>render(); if(window.bzPlay && bzPlay.decorate) bzPlay.decorate();</script>
 </body>
 </html>

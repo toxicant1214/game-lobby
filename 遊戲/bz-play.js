@@ -487,6 +487,8 @@
     var code = LS.get("bz_code"), seen = parseInt(LS.get("bz_candy2_" + code), 10);
     return isNaN(seen) || !me ? 0 : Math.max(0, (me.candy || 0) - seen);
   }
+  /* 這個遊戲算不算這個年級的（also：開給別的年級也能拿旗） */
+  function forGr(g, gr){ return g.grade === gr || (g.also || []).indexOf(gr) >= 0; }
   /* 遊戲卡片上的「再過 ○ 關出兵」 */
   function decorate(){
     var k = me && me.klass && /^G(\d)/.exec(me.klass), gr = k ? +k[1] : 0;
@@ -496,7 +498,7 @@
       var i = info[key];
       if(!key || !i){ el.hidden = true; return; }
       el.hidden = false; el.className = "qc-pw";
-      if(gr && i.g.grade !== gr){ el.textContent = "其他年級・練習"; el.classList.add("off"); return; }
+      if(gr && !forGr(i.g, gr)){ el.textContent = "其他年級・練習"; el.classList.add("off"); return; }
       var p = pr[key];
       if(p){ el.innerHTML = "🚩 再過 <b>" + (p[1] - p[0]) + "</b> 關拿 1 面旗"; el.classList.add("hot"); }
       else el.textContent = "🚩 玩完 +1 面旗";
@@ -506,7 +508,7 @@
     document.querySelectorAll(".qc[data-k]").forEach(function(a){
       var key = a.dataset.k, st = a.querySelector("[data-st]"), bar = a.querySelector("[data-bar]");
       if(!st || !me || !LS.get("bz_code")) return;
-      var c = cs[key], i = info[key], mine = !gr || (i && i.g.grade === gr);
+      var c = cs[key], i = info[key], mine = !gr || (i && forGr(i.g, gr));
       st.hidden = true; bar.hidden = true; st.className = "qc-st";
       if(c && c.lv && c.n >= c.lv){ st.hidden = false; st.classList.add("done"); st.textContent = "🏆 全破"; }
       else if(c && c.n > 0){ st.hidden = false; st.textContent = "⭐ " + c.n + "/" + (c.lv || "?") + " 關";
@@ -522,11 +524,11 @@
     var lastK = me.last, lc = cs[lastK];
     if(lastK && info[lastK] && (!lc || !lc.lv || lc.n < lc.lv || pr[lastK])){ pick = lastK; kind = "繼續闖關"; }
     if(!pick){
-      var keys = Object.keys(info).filter(function(k){ return (!gr || info[k].g.grade === gr) && !cs[k]; });
+      var keys = Object.keys(info).filter(function(k){ return (!gr || forGr(info[k].g, gr)) && !cs[k]; });
       keys.sort(function(a, b){ return (info[b].cover ? 1 : 0) - (info[a].cover ? 1 : 0); });
       if(keys.length){ pick = keys[0]; kind = "推薦新挑戰"; }
     }
-    var mine = Object.keys(info).filter(function(k){ return !gr || info[k].g.grade === gr; });
+    var mine = Object.keys(info).filter(function(k){ return !gr || forGr(info[k].g, gr); });
     if(!pick){                            // 都玩過了：先推還沒全破、差最少關的
       var half = mine.filter(function(k){ var c = cs[k]; return c && c.lv && c.n < c.lv; })
         .sort(function(a, b){ return (cs[a].lv - cs[a].n) - (cs[b].lv - cs[b].n); });
