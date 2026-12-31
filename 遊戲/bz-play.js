@@ -455,7 +455,8 @@
   function adopt(){
     var code = LS.get("bz_code"), k = "bz_pet2_adopt_" + code;
     if(!code || LS.get(k)) return;
-    if(document.querySelector(".sheet")){ setTimeout(adopt, 1000); return; }   // 戰報先看完
+    var gt = document.getElementById("gate");
+    if(document.querySelector(".sheet") || (gt && !gt.hidden)){ setTimeout(adopt, 1000); return; }   // 戰報、登入（選班）先完成
     LS.set(k, "1");
     var a = document.createElement("div"); a.className = "adopt";
     a.innerHTML = '<div class="adopt-card"><div class="adopt-rays"></div><img src="lobby-img/pet0.webp" alt="">' +
