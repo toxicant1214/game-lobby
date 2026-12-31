@@ -139,3 +139,14 @@
 .war-prog .pb{height:10px;border-radius:999px;background:#EEE3D2;overflow:hidden}
 .war-prog .pb u{display:block;height:100%;background:var(--k,#B5471B)}
 .war-prog b{color:#E2231A;font-size:13px;white-space:nowrap}
+
+/* 寵物：一顆一顆親手餵（pi 2026-12-31）＋ 8 個等級 */
+.pet-bag{position:absolute;right:12px;top:62px;background:#fff;border-radius:16px;padding:4px 10px;font-size:20px;box-shadow:0 4px 0 #E6D3F7;display:flex;align-items:center;gap:4px}
+.pet-bag b{font-size:17px;color:#FF6A1F}
+.pet-bag.empty{opacity:.55}
+.pet-feed{font-size:18px;padding:11px 18px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.feed-candy{position:absolute;z-index:3;font-size:28px;pointer-events:none;animation:feedFly .42s cubic-bezier(.3,.1,.6,1) forwards}
+@keyframes feedFly{40%{transform:translate(calc(var(--dx)*.5),calc(var(--dy)*.5 - 60px)) rotate(180deg)}to{transform:translate(var(--dx),var(--dy)) rotate(360deg) scale(.5);opacity:.3}}
+.pet-img.evolve{animation:petEvo 1.3s ease-in-out}
+@keyframes petEvo{0%{filter:brightness(1)}30%{transform:translate(-50%,-10px) scale(.7);filter:brightness(3) saturate(0)}60%{transform:translate(-50%,-20px) scale(1.25);filter:brightness(2.4)}100%{transform:translate(-50%,0) scale(1);filter:brightness(1)}}
+.stages{flex-wrap:wrap;row-gap:8px}
