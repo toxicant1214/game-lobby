@@ -745,3 +745,6 @@ body.bz-theme .hex.flip{animation:hexFlip .6s ease-in-out;z-index:6}
 .cell-tip.bye{opacity:0;transform:translate(-50%,calc(-100% - 8px)) scale(.8);transition:all .35s}
 @keyframes tipIn{from{opacity:0;transform:translate(-50%,calc(-100% - 4px)) scale(.6) rotateX(90deg)}}
 body.bz-theme .hex.back b{font-size:9px!important;letter-spacing:-.05em;font-style:normal}
+/* 提醒訊息（旗不夠、老師上限）一定要看得到 */
+body.bz-theme .war-p .war-map .war-toast.warn{display:block!important;position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:40;width:min(86%,340px);text-align:center;
+  background:linear-gradient(#FFF8E6,#FBEACB);color:#7A3E0C;font-weight:900;font-size:15px;line-height:1.5;border:3px solid #E2231A;border-radius:14px;padding:10px 14px;box-shadow:0 5px 0 #8A1A12,0 12px 28px rgba(0,0,0,.35);animation:tipIn .4s cubic-bezier(.3,1.6,.5,1)}
