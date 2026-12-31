@@ -748,3 +748,10 @@ body.bz-theme .hex.back b{font-size:9px!important;letter-spacing:-.05em;font-sty
 /* 提醒訊息（旗不夠、老師上限）一定要看得到 */
 body.bz-theme .war-p .war-map .war-toast.warn{display:block!important;position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:40;width:min(86%,340px);text-align:center;
   background:linear-gradient(#FFF8E6,#FBEACB);color:#7A3E0C;font-weight:900;font-size:15px;line-height:1.5;border:3px solid #E2231A;border-radius:14px;padding:10px 14px;box-shadow:0 5px 0 #8A1A12,0 12px 28px rgba(0,0,0,.35);animation:tipIn .4s cubic-bezier(.3,1.6,.5,1)}
+
+/* 加倍時間橫條：電腦版放在右欄最下面（之前沒有位置，被擠到場景外面的右下角） */
+@media (min-width:1100px){
+  body.bz-theme .war-p{grid-template-areas:". tabs tabs" ". map hot" ". map go" ". map me" ". map boost"!important}
+  body.bz-theme .war-p .boost-bar{grid-area:boost!important;align-self:start;justify-self:stretch;margin:12px 0 0;font-size:15px;padding:8px 12px}
+}
+body.bz-theme .quest-title small{margin-left:10px}
