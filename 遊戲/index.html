@@ -235,6 +235,7 @@ h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999p
 .grade-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .grade-pick button{font:inherit;font-size:20px;letter-spacing:.06em;padding:14px 6px;border:0;border-radius:16px;color:#fff;cursor:pointer;background:var(--gc);box-shadow:0 4px 0 color-mix(in srgb,var(--gc) 65%,#000)}
 .grade-pick button:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--gc) 65%,#000)}
+.class-pick button{opacity:.55}.class-pick button.sel{opacity:1;outline:4px solid #FFD84D;outline-offset:2px;transform:scale(1.05)}.class-pick:not(:has(.sel)) button{opacity:1}
 .grade-pick button.all{grid-column:1/-1;font-size:15px;padding:10px;background:#F1EEFA;color:var(--ink-soft);box-shadow:none}
 .gate-msg{min-height:1.5em;color:var(--rust)!important;font-weight:700;text-align:center}
 .who{font-size:13px;color:var(--ink-soft)}
@@ -331,6 +332,7 @@ h2 .ver-t{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999p
       <input id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="學生代碼">
       <input id="nameIn" class="name-in" maxlength="12" autocomplete="off" aria-label="你的名字" hidden>
       <div class="grade-pick" id="gradePick" hidden></div>
+      <div class="grade-pick class-pick" id="classPick" hidden></div>
       <button type="submit" id="codeBtn">進入書房</button>
       <p class="gate-msg" id="gateMsg" aria-live="polite"></p>
       <a class="teacher-link" href="./teacher.html">老師查看學生紀錄 →</a>
@@ -628,7 +630,12 @@ function showWho(code, name){
 function setStep(s){
   step = s;
   codeIn.hidden = s !== 'code'; nameIn.hidden = s !== 'name';
-  $id('gradePick').hidden = s !== 'grade'; $id('codeBtn').hidden = s === 'grade';
+  $id('gradePick').hidden = s !== 'grade'; $id('classPick').hidden = s !== 'class'; $id('codeBtn').hidden = s === 'grade' || s === 'class';
+  if(s === 'class'){
+    $id('gateTitle').textContent = '你是哪一班？';
+    $id('gateHint').textContent = '選你現在讀的班級，玩遊戲拿到的旗子會算進你們班。選了就不能自己改，選錯請找老師。';
+    return;
+  }
   if(s === 'grade'){
     $id('gateTitle').textContent = '你讀幾年級？';
     $id('gateHint').textContent = '選好之後，書房會先顯示你這個年級的遊戲。之後在上方「年級」可以隨時切換。';
@@ -640,11 +647,37 @@ function setStep(s){
   setTimeout(()=> (s==='code'?codeIn:nameIn).focus(), 50);
 }
 function openGate(msg){ gate.hidden = false; codeIn.value = ''; nameIn.value = ''; setStep('code'); gateMsg.textContent = msg || ''; }
-function enter(code, name){
+function enter(code, name, r){
   LS.set('bz_code', code); rememberName(name); showWho(code, name); applyGrade();
+  if(needClass(r)) return askClass(r.classes);
   if(goTarget()) return;
   if(LS.get(gkey())) gate.hidden = true; else askGrade();
 }
+/* 還沒編班的孩子自己選班（只選一次，之後主任室改） */
+const needClass = r => !!(r && r.ok && !r.teacher && !r.klass && Array.isArray(r.classes) && r.classes.length);
+function askClass(list){
+  gate.hidden = false; gateMsg.textContent = '';
+  $id('classPick').innerHTML = list.map(k=>{ const m = /^G(\d)(.*)$/.exec(k); const g = m ? +m[1] : 0;
+    return `<button type="button" data-k="${k}" style="--gc:${GRADE_C[g]||'#6C5CE7'}">${m ? m[1] + m[2] + '班' : k}</button>`; }).join('');
+  setStep('class');
+}
+$id('classPick').addEventListener('click', async e=>{
+  const b = e.target.closest('button[data-k]'); if(!b) return;
+  const k = b.dataset.k, code = LS.get('bz_code'), label = b.textContent;
+  if(!b.classList.contains('sel')){   // 先選，再按一次確定（避免手滑）
+    $id('classPick').querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+    gateMsg.textContent = '確定是「' + label + '」嗎？再按一次「' + label + '」就登記。'; return;
+  }
+  gateMsg.textContent = '登記中…';
+  try{
+    const ok = await rpc('set_code_class', { p_code: code, p_sid: SID, p_klass: k });
+    if(!ok){ gateMsg.textContent = '沒有登記成功，請找老師幫你編班。'; return; }
+    const m = /^G(\d)/.exec(k); if(m) LS.set(gkey(), m[1]);
+    applyGrade(); gate.hidden = true; gateMsg.textContent = ''; window.scrollTo({top:0});
+    if(window.bzPlay) bzPlay.refresh();
+    goTarget();
+  }catch(err){ gateMsg.textContent = '連不上網路，請稍後再試。'; }
+});
 function askGrade(){ gate.hidden = false; gateMsg.textContent = ''; setStep('grade'); }
 (function buildGradePick(){
   const gs = [...new Set(GAMES.map(g=>g.grade))].filter(v=>v>0).sort((a,b)=>a-b);
@@ -667,7 +700,7 @@ $id('gateForm').addEventListener('submit', async e=>{
       gateMsg.textContent = '確認中…';
       const r = await claim(code);
       if(!r.ok){ gateMsg.textContent = '這組代碼不能用，請向老師確認。'; return; }
-      if(r.name){ enter(code, r.name); return; }
+      if(r.name){ enter(code, r.name, r); return; }
       pending = code; gateMsg.textContent = ''; setStep('name');
     }else{
       const name = nameIn.value.trim();
@@ -675,7 +708,7 @@ $id('gateForm').addEventListener('submit', async e=>{
       gateMsg.textContent = '登記中…';
       await rpc('set_code_name', { p_code: pending, p_name: name });
       const r = await claim(pending);   // 以資料庫裡的名字為準
-      enter(pending, (r && r.name) || name);
+      enter(pending, (r && r.name) || name, r);
     }
   }catch(err){ gateMsg.textContent = '連不上網路，請稍後再試。'; }
   finally{ btn.disabled = false; }
@@ -690,7 +723,7 @@ $id('gateForm').addEventListener('submit', async e=>{
     const r = await claim(saved);
     if(!r.ok){ ['bz_code','bz_name'].forEach(k=>LS.set(k,null)); showWho(''); openGate('這組代碼已停用，請向老師確認。'); }
     else if(!r.name){ pending = saved; gate.hidden = false; gateMsg.textContent=''; setStep('name'); }
-    else { rememberName(r.name); showWho(saved, r.name); }
+    else { rememberName(r.name); showWho(saved, r.name); if(needClass(r)) askClass(r.classes); }
   }catch(err){ /* 暫時連不上就先讓孩子玩 */ }
 })();
 
@@ -749,7 +782,7 @@ grid.addEventListener('keydown', e=>{
 }, true);
 </script>
 <script src="./bz-app.js?v=fac1e7ec"></script>
-<script src="bz-play.js?v=3847ebe7"></script>
+<script src="bz-play.js?v=38d9f0a1"></script>
 <script>render(); if(window.bzPlay && bzPlay.decorate) bzPlay.decorate();</script>
 </body>
 </html>
