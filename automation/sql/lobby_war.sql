@@ -61,7 +61,7 @@ returns jsonb language sql stable security definer set search_path = public as $
   with me as (select code, klass, case when klass ~ '^G[1-6]' then substr(klass, 2, 1)::int end as gr
               from student_codes where code = upper(trim(coalesce(p_code, ''))) and active),
   g as (
-    select l.game, count(distinct l.world)::int as n, count(*)::int as plays, max(gl.grade) as grade
+    select l.game, count(distinct l.world)::int as n, count(*)::int as plays, max(gl.grade) as grade, max(gl.also_grades) as also
     from play_log l join me on me.code = l.code left join game_levels gl on gl.game = l.game
     where l.passed and (not p_fresh or l.played_at >= (select pet_since from war_config where id = 1)) group by l.game
   ),
@@ -72,8 +72,8 @@ returns jsonb language sql stable security definer set search_path = public as $
   )
   select case when not exists (select 1 from me) then null else jsonb_build_object(
     'klass', (select klass from me),
-    'candy', coalesce((select sum(plays) from g, me where me.gr is null or g.grade = me.gr), 0),
-    'games', coalesce((select jsonb_object_agg(game, jsonb_build_object('n', n, 'plays', plays)) from g, me where me.gr is null or g.grade = me.gr), '{}'),
+    'candy', coalesce((select sum(plays) from g, me where me.gr is null or g.grade = me.gr or me.gr = any(g.also)), 0),
+    'games', coalesce((select jsonb_object_agg(game, jsonb_build_object('n', n, 'plays', plays)) from g, me where me.gr is null or g.grade = me.gr or me.gr = any(g.also)), '{}'),
     'cards', coalesce((select jsonb_object_agg(game, jsonb_build_object('n', n, 'lv', lv)) from a), '{}'),
     'last', (select game from a order by last desc limit 1)
   ) end
