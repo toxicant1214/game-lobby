@@ -417,7 +417,7 @@
   function drawHud(){
     var code = LS.get("bz_code");
     var k = me && me.klass && /^G\d/.test(me.klass) ? me.klass : "";
-    var st = PET.stages[stageOf(fed())];
+    decay(); var st = PET.stages[stageOf(fed())];
     hud.innerHTML = '<div class="hud-logo"><img class="hl-img" src="lobby-img/skin/logo.webp" alt="倍思學院"><span class="hl-t"><small>倍思學院</small><b>遊戲書房</b></span></div>' +
       (code ? '<div class="hud-stats">' +
         (k ? '<span class="hud-k" style="--k:' + kcolor(k) + '">' + (isChamp(k) ? '👑 ' : '') + kname(k) + '</span>' : '') +
@@ -445,7 +445,8 @@
     sayT = setTimeout(petChat, 22000 + Math.random() * 10000);
     if(!me || !LS.get("bz_code") || document.hidden) return;
     var f = fresh(), C = me.candy || 0;
-    var lines = starving() ? ["好餓…好幾天沒吃東西了😢", "快來餵我…我沒力氣了"] : f ? ["有 " + f + " 顆糖果！快來餵我～", "點我餵糖果！🍬"]
+    decay();
+    var lines = LS.get("bz_pet_drop_" + LS.get("bz_code")) ? ["嗚嗚…我退化了😭 快來餵我！"] : starving() ? ["好餓…好幾天沒吃東西了😢", "快來餵我…我沒力氣了"] : f ? ["有 " + f + " 顆糖果！快來餵我～", "點我餵糖果！🍬"]
       : C === 0 ? ["我肚子餓了～", "去闖關幫我拿糖果！", "點我看看我～"]
       : ["過關就有糖果喔！", "我好想長大～", "點我看看我～"];
     hudSay(lines[Math.floor(Math.random() * lines.length)]);
@@ -569,11 +570,24 @@
   if(grid0 && window.MutationObserver) new MutationObserver(function(){ decorate(); }).observe(grid0, { childList:true });
 
   /* ===== 寵物 ===== */
-  function stageOf(c){
-    var s = 0; PET.stages.forEach(function(x, n){ if(c >= x.at) s = n; });
-    var key = "bz_pet3_stage_" + LS.get("bz_code"), best = +LS.get(key) || 0;   // 餵到進化過就不會退回去（pet3：只算真的餵過的）
-    if(s > best) LS.set(key, s);
-    return Math.max(s, best);
+  /* 等級＝餵過的糖果 − 退化扣掉的（bz_pet_lost_）。7 天沒餵退一級（pi 2026-12-31），餵回去可以再進化 */
+  var DROP_DAYS = 7;
+  function lost(){ return +LS.get("bz_pet_lost_" + LS.get("bz_code")) || 0; }
+  function grow(ate){ return Math.max(0, ate - lost()); }
+  function sIdx(g){ var s = 0; PET.stages.forEach(function(x, n){ if(g >= x.at) s = n; }); return s; }
+  function stageOf(ate){ return sIdx(grow(ate)); }
+  function decay(){
+    var code = LS.get("bz_code"); if(!code || !me) return;
+    var fk = "bz_pet_fedat_" + code, dk = "bz_pet_decayat_" + code, t = +LS.get(dk) || +LS.get(fk);
+    if(!t) return;
+    var L = lost(), drop = null;
+    while(Date.now() - t > DROP_DAYS * 864e5){
+      var g = Math.max(0, fed() - L), s = sIdx(g);
+      if(s === 0) break;
+      L += g - PET.stages[s - 1].at; t += DROP_DAYS * 864e5; drop = PET.stages[s - 1].name;
+    }
+    LS.set(dk, t); LS.set("bz_pet_lost_" + code, L);
+    if(drop) LS.set("bz_pet_drop_" + code, drop);
   }
   function drawPet(){
     var P = $("petP");
@@ -582,24 +596,28 @@
     var total = me.candy || 0, ate = fed(), left = total - ate;
     var name = (LS.get("bz_name") || "");
     var s = stageOf(ate), st = PET.stages[s];
+    decay();
+    var dropK = "bz_pet_drop_" + code, dropped = LS.get(dropK); if(dropped && !pz.hidden) LS.set(dropK, "");
     var hun = starving();
-    var say = hun ? (left ? "好餓…好幾天沒吃東西了，快餵我😢" : "好餓…去闖關幫我拿糖果😢") : left ? "你有 " + left + " 顆糖果！一顆一顆餵我～" : total === 0 ? "肚子好餓…去闖關幫我拿糖果！" : "吃飽了！再去闖關拿糖果～";
+    var fk = +LS.get("bz_pet_fedat_" + code), daysLeft = fk ? Math.ceil((fk + DROP_DAYS * 864e5 - Date.now()) / 864e5) : 9;
+    var say = dropped ? "嗚嗚…太久沒吃東西，我退回「" + dropped + "」了😭 快餵我長回來！" : hun && stageOf(ate) > 0 ? "好餓…再 " + Math.max(1, daysLeft) + " 天沒吃，我就會退化😢" : hun ? (left ? "好餓…好幾天沒吃東西了，快餵我😢" : "好餓…去闖關幫我拿糖果😢") : left ? "你有 " + left + " 顆糖果！一顆一顆餵我～" : total === 0 ? "肚子好餓…去闖關幫我拿糖果！" : "吃飽了！再去闖關拿糖果～";
     P.innerHTML =
       '<div class="pet-room" id="petRoom"><div class="glow"></div><div class="pet-bubble" id="petSay">' + esc(say) + '</div>' +
       '<img class="pet-img' + (hun ? ' starving' : '') + '" id="petImg" src="lobby-img/' + st.img + '.webp" alt="' + st.name + '">' +
-      '<div class="pet-name"><span id="petNm">' + st.name + '</span><small>' + (name ? esc(name) + "的寵物・" : "") + '吃了 <b id="petAte">' + ate + '</b> 顆糖果</small></div>' +
+      '<div class="pet-name"><span id="petNm">' + st.name + '</span><small>' + (name ? esc(name) + "的寵物・" : "") + '吃了 <b id="petAte">' + grow(ate) + '</b> 顆糖果</small></div>' +
       '<div class="pet-bag" id="petBag" title="還沒餵的糖果">🍬<b id="petLeft">' + left + '</b></div>' +
       '<button class="pet-feed" id="petFeed"></button></div>' +
       '<div class="pet-evo"><h4 id="petEvoH"></h4><div class="bar"><i id="petBar"></i></div>' +
-      '<p>過關拿到的糖果會先放進糖果袋，要<b>點「餵牠」</b>一顆一顆餵，寵物才會長大！（按住可以連續餵）</p>' +
+      '<p>過關拿到的糖果會先放進糖果袋，要<b>點「餵牠」</b>一顆一顆餵，寵物才會長大！（按住可以連續餵）<br>⚠️ 3 天沒餵會肚子餓，7 天沒餵會退一級喔！</p>' +
       '<div class="stages" id="petStages"></div></div>';
     function paint(){
       var ate = fed(), left = Math.max(0, total - ate), s = stageOf(ate), st = PET.stages[s], nx = PET.stages[s + 1];
-      $("petAte").textContent = ate; $("petLeft").textContent = left; $("petNm").textContent = st.name;
+      $("petAte").textContent = grow(ate); $("petLeft").textContent = left; $("petNm").textContent = st.name;
       $("petBag").classList.toggle("empty", !left);
       var f = $("petFeed"); f.disabled = !left; f.innerHTML = left ? "餵牠 🍬" : "沒有糖果了";
-      $("petEvoH").textContent = nx ? "再餵 " + (nx.at - ate) + " 顆，就會進化！" : "已經是最終型態了！";
-      $("petBar").style.width = (nx ? Math.max(0, Math.min(100, (ate - st.at) / (nx.at - st.at) * 100)) : 100) + "%";
+      var g = grow(ate);
+      $("petEvoH").textContent = nx ? "再餵 " + (nx.at - g) + " 顆，就會進化！" : "已經是最終型態了！";
+      $("petBar").style.width = (nx ? Math.max(0, Math.min(100, (g - st.at) / (nx.at - st.at) * 100)) : 100) + "%";
       $("petStages").innerHTML = PET.stages.map(function(x, n){
         return '<div class="' + (n <= s ? (n === s ? "now" : "") : "lock") + '"><img src="lobby-img/' + x.img + '.webp" alt="">' + (n <= s ? x.name : "？？？") + '<small>' + x.at + ' 顆</small></div>';
       }).join("");
@@ -620,7 +638,7 @@
       room.appendChild(c);
       setTimeout(function(){
         c.remove(); busy = false;
-        LS.set(seenK, ate + 1); LS.set("bz_pet_fedat_" + code, Date.now()); img.classList.remove("starving");
+        LS.set(seenK, ate + 1); LS.set("bz_pet_fedat_" + code, Date.now()); LS.set("bz_pet_decayat_" + code, ""); img.classList.remove("starving");
         img.classList.remove("eat"); void img.offsetWidth; img.classList.add("eat");
         hearts(1);
         var after = stageOf(ate + 1);
