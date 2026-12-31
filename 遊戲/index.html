@@ -633,7 +633,7 @@ function setStep(s){
   $id('gradePick').hidden = s !== 'grade'; $id('classPick').hidden = s !== 'class'; $id('codeBtn').hidden = s === 'grade' || s === 'class';
   if(s === 'class'){
     $id('gateTitle').textContent = '你是哪一班？';
-    $id('gateHint').textContent = '選你現在讀的班級，玩遊戲拿到的旗子會算進你們班。選了就不能自己改，選錯請找老師。';
+    $id('gateHint').textContent = '選你現在讀的班級，玩遊戲拿到的旗子會算進你們班。選了就不能改，要選對喔！';
     return;
   }
   if(s === 'grade'){
@@ -671,7 +671,7 @@ $id('classPick').addEventListener('click', async e=>{
   gateMsg.textContent = '登記中…';
   try{
     const ok = await rpc('set_code_class', { p_code: code, p_sid: SID, p_klass: k });
-    if(!ok){ gateMsg.textContent = '沒有登記成功，請找老師幫你編班。'; return; }
+    if(!ok){ gateMsg.textContent = '沒有登記成功，請重新整理網頁再選一次。'; return; }
     const m = /^G(\d)/.exec(k); if(m) LS.set(gkey(), m[1]);
     applyGrade(); gate.hidden = true; gateMsg.textContent = ''; window.scrollTo({top:0});
     if(window.bzPlay) bzPlay.refresh();
