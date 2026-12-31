@@ -139,10 +139,13 @@ alter table public.war_moves enable row level security;
 
 -- 每個遊戲是幾年級的（新遊戲要加）
 alter table public.game_levels add column if not exists grade int;
-update public.game_levels g set grade = v.grade from (values ('rhetoric',3),('idiomn3b',3),('family',3),('shield',3),('plants',3),('dissolve',3),('force',3),('air',3),('animal',3),('idiomn4',4),('idiom4',4),('wordplanet',4),('idiomh4',4),('divking',4),('traffic',4),('laojia',4),('festival',4),('moon',4),('aquatic',4),('soundlight',4),('twtime',5),('idiomnm5',5),('wordnm5',5),('yb',5),('burnrust',5),('forcecity',5),('slime',5),('sky',5),('idiomn6b',6),('idiomk6b',6),('idiomh6b',6),('civic',6),('econ',6),('bionic',6),('geo1',6),('geo2',6)) as v(game, grade) where g.game = v.game;
+update public.game_levels g set grade = v.grade from (values ('rhetoric',3),('idiomn3b',3),('family',3),('shield',3),('plants',3),('dissolve',3),('force',3),('air',3),('animal',3),('idiomn4',4),('idiom4',4),('wordplanet',4),('idiomh4',4),('divking',4),('traffic',4),('laojia',4),('festival',4),('moon',4),('aquatic',4),('soundlight',4),('twtime',5),('island',5),('idiomnm5',5),('wordnm5',5),('yb',5),('burnrust',5),('forcecity',5),('slime',5),('sky',5),('idiomn6b',6),('idiomk6b',6),('idiomh6b',6),('civic',6),('econ',6),('bionic',6),('geo1',6),('geo2',6)) as v(game, grade) where g.game = v.game;
 -- 開給別的年級也能玩、也能拿旗（pi 2026-12-31：溶解實驗室也開給四年級）。index.html 的 GAMES 也要加 also:[年級]
 alter table public.game_levels add column if not exists also_grades int[] not null default '{}';
 update public.game_levels set also_grades = '{4}' where game = 'dissolve';
+-- 個別遊戲自訂「每幾關一面旗」（沒設就用 war_config.max_level）。pi 2026-12-31：台灣時光探險隊每 8 關一面
+alter table public.game_levels add column if not exists flag_every int;
+update public.game_levels set flag_every = 8 where game in ('twtime', 'island');
 
 -- war_week_start（＝這一期的開始）、war_period_end、war_boosts、冠軍、主任室設定週期：在 lobby_period.sql（這支之後要再跑一次 lobby_period.sql）
 
@@ -156,7 +159,7 @@ begin
   select substr(klass, 2, 1)::int into gr from student_codes where code = p_code and klass ~ '^G[1-6]';
   if gr is null then return jsonb_build_object('power', 0, 'games', '{}'::jsonb); end if;
   for r in
-    select l.game, l.world, l.played_at, least(gl.levels, cfg.max_level) as need
+    select l.game, l.world, l.played_at, coalesce(gl.flag_every, least(gl.levels, cfg.max_level)) as need
     from play_log l join game_levels gl on gl.game = l.game
     where l.code = p_code and l.passed and (gl.grade = gr or gr = any(gl.also_grades))
       and l.played_at >= p_ws and l.played_at < war_period_end(p_ws)
