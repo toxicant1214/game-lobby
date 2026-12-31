@@ -117,11 +117,11 @@ details.miss li{margin:4px 0;line-height:1.5}
 .bball::before{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,transparent 48%,#7a3000 48% 52%,transparent 52%),linear-gradient(transparent 48%,#7a3000 48% 52%,transparent 52%);opacity:.6}
 .bball span{position:relative;background:#fff;border-radius:8px;padding:2px 6px;font-family:var(--display);font-size:clamp(13px,3.6vw,17px);line-height:1.2;text-align:center}
 .bball.hold{filter:brightness(1.15)}.bball.gone{opacity:.25;pointer-events:none}
-.pool{height:330px;background:radial-gradient(ellipse at 50% 40%,#7fd4ff,#2a8fd6 70%,#1a6aa8);box-shadow:inset 0 0 0 10px #2f6fd0;cursor:crosshair}
-.fish{position:absolute;width:30%;max-width:170px;display:flex;flex-direction:column;align-items:center;pointer-events:none;transition:filter .2s}
+.pool{height:clamp(330px,50vw,460px);background:radial-gradient(ellipse at 50% 40%,#7fd4ff,#2a8fd6 70%,#1a6aa8);box-shadow:inset 0 0 0 10px #2f6fd0;cursor:crosshair}
+.fish{position:absolute;width:30%;max-width:170px;top:calc(14px + var(--fy,0)*(100% - 28px));translate:0 calc(var(--fy,0)*-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;transition:filter .2s}
 .fish img{width:62%;transition:transform .3s}
 .fish.flip img{transform:scaleX(-1)}
-.fish span{background:#fff8ec;border-radius:10px;padding:2px 8px;font-family:var(--display);font-size:clamp(14px,3.6vw,18px);margin-top:-6px;box-shadow:0 2px 0 rgba(0,0,0,.2);white-space:nowrap}
+.fish span{background:#fff8ec;border-radius:10px;padding:2px 8px;font-family:var(--display);font-size:clamp(14px,3.6vw,18px);margin-top:-6px;box-shadow:0 2px 0 rgba(0,0,0,.2);white-space:nowrap;position:relative;z-index:3}
 .fish.caught{animation:caught .6s forwards}
 @keyframes caught{to{transform:translateY(-40px) scale(1.2);opacity:0}}
 .poi{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:6px solid #ff4fa0;pointer-events:none;z-index:5;transition:transform .15s}
@@ -312,13 +312,13 @@ function fishRound(ctx,it,k,netState){return new Promise(res=>{
   S.append(el('div',{class:'q',html:'<small>撈起意思是這樣的成語金魚：</small>'+it[1]}));
   const pool=el('div',{class:'arena pool'});
   const opts=shuffle([it,...others(it,3)]);
-  const fish=opts.map((o,j)=>{const f=el('div',{class:'fish'},el('img',{src:'img/fish.webp',alt:''}),el('span',{},o[0]));f.it=o;f.x=10+rnd(60);f.y=12+j*21;f.vx=(Math.random()<.5?-1:1)*(0.08+Math.random()*.08);pool.append(f);return f});
+  const fish=opts.map((o,j)=>{const f=el('div',{class:'fish'},el('img',{src:'img/fish.webp',alt:''}),el('span',{},o[0]));f.it=o;f.x=10+rnd(60);f.style.setProperty('--fy',j/(opts.length-1));f.vx=(Math.random()<.5?-1:1)*(0.08+Math.random()*.08);pool.append(f);return f});
   const net=el('div',{class:'poi'},el('div',{class:'paper'}));pool.append(net);
   const hearts=el('div',{class:'small'});const showNets=()=>hearts.innerHTML='紙網：'+'🥅'.repeat(netState.n)+'<span style="opacity:.3">'+'🥅'.repeat(3-netState.n)+'</span>（撈錯會破一張，三張都破了會換新的，但要扣分）';showNets();
   const fb=el('div',{class:'fb',hidden:''});S.append(pool,hearts,fb);
   let alive=true,lt=performance.now();
   function loop(t){if(!alive||!ctx.alive())return;const dt=Math.min(50,t-lt);lt=t;
-    fish.forEach(f=>{if(f.caught)return;f.x+=f.vx*dt*(AUTOTEST?0:1)/16;if(f.x<2||f.x>70){f.vx*=-1;f.x=Math.max(2,Math.min(70,f.x))}f.style.left=f.x+'%';f.style.top=f.y+'%';f.classList.toggle('flip',f.vx>0)});requestAnimationFrame(loop)}
+    fish.forEach(f=>{if(f.caught)return;f.x+=f.vx*dt*(AUTOTEST?0:1)/16;if(f.x<2||f.x>70){f.vx*=-1;f.x=Math.max(2,Math.min(70,f.x))}f.style.left=f.x+'%';f.classList.toggle('flip',f.vx>0)});requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   function scoop(f){if(!f||f.caught)return;
     if(f.it===it){f.caught=true;alive=false;f.classList.add('caught');sfx(true);ctx.tick(250,250);
