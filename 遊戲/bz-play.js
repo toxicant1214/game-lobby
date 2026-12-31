@@ -314,7 +314,7 @@
       });
     }catch(e){}
   }
-  function say(msg){ toast("⚠️ " + esc(String(msg).replace(/兵力/g, "佔領旗").replace(/出兵/g, "插旗"))); }
+  function say(msg){ toast("⚠️ " + esc(String(msg).replace(/兵力/g, "佔領旗").replace(/出兵/g, "插旗"))); var t = $("warToast"); if(t) t.classList.add("warn"); }
   function toast(html){
     clearInterval(toastT);
     var t = $("warToast"); if(!t) return;
@@ -349,6 +349,7 @@
   }
   function startToast(){
     clearInterval(toastT);
+    var w = $("warToast"); if(w) w.classList.remove("warn");
     var mv = war.moves || [], t = $("warToast"); if(!t) return;
     if(!mv.length){ t.hidden = false; t.innerHTML = '📣 這一期地圖還是空的，快去插第一面旗！'; return; }
     var n = 0;

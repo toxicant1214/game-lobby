@@ -230,6 +230,12 @@ begin
   perform pg_advisory_xact_lock(hashtext('war' || ws::text));     -- 同時出兵一個一個來
   select klass into owner from war_cells where week_start = ws and cell = p_cell;
   if owner = k then return jsonb_build_object('ok', false, 'msg', '這已經是你們班的地了。'); end if;
+  -- 老師帳號同時最多佔 2 塊地（2026-12-31 pi），被搶走就能再補
+  if exists (select 1 from student_codes where code = c and is_teacher) and
+     (select count(*) from (select distinct on (m.cell) m.cell, m.code from war_moves m where m.week_start = ws order by m.cell, m.id desc) l
+       join war_cells w on w.week_start = ws and w.cell = l.cell where l.code = c) >= 2 then
+    return jsonb_build_object('ok', false, 'msg', '老師最多同時佔 2 塊地，把遊戲體驗留給孩子們吧！');
+  end if;
   -- 空地要跟自己班的地或基地相鄰；搶別班的地不用相鄰（2026-12-30 pi），搶到後就能從那裡繼續往外插
   select owner is not null or exists (select 1 from war_grid g where g.cell = p_cell and (base = any(g.nb)
            or exists (select 1 from war_cells w where w.week_start = ws and w.klass = k and w.cell = any(g.nb)))) into ok;
