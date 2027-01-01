@@ -161,13 +161,13 @@ begin
 end $$;
 grant execute on function public.admin_reset_plays(text, text) to anon;
 
--- 每兩個月自動清除（和主任室「全部遊戲」清除）也包含遊玩紀錄
--- 注意：之後每個新遊戲的 SQL 重寫這個函式時，清單第一個要保留 'play_log'
+-- 每兩個月自動清除排行榜；2027-01-01 起不再清遊玩紀錄（旗子、寵物、老師查看都靠它）
+-- 注意：之後每個新遊戲的 SQL 重寫這個函式時，清單不可以放 'play_log'
 create or replace function public.reset_leaderboards()
 returns int language plpgsql security definer set search_path = public as $$
 declare
   t text; n int; total int := 0;
-  tbls text[] := array['play_log','scores','force_scores','air_water_scores','yb_scores','family_quest_scores','moon_scores','laojia_scores','traffic_scores','divking_scores','idiom_k4_scores','idiom_n4_scores','idiom_h4_scores','idiom_n3b_scores'];  -- 新遊戲的表加在這裡
+  tbls text[] := array['scores','force_scores','air_water_scores','yb_scores','family_quest_scores','moon_scores','laojia_scores','traffic_scores','divking_scores','idiom_k4_scores','idiom_n4_scores','idiom_h4_scores','idiom_n3b_scores'];  -- 新遊戲的表加在這裡
 begin
   foreach t in array tbls loop
     if to_regclass('public.'||t) is not null then
