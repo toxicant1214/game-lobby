@@ -431,7 +431,7 @@ body.holding #pano{cursor:copy;}
 <!-- 封面 -->
 <script class="bz-guard">try{if(!localStorage.getItem("bz_code"))location.replace("../index.html")}catch(e){}</script>
 <script class="bz-session">(function(){var U="https://wbxpqyrkgdaqvtsmijoe.supabase.co/rest/v1/rpc/ping_code",K="sb_publishable_04ZnsTSBxbREalRf2NWfeA_L1rzM9V4";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function kick(m){try{["bz_code","bz_name","yb_name"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("bz_msg",m)}catch(e){}location.replace("../index.html")}function ping(){var c=g("bz_code"),s=g("bz_sid");if(!c||!s||document.hidden)return;fetch(U,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_code:c,p_sid:s})}).then(function(r){return r.ok?r.json():null}).then(function(r){if(!r)return;if(r.ok===false)kick("這組代碼已停用，請向老師確認。");else if(r.mine===false)kick("這組代碼已經在其他裝置登入，這台裝置先登出了。")}).catch(function(){})}setTimeout(ping,2000);setInterval(ping,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)ping()})})();</script>
-<script src="../bz-stats.js"></script>
+<script src="../bz-stats.js"></script><script src="../bz-rest.js?v=4e5f232f"></script>
 <section class="screen" id="cover">
   <div class="bg" id="cover-bg"></div><div class="glow"></div><canvas id="sparks"></canvas><div class="shade"></div>
   <a class="bz-back" href="../index.html" style="position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:5;padding:8px 14px;border-radius:999px;font:600 14px/1.4 'PingFang TC','Noto Sans TC',sans-serif;color:#24302B;background:rgba(238,240,232,.92);text-decoration:none;letter-spacing:.06em">← 回遊戲書房</a>

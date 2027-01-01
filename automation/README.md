@@ -24,7 +24,7 @@
       - 連得上：照 `gpt-image-slides` skill 的做法，開新分頁到 chatgpt.com，請 ChatGPT 用同一個畫風畫每張圖（國小生友善、無文字），下載後放進遊戲資料夾的 `images/`，遊戲用相對路徑 `./images/xxx.png` 引用。不要動 pi 原本開著的分頁。
       - 連不上（pi 電腦沒開、Chrome 沒開）：先用內嵌 SVG 插圖做完，PR 說明和給 pi 的訊息寫「目前是 SVG 暫代圖，開著電腦和 Chrome 時在這個對話串回覆『補圖』，就會改用 ChatGPT 畫圖」。
    4c. **遊玩次數和全破（每個遊戲都要有）**：照「除法估商王」做——
-      - bz-session 腳本後面加 `<script src="../bz-stats.js"></script>`。
+      - bz-session 腳本後面加 `<script src="../bz-stats.js"></script><script src="../bz-rest.js"></script>`（bz-rest = 連續玩 20 分鐘就休息 1 小時，所有遊戲都要有；推之前跑 `python3 automation/bump-assets.py` 會幫它加版本號）。
       - 每玩完一關（在 `if(REMOTE)pushScore(i` 前面）呼叫 `bzLog('<遊戲代號>',WKEY[i],score,st>=1)`；遊戲代號 = admin.html #which 選單用的那個。
       - 錯題紀錄（老師查看的「錯題」）：在 `function sfx(ok){...}` 的下一行加 `if(window.bzWrapSfx)sfx=bzWrapSfx(sfx,'<遊戲代號>');`。之後每次 `sfx(true/false)` 都會記一題：題目抓畫面上最後一個看得到的 `class="q"`（或 `.sent`），沒有的話用這一關的 `.sub-h`／`.tag` 標題＋孩子按的按鈕。所以題目文字要放在 `class="q"` 裡；過關結算這種「不是答題」的音效寫成 `sfx(st>0,1)`（第二個參數 1 = 不記）。不用 sfx 的遊戲，答題時自己呼叫 `bzAnswer('<遊戲代號>',null,題目,是否答對,選的答案)`。
       - 排行榜：讀完排行榜後 `await bzStats('<遊戲代號>')`，表格加「次數」欄，名字後面加 `bzTag('<遊戲代號>',r.n)`（全破 🏆），說明文字加「🏆 = 每一關都過關；次數 = 總共玩了幾關。」

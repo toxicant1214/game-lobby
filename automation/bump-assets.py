@@ -26,3 +26,10 @@ def fix(mo):
 s = re.sub(r'(src|href)="(\.?/?bz-[\w-]+\.(?:js|css)(?:\?v=\w+)?)"', fix, s)
 open(p, "w", encoding="utf-8").write(s)
 print("ok", m.hexdigest()[:8])
+# 3) 每個遊戲頁面裡的 ../bz-rest.js（休息時間）也加上 ?v=
+import glob
+rv = h("bz-rest.js")
+for gp in glob.glob(os.path.join(ROOT, "*", "*.html")):
+    g = open(gp, encoding="utf-8").read()
+    g2 = re.sub(r'src="\.\./bz-rest\.js(?:\?v=\w+)?"', 'src="../bz-rest.js?v=%s"' % rv, g)
+    if g2 != g: open(gp, "w", encoding="utf-8").write(g2)
