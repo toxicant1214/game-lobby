@@ -15,7 +15,7 @@ create table if not exists public.rest_config (
 );
 insert into public.rest_config(id) values (1) on conflict do nothing;
 -- 試玩用：這組代碼改成玩 2 分鐘、休息 3 分鐘、多給 1 分鐘，方便大人測試
-alter table public.rest_config add column if not exists test_code text default 'ZZRESTT';
+alter table public.rest_config add column if not exists test_code text default 'REST1';   -- 試玩代碼 REST1（student_codes 裡設成老師、不分班）
 
 create table if not exists public.play_clock (
   code text primary key,
@@ -35,8 +35,8 @@ begin
   if c is null or not c.enabled then return json_build_object('on', false); end if;
   select active, coalesce(is_teacher, false) into a, t from student_codes where code = k;
   if not found or not a then return json_build_object('on', false); end if;
-  if t then return json_build_object('on', false, 'teacher', true); end if;
-  if k = c.test_code then c.play_min := 2; c.rest_min := 3; c.grace_min := 1; end if;
+  if k = c.test_code then c.play_min := 2; c.rest_min := 3; c.grace_min := 1;   -- 試玩代碼：設成老師（登入不用選班），但照樣限制
+  elsif t then return json_build_object('on', false, 'teacher', true); end if;
 
   insert into play_clock(code) values (k) on conflict do nothing;
   select * into r from play_clock where code = k for update;
